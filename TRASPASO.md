@@ -51,10 +51,10 @@ Trabajo · Clientes · Salud · Estudio · Personal · **Finanzas (pendiente)**.
 - `estado.json` = **fuente de verdad**; el Markdown de las bóvedas es la vista (idea tomada del Jarvis de Sid Bharath).
 - Bóvedas de Obsidian: Knowledge-vault y Hodie-vault, con Bases y Dataview. Tareas como casillas de Markdown con campos dentro de la línea.
 - Cerebro: **Ollama local** (`qwen2.5:7b`, contexto 64K) para lo rápido y privado; **Claude Code con la cuenta Pro** (`claude -p`) para lo difícil. Sin API de pago.
-- Puente local (`http://localhost:8765`):
-  - `POST /claude` → ejecuta `claude -p` y devuelve `{text}`.
-  - `POST /music` → `{cmd: play|pause|next|prev, lista}` → `osascript` contra la app Música; devuelve `{pista}`.
-- Servidor MCP de Madre CG (`:8766/mcp`) con herramientas: `tareas.listar`, `tareas.crear`, `decidir.listar`, `decidir.resolver`, `correo.triado`, `proyectos.estado`, `calendario.hoy`, `conocimiento.buscar`.
+- **Un solo servidor, `roboti_cg.py`, en `http://127.0.0.1:8770`.** Sin Docker: Música y Ollama con GPU tienen que ejecutarse en el Mac.
+  - Para el panel: `/madre` (`index.html`), `POST /api/claude` → `{text}`, `POST /api/ollama` → `{text}` y `POST /api/music` con `{cmd: play|pause|next|prev, lista}` → `{pista}`.
+  - Para Claude Code: `POST /mcp` con `tareas_listar`, `proyectos_estado`, `decidir_listar`, `calendario_hoy`, `correo_triado`, `conocimiento_buscar`, `ollama_preguntar` y `musica_control`.
+  - A propósito no hay herramientas MCP para resolver Decidir, crear tareas ni escribir en las bóvedas: una IA no debe aprobar sus propias acciones. `claude -p` tampoco se expone por MCP.
 - Telegram con long polling (no exponer el Mac). Comandos: `Roboti, dime status`, `/ahora`, `/foco`, notas de voz con Whisper.
 - Automatizaciones: resumen de las 7:30, Gmail → bandeja cada 15 min, Ollama revisa `raw/` a las 03:00, **traspaso de lo vencido a las 23:59** (lo aprueba Decidir).
 - Integración con la Software Factory (spec-writer → builder → reviewer).
@@ -69,8 +69,8 @@ Trabajo · Clientes · Salud · Estudio · Personal · **Finanzas (pendiente)**.
 
 1. Definir el esquema de `estado.json` (tareas, proyectos, áreas, hábitos, decidir, correo, foco).
 2. Lector: script que llene `estado.json` desde las bóvedas, Gmail y Calendar, y que `index.html` lo lea en lugar de los datos de ejemplo.
-3. Puente local (`/claude` y `/music`).
-4. Servidor MCP de Madre CG.
+3. ~~Puente local~~ y ~~servidor MCP de Madre CG~~: ya están en `roboti_cg.py`. Falta probar Música y launchd en el Mac Mini.
+4. Conectar la pantalla La IA a datos reales.
 5. Bot de Telegram (BotFather) con `/status`, `/ahora` y `/foco`.
 6. Whisper para notas de voz.
 

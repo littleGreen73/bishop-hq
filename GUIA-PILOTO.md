@@ -142,6 +142,31 @@ La carpeta está dentro de lo que sincroniza Syncthing, así que el piloto llega
 
 `python roboti_cg.py --resumen` devuelve el texto de «Roboti, dime status». El bot solo tiene que ejecutarlo y responder con lo que salga.
 
+## 11. Servidor único: panel, puente y MCP
+
+Todo va en el mismo proceso, en el puerto 8770:
+
+- **Prototipo Madre CG:** http://127.0.0.1:8770/madre (el panel actual sigue en `/`).
+- **Música:** `POST /api/music`. Solo funciona en el Mac; en otro sistema responde 501 y el reproductor sigue en modo de ejemplo.
+- **MCP para Claude Code:** `POST /mcp`, de solo consulta salvo la música y las preguntas a Ollama. No puede resolver Decidir, crear tareas ni escribir en las bóvedas.
+
+Para que Claude Code lo use, con el servidor en marcha:
+
+```bash
+claude mcp add --transport http madre-cg http://127.0.0.1:8770/mcp
+```
+
+**Sin que se apague:** por defecto el servidor se cierra tras 60 minutos sin uso. Para el MCP, arráncalo con `--siempre`.
+
+**Arranque automático en el Mac Mini,** ejecutando esto dentro de `_roboti_cg`:
+
+```bash
+sed "s|RUTA_A_ROBOTI_CG|$PWD|g" madre-cg.plist > ~/Library/LaunchAgents/com.madre-cg.servidor.plist
+launchctl load ~/Library/LaunchAgents/com.madre-cg.servidor.plist
+```
+
+La primera vez, macOS puede pedir permiso para que Python controle Música y acceda a la carpeta de las bóvedas. Los errores quedan en `/tmp/madre-cg.log`.
+
 ## Siguiente paso
 
 Añadir más bóvedas, como Orbitex, es tan simple como meterlas en `"bovedas"` dentro de `roboti_cg.json`. Las que tengan `00_STATUS_CLIENTE.md` aparecerán como proyectos.

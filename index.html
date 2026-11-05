@@ -261,9 +261,9 @@ kbd{font-family:"Geist Mono",monospace;font-size:11px;border:1px solid var(--lin
 const CONFIG = {
   ollama: 'http://localhost:11434',            // Ollama nativo (arranca con OLLAMA_ORIGINS=*)
   ollamaModel: 'qwen2.5:7b',
-  claudeBridge: 'http://localhost:8765/claude', // puente local que ejecuta `claude -p`
-  mcp: 'http://localhost:8766/mcp',             // servidor MCP de Madre CG (lo lee Claude Code)
-  musicBridge: 'http://localhost:8765/music',   // el puente ejecuta osascript contra la app Música (Apple Music)
+  claudeBridge: '/api/claude',                 // roboti_cg.py ejecuta `claude -p`
+  mcp: '/mcp',                                 // servidor MCP de Madre CG (lo lee Claude Code), en el mismo servidor
+  musicBridge: '/api/music',                   // roboti_cg.py ejecuta osascript contra la app Música (Apple Music)
   appleListas: ['Lo-fi para concentrarse','Ambient','Chill Mix']    // nombres de tus listas en Música
 };
 
@@ -365,7 +365,7 @@ const HAB = [
  {id:6,n:'Llamar o escribir a un cliente',ar:'cliente',racha:4,hoy:true,mes:15}
 ];
 const areaN = id => (AV.find(a=>a.id===id)||{n:id}).n;
-const MCP_TOOLS = ['tareas.listar','tareas.crear','decidir.listar','decidir.resolver','correo.triado','proyectos.estado','calendario.hoy','conocimiento.buscar'];
+const MCP_TOOLS = ['tareas_listar','proyectos_estado','decidir_listar','calendario_hoy','correo_triado','conocimiento_buscar','ollama_preguntar','musica_control'];
 
 /* ====== Estado ====== */
 const S = { filtroT:'Todas', filtroD:'Todo', filtroK:'Por revisar', modelo:'Auto', ctx:'Orbitex', dest:'No guardar',
@@ -519,7 +519,7 @@ setInterval(()=>{ if(!F.corre) return; F.restante=Math.max(0,F.restante-(F.demo?
 const PISTAS = {'Lo-fi para concentrarse':['Snowfall · Øneheart','Coffee Break · Kupla','Dreamscape · Idealism'],'Ambient':['An Ending (Ascent) · Brian Eno','Weightless · Marconi Union','Avril 14th · Aphex Twin'],'Chill Mix':['Sunset Lover · Petit Biscuit','Intro · The xx','Breathe · Télépopmusik']};
 const M = { abierto:false, lista:CONFIG.appleListas[0], i:0, suena:false, conFoco:true };
 async function apple(cmd){
-  try{ const r=await fetch(CONFIG.musicBridge,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cmd,lista:M.lista})}); const j=await r.json(); if(j.pista) M.pista=j.pista; M.real=true }
+  try{ const r=await fetch(CONFIG.musicBridge,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cmd,lista:M.lista})}); if(!r.ok) throw new Error('sin puente de música'); const j=await r.json(); if(j.pista) M.pista=j.pista; M.real=true }
   catch(e){ M.real=false; const l=PISTAS[M.lista]||['Pista de ejemplo']; if(cmd==='next') M.i=(M.i+1)%l.length; if(cmd==='prev') M.i=(M.i+l.length-1)%l.length; M.pista=l[M.i] }
 }
 async function musica(cmd){
@@ -699,7 +699,7 @@ V.ia = () => {
     <div class="pipe">${pipe.map(([l,v],i)=>`<div style="${i===3?'background:var(--card2)':''}"><div class="eb" style="font-size:10px">${l}</div><div style="font-size:18px;font-weight:700;${i===3?'color:var(--ac)':''}">${v}</div></div>`).join('')}</div>
     <div id="runs">${RUNS.map(runHTML).join('')}</div></div>
    <div class="card col sc"><h2>Flujos de n8n</h2><div>${fl.map(([n,h,e,c])=>`<div class="row" style="grid-template-columns:minmax(0,1fr) auto auto"><span>${n}</span><span class="mono muted" style="font-size:12px">${h}</span><span style="color:${c};font-size:13px">${e}</span></div>`).join('')}</div>
-    <div class="tbl" style="margin-top:auto"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="display:flex;gap:8px;align-items:center"><span class="dot ping" style="background:var(--ok);color:var(--ok)"></span>Servidor MCP de Madre CG</b><span class="mono muted" style="font-size:11.5px">:8766/mcp</span></div>
+    <div class="tbl" style="margin-top:auto"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="display:flex;gap:8px;align-items:center"><span class="dot ping" style="background:var(--ok);color:var(--ok)"></span>Servidor MCP de Madre CG</b><span class="mono muted" style="font-size:11.5px">:8770/mcp</span></div>
      <div class="muted" style="font-size:12.5px;margin:6px 0">Claude Code lee y cambia el panel con ${MCP_TOOLS.length} herramientas:</div>
      <div class="chips">${MCP_TOOLS.map(t=>`<span class="tag">${t}</span>`).join('')}</div></div></div>
    <div class="card sc"><h2 style="padding-bottom:6px">Órdenes por Telegram</h2>${ord.map(([t,x,r])=>`<div class="row" style="grid-template-columns:48px minmax(0,1fr);align-items:start"><span class="mono muted" style="font-size:12px">${t}</span><span><span>${x}</span><br><span class="muted" style="font-size:12.5px">${r}</span></span></div>`).join('')}</div>
@@ -933,7 +933,7 @@ async function preguntar(texto){
       resp.t=(await r.json()).message.content;
     } else {
       const r=await fetch(CONFIG.claudeBridge,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:ctx+texto})});
-      resp.t=(await r.json()).text;
+      const j=await r.json(); resp.t=j.text||j.error||'Sin respuesta.';
     }
   }catch(e){
     resp.who=who+' · demo';
