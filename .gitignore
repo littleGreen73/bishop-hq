@@ -1,0 +1,8 @@
+# Secretos: nunca subir
+.gmail_clave
+.env
+.env.*
+
+# Python
+__pycache__/
+*.pyc
