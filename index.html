@@ -7,9 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
 <style>
-:root{--bg:#08090B;--card:#111317;--card2:#171A1F;--line:#22252B;--line2:#2C3038;--fg:#ECEEF1;--mu:#9097A1;--mu2:#5C636D;--ac:#7C9CFF;--ink:#0B1020;--ok:#4ADE80;--warn:#FBBF24;--bad:#F87171;--glow:#161A22}
+:root{color-scheme:dark;--bg:#08090B;--card:#111317;--card2:#171A1F;--line:#22252B;--line2:#2C3038;--fg:#ECEEF1;--mu:#9097A1;--mu2:#5C636D;--ac:#7C9CFF;--ink:#0B1020;--ok:#4ADE80;--warn:#FBBF24;--bad:#F87171;--glow:#161A22}
 html.onyx{--bg:#000;--card:#0A0A0A;--card2:#121212;--line:#1C1C1C;--line2:#272727;--glow:#000;--ink:#111}
-*{box-sizing:border-box}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
 html,body{margin:0}
 body{font-family:Geist,-apple-system,system-ui,sans-serif;background:radial-gradient(1200px 520px at 50% -120px,var(--glow) 0%,var(--bg) 70%) fixed,var(--bg);color:var(--fg);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;min-height:100vh}
 button,input,textarea,select{font:inherit;color:inherit}
@@ -52,12 +52,17 @@ h2{margin:0;font-size:19px;font-weight:600}
 .day i{width:4px;height:4px;border-radius:50%;background:transparent}
 .day.on{background:var(--ac);color:var(--ink)}.day.on i{background:var(--ink)}.day.has i{background:var(--ac)}
 .wk{display:flex;flex-direction:column;justify-content:center;padding:0 10px;font-size:12px;border-left:1px solid var(--line)}
-.hero{display:grid;grid-template-columns:1fr 3fr 1fr;gap:14px}
-.side{opacity:.5;display:flex;align-items:flex-end;font-size:18px;font-weight:600;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:18px;cursor:pointer}
-.main{background:linear-gradient(160deg,var(--card2) 0%,var(--card) 100%);border:1px solid var(--line2);border-radius:18px;padding:22px 26px;min-height:200px;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.hero{display:grid;grid-template-columns:minmax(92px,.55fr) minmax(0,5fr) minmax(92px,.55fr);gap:14px}
+.side{opacity:.6;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:18px;cursor:pointer}
+.main{background:linear-gradient(160deg,var(--card2) 0%,var(--card) 100%);border:1px solid var(--line2);border-radius:18px;padding:14px 20px;display:grid;grid-template-columns:minmax(130px,auto) minmax(0,1fr) minmax(150px,220px) auto;align-items:center;gap:20px}
+.m-tit{display:flex;flex-direction:column;gap:2px;min-width:0}
+.m-tit h1{font-size:24px}
+.m-kpis{display:flex;gap:22px;min-width:0}
+.m-kpis .big{font-size:24px;white-space:nowrap}
+.m-kpis .muted{font-size:12.5px;line-height:1.25}
 .dots{display:flex;justify-content:center;gap:5px}.dots span{height:5px;width:5px;border-radius:3px;background:#343840}.dots span.on{width:18px;background:var(--ac)}
 /* bento de inicio */
-.bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:14px}
+.bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto minmax(0,1fr);gap:14px}
 .bento>.card{display:flex;flex-direction:column;gap:10px;min-height:0}
 .b-hoy{grid-column:1 / span 2;grid-row:1 / span 2}
 .b-dec{grid-column:3;grid-row:1 / span 2}
@@ -155,7 +160,10 @@ h2{margin:0;font-size:19px;font-weight:600}
 .check input{width:18px;height:18px;accent-color:var(--ac)}
 .check.done span{text-decoration:line-through;color:var(--mu)}
 /* proyectos */
-.pcard{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;color:var(--fg)}
+.pcard{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;color:var(--fg)}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-content:start}
+.revgrid{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(280px,1fr);gap:14px;min-height:400px}
+.linea{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .pcard:hover{border-color:var(--line2);background:var(--card2)}
 .pcard.stuck{border-color:#5A4A1F}
 .bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden}.bar i{display:block;height:4px;background:var(--fg);border-radius:2px}
@@ -210,9 +218,9 @@ kbd{font-family:"Geist Mono",monospace;font-size:11px;border:1px solid var(--lin
 @media (min-width:861px){
  html,body{height:100%;overflow:hidden}
  body{display:flex;flex-direction:column;height:100vh;height:100dvh;background-attachment:scroll}
- .wrap{flex:1 1 0;min-height:0;max-width:1760px;width:100%;padding:16px 28px 6px;gap:14px;overflow:hidden}
+ .wrap{flex:1 1 0;min-height:0;max-width:1760px;width:100%;padding:16px 28px 6px;gap:14px;overflow-x:hidden;overflow-y:auto}
  .wrap>*{flex:none}
- .wrap>.grow{flex:1 1 0;min-height:0}
+ .wrap>.grow{flex:1 1 0;min-height:240px}
  .dock{position:static;flex:none;padding:4px 12px 12px}
  .toast{bottom:96px}
  .foot{display:none}
@@ -224,7 +232,25 @@ kbd{font-family:"Geist Mono",monospace;font-size:11px;border:1px solid var(--lin
  .msgs{max-height:none;min-height:0}
  .heat{grid-auto-columns:minmax(10px,1fr)}
 }
+@media (min-width:861px) and (max-height:820px){
+ .wrap{padding:10px 20px 4px;gap:10px}
+ .card{padding:12px 14px}
+ h1{font-size:24px}
+ .big{font-size:22px}
+ .day{min-height:38px;padding:5px 4px}
+ .h1-sub{display:none}
+ .alert{padding:6px 12px;border-radius:12px}
+ .bento>.card{gap:6px}
+ .b-now b{font-size:16px!important}
+ .b-now .btn{min-height:34px;padding:5px 10px}
+ .sdock button{min-width:64px;padding:6px}
+ .sdock button .ico{display:none}
+ .dock a,.dock .now{padding:5px 6px}
+ .dock{padding:2px 12px 8px}
+}
 @media (max-width:860px){
+ .main{grid-template-columns:1fr;gap:12px}
+ .pgrid,.revgrid{grid-template-columns:1fr}
  .cal .d{min-height:62px;padding:6px}.cal .ev span:last-child{display:none}
  .wkcols{grid-template-columns:1fr}.wkcols .card{min-height:0}
  .tl{grid-auto-flow:row}.tl:before{display:none}
@@ -574,27 +600,27 @@ V.inicio = () => {
    <a class="wk" href="#areas" style="text-decoration:none;color:var(--fg)" title="Tareas ${sc.tareas} · Foco ${sc.foco} · Hábitos ${sc.hab} · Entreno ${sc.ent}"><span class="score"><b style="font-size:18px">${sc.total}</b><span class="muted">/ 100</span></span><span class="muted">puntuación de hoy</span></a>
    <a class="wk" href="#correo" style="text-decoration:none;color:var(--fg)"><b>Correo</b><span class="muted">${porResp} por responder</span></a>
    <a class="wk" href="#proyectos" style="text-decoration:none;color:var(--fg)"><b>Proyectos</b><span class="muted" style="${est?'color:var(--warn)':''}">${est} estancado${est===1?'':'s'}</span></a></div>
-  <section class="hero" aria-label="Áreas" style="height:clamp(150px,21vh,210px)">
-   <button class="side" data-area="-1" aria-label="Área anterior">${prev.n}</button>
-   <div class="main"><div style="display:flex;justify-content:space-between;gap:10px"><span class="eb" style="color:${ac}">Área · ${a.tipo} <span class="muted" style="letter-spacing:.3em;margin-left:6px">${AV.map((_,i)=>i===S.area?'●':'·').join('')}</span></span><span class="mono muted" style="font-size:12px">${S.area+1} / ${N}</span></div>
-    ${a.pend?`<div class="muted" style="font-size:14px">${esc(a.meta)}</div>`:`<div class="grid4" style="grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.3fr)">${kpi.map(([v,l])=>`<div><div class="big">${v}</div><div class="muted" style="font-size:13px">${l}</div></div>`).join('')}
-     <div><div class="muted" style="font-size:12.5px;margin-bottom:6px">Meta · ${esc(a.meta)}</div><div class="bar"><i style="width:${a.prog}%;background:${ac}"></i></div><div class="mono muted" style="font-size:11.5px;margin-top:4px">${a.prog} % · ${a.plazo}</div></div></div>`}
-    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><h1 style="font-size:26px">${a.n}${a.pend?' <span class="tag warn" style="font-size:12px;vertical-align:middle">pendiente</span>':''}</h1><a class="btn pri" style="text-decoration:none" href="#areas">Entrar →</a></div></div>
-   <button class="side" data-area="1" aria-label="Área siguiente">${next.n}</button>
+  <section class="hero" aria-label="Áreas">
+   <button class="side" data-area="-1" aria-label="Área anterior"><span aria-hidden="true">‹</span> ${prev.n}</button>
+   <div class="main"><div class="m-tit"><span class="eb" style="color:${ac}">${a.tipo} · ${S.area+1} / ${N}</span><h1>${a.n}${a.pend?' <span class="tag warn" style="font-size:12px;vertical-align:middle">pendiente</span>':''}</h1></div>
+    ${a.pend?`<div class="muted" style="font-size:14px;grid-column:span 2">${esc(a.meta)}</div>`:`<div class="m-kpis">${kpi.map(([v,l])=>`<div><div class="big">${v}</div><div class="muted">${l}</div></div>`).join('')}</div>
+     <div style="min-width:0"><div class="muted linea" style="font-size:12.5px;margin-bottom:6px" title="${esc(a.meta)}">${esc(a.meta)}</div><div class="bar"><i style="width:${a.prog}%;background:${ac}"></i></div><div class="mono muted" style="font-size:11.5px;margin-top:4px">${a.prog} % · ${a.plazo}</div></div>`}
+    <a class="btn pri" style="text-decoration:none;white-space:nowrap" href="#areas">Entrar →</a></div>
+   <button class="side" data-area="1" aria-label="Área siguiente">${next.n} <span aria-hidden="true">›</span></button>
   </section>
   <section class="bento grow">
    <div class="card b-hoy"><div class="tile-h"><span class="eb" style="color:var(--ac)">Hoy</span><a href="#tareas" class="muted" style="font-size:13px;text-decoration:none">${pend} por hacer · ver todas →</a></div>
-    <div class="grid2 sc" style="flex:1 1 0;align-content:start;gap:10px">${hoy.map(x=>`<label class="task ${S.hecho.has(x.id)?'done':''}"><input type="checkbox" data-task="${x.id}" ${S.hecho.has(x.id)?'checked':''}><span style="display:flex;flex-direction:column;gap:3px"><b style="font-weight:500">${esc(x.x)}</b><span class="muted" style="font-size:12.5px">${esc(x.p)} · ${x.col==='v'?'<span style="color:var(--bad)">vencida '+x.d+'</span>':x.d}</span></span></label>`).join('')}</div>
+    <div class="sc" style="flex:1 1 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));align-content:start;gap:8px">${hoy.map(x=>`<label class="task ${S.hecho.has(x.id)?'done':''}"><input type="checkbox" data-task="${x.id}" ${S.hecho.has(x.id)?'checked':''}><span style="display:flex;flex-direction:column;gap:3px"><b style="font-weight:500">${esc(x.x)}</b><span class="muted" style="font-size:12.5px">${esc(x.p)} · ${x.col==='v'?'<span style="color:var(--bad)">vencida '+x.d+'</span>':x.d}</span></span></label>`).join('')}</div>
     <div class="muted" style="font-size:13px;border-top:1px solid var(--line);padding-top:10px">Próximo en el calendario: <b style="color:var(--fg);font-weight:500">Llamada Orbitex · 13:00</b></div></div>
    <div class="card b-dec"><div class="tile-h"><span class="eb">Te toca decidir</span><span class="big" style="font-size:26px;color:var(--ac)">${D.decidir.length}</span></div>
-    <div class="sc" style="flex:1 1 0">${D.decidir.slice(0,5).map(d=>`<div class="mini"><span class="eb" style="color:${d.c};font-size:10.5px">${d.tipo}</span><b style="font-weight:500;font-size:14px">${esc(d.t)}</b><span class="muted" style="font-size:12.5px">${esc(d.p)}</span></div>`).join('') || '<span class="muted">Todo decidido.</span>'}</div>
+    <div class="sc" style="flex:1 1 0">${D.decidir.slice(0,3).map(d=>`<div class="mini"><span class="eb" style="color:${d.c};font-size:10.5px">${d.tipo}</span><b style="font-weight:500;font-size:14px">${esc(d.t)}</b></div>`).join('') || '<span class="muted">Todo decidido.</span>'}</div>
     <a class="btn" href="#decidir" style="text-decoration:none;text-align:center">Revisar la cola →</a></div>
    <div class="card b-now"><span class="eb" style="color:var(--ac)">¿Qué hago ahora?</span>
     <b style="font-size:18px;font-weight:600;line-height:1.25">${sig?esc(sig.x):'Nada pendiente'}</b>
     <span class="muted" style="font-size:13px">${sig?`≈ ${sig.min} min · ${esc(sig.p)}`:'Día despejado'}</span>
     <button class="btn pri" data-act="ahora" style="margin-top:auto">Dímelo con el motivo</button></div>
    <div class="card b-band"><div class="tile-h"><span class="eb">Bandeja CG</span><span class="mono muted" style="font-size:12px">raw/inbox</span></div>
-    <div class="sc" style="flex:1 1 0">${D.bandeja.map(b=>`<div style="display:flex;gap:8px;align-items:center;padding:4px 0;font-size:13.5px"><span class="dot" style="border-radius:2px;background:${b[1]}"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${b[2]}</span></div>`).join('')}</div>
+    <div class="sc" style="flex:1 1 0">${D.bandeja.slice(0,3).map(b=>`<div style="display:flex;gap:8px;align-items:center;padding:4px 0;font-size:13.5px"><span class="dot" style="border-radius:2px;background:${b[1]}"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${b[2]}</span></div>`).join('')}</div>
     <a href="#conocimiento" class="muted" style="font-size:13px;text-decoration:none">38 captados · 12 útiles →</a></div>
   </section>`;
 };
@@ -607,11 +633,11 @@ function areaKpi(a){
 V.areas = () => {
   const sc=puntuacion();
   return cabecera('Áreas','Área → meta → hábitos, proyectos y tareas') +
-  `<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap"><div><h1>Áreas y metas</h1><div class="muted">Cada tarea, hábito y proyecto cuelga de un área.</div></div>
+  `<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap"><div><h1>Áreas y metas</h1><div class="muted h1-sub">Cada tarea, hábito y proyecto cuelga de un área.</div></div>
    <div class="card" style="display:flex;gap:22px;align-items:center;padding:12px 18px"><div><span class="eb">Puntuación de hoy</span><div class="score"><span class="big" style="color:var(--ac)">${sc.total}</span><span class="muted">/ 100</span></div></div>
     <div class="mono muted" style="font-size:12px;line-height:1.7">tareas ${sc.tareas}/40<br>foco ${sc.foco}/30<br>hábitos ${sc.hab}/20 · entreno ${sc.ent}/10</div>
     <div><span class="eb">Semana</span>${sparkHTML()}</div></div></div>
-  <section class="grid3 grow" style="grid-template-rows:repeat(2,minmax(0,1fr))">${AV.map(a=>{ const c=AREAS[a.id][1], hs=HAB.filter(h=>h.ar===a.id), ps=PROY.filter(p=>p.ar===a.id);
+  <section class="grid3 grow" style="grid-template-rows:repeat(2,minmax(170px,1fr));min-height:354px">${AV.map(a=>{ const c=AREAS[a.id][1], hs=HAB.filter(h=>h.ar===a.id), ps=PROY.filter(p=>p.ar===a.id);
    return `<div class="card acard sc" style="${a.pend?'border-style:dashed':''}"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="display:flex;gap:8px;align-items:center"><span class="dot" style="background:${c}"></span><h2>${a.n}</h2></span>${a.pend?'<span class="tag warn">pendiente</span>':`<span class="mono muted" style="font-size:12px">${a.prog} %</span>`}</div>
     <div><div style="font-size:14px;font-weight:500">${esc(a.meta)}</div>${a.pend?'':`<div class="bar" style="margin-top:8px"><i style="width:${a.prog}%;background:${c}"></i></div>`}</div>
     ${hs.map(h=>`<label class="hab"><input type="checkbox" data-hab="${h.id}" ${h.hoy?'checked':''}><span>${esc(h.n)}</span><span class="mono" style="font-size:11.5px;color:${h.racha>=7?'var(--ok)':'var(--mu)'}">${h.racha+(h.hoy?0:0)} días · ${h.mes}/30</span></label>`).join('')}
@@ -659,10 +685,10 @@ V.tareas = () => {
 V.correo = () => {
   const cols=[['r','Responder','var(--ac)','Borrador listo para tu visto bueno'],['v','Revisar','var(--warn)','Leer cuando puedas'],['a','Archivar','var(--mu2)','Nada que hacer']];
   return cabecera('Correo','Gmail · triado por Ollama a las 07:30') +
-  `<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><div><h1>Correo</h1><div class="muted">Ningún borrador sale sin tu aprobación.</div></div><button class="btn" data-act="retriar">Volver a triar</button></div>
+  `<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><div><h1>Correo</h1><div class="muted h1-sub">Ningún borrador sale sin tu aprobación.</div></div><button class="btn" data-act="retriar">Volver a triar</button></div>
   <section class="grid3 grow" style="align-items:stretch">${cols.map(([k,t,c,s])=>{ const it=D.correo.filter(x=>x.m===k);
    return `<div class="card col sc" style="padding:14px"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="eb" style="color:${c}">${t}</span><span class="mono muted" style="font-size:12px">${it.length}</span></div><span class="muted" style="font-size:12.5px;margin-top:-6px">${s}</span>
-   ${it.map(x=>{ const open=S.mail===x.id; return `<div class="mail ${open?'open':''}"><button data-mail="${x.id}" style="all:unset;cursor:pointer;display:flex;flex-direction:column;gap:4px"><span style="display:flex;justify-content:space-between;gap:8px"><b style="font-weight:600;font-size:14px">${esc(x.de)}</b><span class="mono muted" style="font-size:11.5px">${x.h}</span></span><span style="font-weight:500">${esc(x.as)}</span><span class="muted" style="font-size:13px">${esc(x.r)}</span><span class="mono" style="font-size:11.5px;color:var(--mu2)">${esc(x.hist)}</span></button>
+   ${it.map(x=>{ const open=S.mail===x.id; return `<div class="mail ${open?'open':''}"><button data-mail="${x.id}" style="all:unset;cursor:pointer;display:flex;flex-direction:column;gap:4px"><span style="display:flex;justify-content:space-between;gap:8px"><b style="font-weight:600;font-size:14px">${esc(x.de)}</b><span class="mono muted" style="font-size:11.5px">${x.h}</span></span><span style="font-weight:500">${esc(x.as)}</span><span class="muted" style="font-size:13px">${esc(x.r)}</span>${open?`<span class="mono" style="font-size:11.5px;color:var(--mu2)">${esc(x.hist)}</span>`:''}</button>
     ${open&&x.b?`<div class="draft">${esc(x.b)}</div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn sm" data-mailact="editar" data-id="${x.id}">Editar</button><button class="btn sm pri" data-mailact="enviar" data-id="${x.id}">Aprobar y enviar</button></div>`:''}
     ${open&&!x.b&&k==='v'?`<div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn sm" data-mailact="tarea" data-id="${x.id}">Crear tarea</button><button class="btn sm" data-mailact="leido" data-id="${x.id}">Marcar leído</button></div>`:''}</div>` }).join('') || '<span class="muted" style="font-size:13px">Vacío</span>'}
    ${k==='a'&&it.length?`<button class="btn" data-mailact="archivartodo" style="margin-top:auto">Archivar todo</button>`:''}</div>` }).join('')}</section>`;
@@ -680,7 +706,7 @@ V.decidir = () => {
   const cnt=n=>D.decidir.filter(d=>n==='Todo'||d.tipo===n).length;
   const it=D.decidir.filter(d=>S.filtroD==='Todo'||d.tipo===S.filtroD);
   return cabecera('Decidir','Cola de validación') +
-  `<div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px"><div><h1>Te toca decidir</h1><div class="muted">Roboti no hace nada de esto sin tu visto bueno.</div></div><span class="big" style="font-size:40px;color:var(--ac)">${D.decidir.length}</span></div>` +
+  `<div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px"><div><h1>Te toca decidir</h1><div class="muted h1-sub">Roboti no hace nada de esto sin tu visto bueno.</div></div><span class="big" style="font-size:40px;color:var(--ac)">${D.decidir.length}</span></div>` +
   pills(tipos.map(n=>[n,cnt(n)]), S.filtroD, 'D') +
   `<section class="col grow sc" style="padding-right:4px">${it.map(d=>`<div class="card dec" style="flex:none"><span class="eb" style="color:${d.c}">${d.tipo}</span>
    <span style="display:flex;flex-direction:column;gap:3px;min-width:0"><b>${esc(d.t)}</b><span class="muted" style="font-size:13.5px">Roboti propone: ${esc(d.p)}</span><span class="mono" style="font-size:12px;color:var(--mu2)">${d.o}</span></span>
@@ -691,8 +717,7 @@ V.ia = () => {
   const pipe=[['Pendiente','3'],['Spec','1'],['Build','1'],['Review','2'],['Hecho','14']];
   const fl=[['Resumen IA y metal','07:30','OK','var(--ok)'],['Gmail → bandeja CG','cada 15 min','OK','var(--ok)'],['HealthKit → Notion','23:59','OK','var(--ok)'],['Ollama revisa raw/','03:00','OK','var(--ok)'],['Hevy → app de entreno','22:00','Reintento','var(--warn)']];
   const ord=[['07:41','Roboti, dime status','Resumen enviado'],['07:52','Nota de voz: gasolina 45 €','A Decidir · gasto'],['07:58','/ahora','Siguiente: Conectar FatSecret a n8n'],['08:30','/foco Revisar Decidir','Sesión de 25 min · avisado al acabar'],['08:15','Lanza la factoría en CribaPro','Esperando tu aprobación'],['09:30','¿Qué falta en la app de entreno?','3 tareas abiertas']];
-  return cabecera('La IA','Mac Mini en línea') + `<h1>La IA</h1>
-  <section class="grid5">${m.map(([n,v,d,c])=>`<div class="card" style="padding:14px 16px"><div style="display:flex;gap:8px;align-items:center;font-weight:600"><span class="dot ping" style="background:${c};color:${c}"></span>${n}</div><div class="big" style="font-size:24px">${v}</div><div class="muted" style="font-size:12.5px">${d}</div></div>`).join('')}</section>
+  return cabecera('La IA','Mac Mini en línea') + `<section class="grid5">${m.map(([n,v,d,c])=>`<div class="card" style="padding:14px 16px"><div style="display:flex;gap:8px;align-items:center;font-weight:600"><span class="dot ping" style="background:${c};color:${c}"></span>${n}</div><div class="big" style="font-size:24px">${v}</div><div class="muted" style="font-size:12.5px">${d}</div></div>`).join('')}</section>
   ${SES.length?`<section class="col" style="gap:8px">${SES.map(s=>`<div class="alert"><span style="display:flex;gap:12px;align-items:center;min-width:0"><span class="dot ping" style="background:var(--warn);color:var(--warn)"></span><span style="min-width:0"><b>Claude Code te espera · ${esc(s.n)}</b><br><span class="muted" style="font-size:13.5px">${esc(s.q)} · ${s.t}</span></span></span><span style="display:flex;gap:8px"><button class="btn sm" data-ses="${s.id}" data-r="abrir">Abrir en Warp</button><button class="btn sm pri" data-ses="${s.id}" data-r="ok">Aprobar</button></span></div>`).join('')}</section>`:''}
   <section class="grid3 grow">
    <div class="card col sc"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2>Ejecuciones en directo</h2><span class="mono muted" style="font-size:12px">runs</span></div>
@@ -700,7 +725,7 @@ V.ia = () => {
     <div id="runs">${RUNS.map(runHTML).join('')}</div></div>
    <div class="card col sc"><h2>Flujos de n8n</h2><div>${fl.map(([n,h,e,c])=>`<div class="row" style="grid-template-columns:minmax(0,1fr) auto auto"><span>${n}</span><span class="mono muted" style="font-size:12px">${h}</span><span style="color:${c};font-size:13px">${e}</span></div>`).join('')}</div>
     <div class="tbl" style="margin-top:auto"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="display:flex;gap:8px;align-items:center"><span class="dot ping" style="background:var(--ok);color:var(--ok)"></span>Servidor MCP de Madre CG</b><span class="mono muted" style="font-size:11.5px">:8770/mcp</span></div>
-     <div class="muted" style="font-size:12.5px;margin:6px 0">Claude Code lee y cambia el panel con ${MCP_TOOLS.length} herramientas:</div>
+     <div class="muted" style="font-size:12.5px;margin:6px 0">Claude Code consulta el panel con ${MCP_TOOLS.length} herramientas:</div>
      <div class="chips">${MCP_TOOLS.map(t=>`<span class="tag">${t}</span>`).join('')}</div></div></div>
    <div class="card sc"><h2 style="padding-bottom:6px">Órdenes por Telegram</h2>${ord.map(([t,x,r])=>`<div class="row" style="grid-template-columns:48px minmax(0,1fr);align-items:start"><span class="mono muted" style="font-size:12px">${t}</span><span><span>${x}</span><br><span class="muted" style="font-size:12.5px">${r}</span></span></div>`).join('')}</div>
   </section>` + skillsDock(false);
@@ -811,16 +836,15 @@ V.proyectos = () => {
   const est = f => f==='Bloqueado'?'var(--bad)':f==='Pausado'?'var(--mu2)':'var(--mu)';
   const nE = PROY.filter(estancado).length;
   if(!p) return cabecera('Proyectos',`${PROY.length} proyectos`) + `<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><h1>Proyectos</h1><span class="muted">${nE?`<span style="color:var(--warn)">${nE} estancado${nE===1?'':'s'}</span> · `:''}se marca tras ${UMBRAL} días sin cambios</span></div>
-   <section class="grid3 grow sc" style="grid-auto-rows:minmax(150px,1fr);align-content:start;padding:2px">${PROY.map(x=>{ const st=estancado(x), act=x.f!=='Pausado';
+   <section class="pgrid grow sc" style="padding:2px">${PROY.map(x=>{ const st=estancado(x), act=x.f!=='Pausado';
     return `<button class="pcard ${st?'stuck':''}" data-proy="${x.id}">
     <span style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="eb"><span style="color:${AREAS[x.ar][1]}">●</span> ${areaN(x.ar)} · ${x.a}</span><span style="display:flex;gap:6px;align-items:center">${st?`<span class="tag warn">parado ${x.dias} días</span>`:''}<span style="font-size:13px;color:${est(x.f)}">${x.f}</span></span></span>
-    <span style="font-size:22px;font-weight:700;letter-spacing:-.01em">${x.n}</span>
+    <span style="font-size:18px;font-weight:700;letter-spacing:-.01em">${x.n}</span>
     <span class="bar"><i style="width:${x.w}%"></i></span>
     <span style="font-size:13.5px">${act?(x.sig?`<span class="muted">Siguiente:</span> ${esc(x.sig)}`:'<span style="color:var(--bad)">Sin próxima acción</span>'):'<span class="muted">En pausa a propósito</span>'}</span>
-    <span class="muted" style="font-size:12.5px">Último: ${esc(x.c)} · ${x.hace}</span></button>` }).join('')}</section>`;
+    <span class="muted linea" style="font-size:12.5px" title="${esc(x.c)}">Último: ${esc(x.c)} · ${x.hace}</span></button>` }).join('')}</section>`;
   const st=estancado(p);
-  return cabecera('Proyectos / '+p.n, p.a) + `<div><button class="btn" data-proy="">← Proyectos</button></div>
-  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><div><span class="eb">${p.a} · ${p.f}</span><h1>${p.n}</h1></div><span class="big">${p.w} %</span></div>
+  return cabecera('Proyectos / '+p.n, p.a) + `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div style="display:flex;align-items:center;gap:14px;min-width:0"><button class="btn" data-proy="">← Proyectos</button><div><span class="eb">${p.a} · ${p.f}</span><h1>${p.n}</h1></div></div><span class="big">${p.w} %</span></div>
   ${st?`<div class="alert"><span><b>Parado ${p.dias} días.</b> <span class="muted">Mueve la siguiente acción o ponlo en pausa a propósito.</span></span><span style="display:flex;gap:8px"><button class="btn sm" data-act="pausar">Poner en pausa</button><button class="btn sm pri" data-act="ahora">Hacer la siguiente acción</button></span></div>`:''}
   <section class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card2)"><span><span class="eb" style="color:var(--ac)">Próxima acción</span><br><b style="font-size:18px;font-weight:600">${p.sig?esc(p.sig):'Sin definir'}</b></span><button class="btn" data-act="sig">Cambiar</button></section>
   <section class="card col" style="gap:16px"><span class="eb">Hitos</span><div class="tl">${p.hitos.map(([n,e])=>`<div class="${e}"><b></b><span style="font-weight:${e==='ahora'?600:400};color:${e==='luego'?'var(--mu)':'var(--fg)'}">${n}</span><span class="mono muted" style="font-size:11px">${e}</span></div>`).join('')}</div></section>
@@ -828,7 +852,7 @@ V.proyectos = () => {
    <div class="card sc"><h2 style="padding-bottom:6px">Tareas abiertas</h2>${p.tareas.map(t=>`<label class="row check" style="grid-template-columns:20px 1fr"><input type="checkbox"><span>${esc(t)}</span></label>`).join('')}</div>
    <div class="card sc"><h2 style="padding-bottom:6px">Decisiones (ADR)</h2>${p.adr.map(t=>`<div class="row" style="grid-template-columns:1fr"><span>${esc(t)}</span></div>`).join('') || '<p class="muted" style="margin:0">Sin decisiones registradas.</p>'}</div>
   </section>
-  <section class="grid4">${[['Repositorio',p.repo],['Bóveda',p.b],['Último cambio',p.c],['Cuándo',p.hace]].map(([l,v])=>`<div class="card" style="padding:12px 16px"><div class="eb">${l}</div><div class="mono" style="font-size:13.5px;margin-top:4px;overflow-wrap:anywhere">${esc(v)}</div></div>`).join('')}</section>`;
+  <div class="mono muted" style="font-size:12px;display:flex;flex-wrap:wrap;gap:6px 18px"><span>Repositorio: ${esc(p.repo)}</span><span>Bóveda: ${esc(p.b)}</span><span>Último: ${esc(p.c)} · ${esc(p.hace)}</span></div>`;
 };
 
 /* ====== Revisión semanal ====== */
@@ -841,10 +865,10 @@ V.revision = () => {
   return cabecera('Semana','Semana 45 · 2 al 8 de noviembre') +
   `<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><div><span class="eb">Revisión semanal</span><h1>Buena semana, con dos frenos</h1></div><button class="btn pri" data-act="telegram">Enviar por Telegram</button></div>
   <section class="grid4">${[['Tareas cerradas','18','+4 que la anterior'],['Foco',`${Math.floor((480+focoMinHoy())/60)} h ${(480+focoMinHoy())%60}`,`${16+F.hist.length} sesiones · suma a Estudio`],['Entrenos','3 / 4','falta el del viernes']].map(([l,v,d])=>`<div class="card"><div class="eb">${l}</div><div class="big">${v}</div><div class="muted" style="font-size:13px">${d}</div></div>`).join('')}<div class="card" style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px"><div><div class="eb">Puntuación media</div><div class="big">${Math.round(semanaScore().slice(0,3).reduce((a,b)=>a+b,0)/3)}</div><div class="muted" style="font-size:13px">lun–mié · hoy ${puntuacion().total}</div></div>${sparkHTML()}</div></section>
-  <div class="grow" style="display:grid;grid-template-columns:minmax(0,2.2fr) minmax(280px,1fr);gap:14px">
+  <div class="revgrid grow">
   <div style="display:flex;flex-direction:column;gap:14px;min-height:0">
   <section class="card col" style="flex:none"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><h2>Constancia · últimas 16 semanas</h2><span class="muted" style="font-size:12px;display:inline-flex;gap:4px;align-items:center">menos ${['','l1','l2','l3','l4'].map(c=>`<i style="width:12px;height:12px;border-radius:3px;display:inline-block;background:${c?'var(--ac)':'#1A1D22'};opacity:${({'':1,l1:.28,l2:.5,l3:.75,l4:1})[c]}"></i>`).join('')} más</span></div><div class="heat">${heat}</div><span class="muted" style="font-size:13px">Cada cuadro es un día: estudio, entrenos y commits juntos.</span></section>
-  <section class="grid3" style="flex:1 1 0;min-height:0">
+  <section class="grid3" style="flex:1 1 0;min-height:170px">
    ${lst('Cerrado','var(--ok)',['Diseño del panel Madre CG','Motor Python: fase build','Propuesta a 3RG enviada','Script de status de las bóvedas','3 entrenos en modo Volumen'])}
    ${lst('Atascado','var(--warn)',['Conectar FatSecret a n8n','Propuesta 3RG · parada 9 días'])}
    ${lst('Aprendido','#A78BFA',['Bases no ve tareas: Dataview para eso','Long polling evita exponer el Mac','Whisper turbo cabe con Qwen 7B en 16 GB'])}

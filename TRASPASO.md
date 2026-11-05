@@ -15,7 +15,8 @@ Madre CG (antes "Roboti HQ" / "Roboti CG") es el centro de mando personal de Lui
 ## Decisiones de diseño (no cambiar sin preguntar)
 
 - Tema oscuro, minimalista tipo Apple, por widgets (rejilla bento). Sin melocotón como acento. Acentos: azul (por defecto), turquesa, lila, gris y **Onyx** (negro puro con acento limón).
-- **Sin scroll vertical de página** en escritorio: como mucho, scroll dentro de las tarjetas. Aprovechar el ancho.
+- **Sin scroll vertical de página** en escritorio: como mucho, scroll dentro de las tarjetas. Aprovechar el ancho. Excepción: en ventanas bajas (menos de unos 700 px), si una pantalla no cabe, se desplaza el contenido en vez de aplastar o solapar las tarjetas.
+- Las tarjetas miden lo que su contenido, sin estirarse para llenar la pantalla. En Inicio se muestran pocos elementos y el detalle queda en cada pantalla.
 - Navegación con **dock** abajo, nunca con panel lateral. Los lanzadores (Biblia de prompts, skills) también van en dock.
 - Botón central del dock: **"¿Qué hago?"**. Mientras hay una sesión de foco, muestra la cuenta atrás.
 - Nada sale sin visto bueno: correos, PR, requisitos y gastos pasan por **Decidir**.
