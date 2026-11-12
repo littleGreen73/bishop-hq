@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Madre CG · panel anterior</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#08090B;--card:#111317;--card2:#171A1F;--line:#22252B;--line2:#2C3038;--fg:#ECEEF1;--mu:#9097A1;--mu2:#5C636D;--ac:#7C9CFF;--ink:#0B1020;--ok:#4ADE80;--warn:#FBBF24;--bad:#F87171}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Geist,-apple-system,system-ui,sans-serif;background:radial-gradient(1200px 520px at 50% -120px,#161A22 0%,var(--bg) 70%) fixed,var(--bg);color:var(--fg);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;min-height:100vh}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:#9DB4FF}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 20px 140px;display:flex;flex-direction:column;gap:22px}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.crumb{font-size:13px;color:var(--mu)}.crumb b{color:var(--fg)}
+.mono{font-family:"Geist Mono",monospace}
+.eb{font-family:"Geist Mono",monospace;font-size:11.5px;letter-spacing:.08em;color:var(--mu);text-transform:uppercase}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+h1{margin:0;font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+h2{margin:0;font-size:19px;font-weight:600}
+.muted{color:var(--mu)}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.big{font-size:32px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.btn{border:1px solid var(--line2);background:transparent;padding:8px 14px;border-radius:10px;min-height:40px;font-weight:500}
+.btn:hover{border-color:var(--mu)}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:var(--ink);font-weight:600}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{border:1px solid var(--line);background:var(--card);padding:7px 13px;border-radius:10px;min-height:38px;font-weight:500}
+.pill[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--ink)}
+.pill .c{opacity:.7;margin-left:4px}
+.row{display:grid;gap:12px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) auto auto;gap:4px;background:#0E1013;border:1px solid var(--line);border-radius:12px;padding:5px}
+.day{border:0;background:transparent;color:#B9BFC7;padding:8px 4px;border-radius:8px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px;font-weight:500;min-height:44px}
+.day i{width:4px;height:4px;border-radius:50%;background:transparent}
+.day.on{background:var(--ac);color:var(--ink)}.day.on i{background:var(--ink)}.day.has i{background:var(--ac)}
+.wk{display:flex;flex-direction:column;justify-content:center;padding:0 10px;font-size:12px;border-left:1px solid var(--line)}
+.hero{display:grid;grid-template-columns:1fr 3fr 1fr;gap:14px}
+.side{opacity:.5;display:flex;align-items:flex-end;font-size:18px;font-weight:600;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:18px;cursor:pointer}
+.main{background:linear-gradient(160deg,#151922 0%,var(--card) 100%);border:1px solid var(--line2);border-radius:18px;padding:26px;min-height:250px;display:flex;flex-direction:column;justify-content:space-between;gap:18px}
+.dots{display:flex;justify-content:center;gap:5px}.dots span{height:5px;width:5px;border-radius:3px;background:#343840}.dots span.on{width:18px;background:var(--ac)}
+.funnel .card{display:flex;justify-content:space-between;align-items:center;padding:16px 18px}
+.flow{display:grid;grid-template-columns:1fr 40px 2fr 40px 1fr;align-items:center}
+.flow .ln{height:1px;background:var(--ac);opacity:.6;margin:0 8px;align-self:center}
+.tbl{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.tbl .r{display:grid;grid-template-columns:120px minmax(0,1fr) 54px;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.tbl .r:last-child{border-bottom:0}
+.col{display:flex;flex-direction:column;gap:10px}
+.task{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:start;cursor:pointer}
+.task input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--ac)}
+.task.done span b{text-decoration:line-through;color:var(--mu)}
+.dec{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:18px;align-items:center}
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.pipe div{padding:12px 14px;border-right:1px solid var(--line)}.pipe div:last-child{border-right:0}
+.chatwrap{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.chat{flex:999 1 560px;min-width:0;padding:0;display:flex;flex-direction:column;overflow:hidden}
+.chathead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.seg{display:flex;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{border:0;background:transparent;color:var(--mu);padding:7px 12px;border-radius:8px;min-height:34px;display:flex;gap:6px;align-items:center;font-size:13px;font-weight:500}
+.seg button[aria-pressed=true]{background:#1F232B;color:var(--fg)}
+.msgs{padding:20px 18px;display:flex;flex-direction:column;gap:16px;min-height:380px;max-height:56vh;overflow:auto}
+.msg{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.msg.me{align-items:flex-end}
+.bub{max-width:82%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;white-space:pre-wrap}
+.me .bub{background:#1F232B;border-color:var(--line2)}
+.composer{border-top:1px solid var(--line);padding:14px 18px;display:flex;flex-direction:column;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{border:1px solid var(--line2);background:transparent;padding:5px 10px;border-radius:999px;font-size:13px;font-weight:500;min-height:30px}
+.chip[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--ink)}
+.box{display:flex;gap:8px;align-items:flex-end;background:var(--bg);border:1px solid var(--line2);border-radius:14px;padding:8px 8px 8px 14px}
+.box textarea{flex:1;border:0;outline:none;resize:none;background:transparent;min-width:0;font-size:15px;max-height:160px}
+.ic{border:1px solid var(--line2);background:transparent;width:40px;height:40px;border-radius:10px;display:grid;place-items:center}
+.lib button{border:0;border-top:1px solid var(--line);background:transparent;text-align:left;padding:10px 0;display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;width:100%;min-height:44px}
+.lib button span:first-child{font-family:"Geist Mono",monospace;font-size:12px;color:var(--ac)}
+.dock{position:fixed;left:0;right:0;bottom:16px;display:flex;justify-content:center;padding:0 12px;z-index:5}
+.dock nav{display:flex;gap:4px;background:rgba(17,19,23,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line2);border-radius:16px;padding:6px;overflow-x:auto;max-width:100%;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.dock a{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:64px;padding:8px 6px;border-radius:11px;text-decoration:none;color:var(--mu);font-size:11.5px;font-weight:500}
+.dock a[aria-current=page]{background:#1F232B;color:var(--fg)}
+.dock a:hover{color:var(--fg)}
+.badge{position:absolute;top:2px;right:8px;min-width:18px;height:18px;border-radius:9px;background:var(--ac);color:var(--ink);font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#1F232B;border:1px solid var(--line2);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+.foot{text-align:center;font-size:12px;color:var(--mu2)}
+.accents{display:flex;gap:6px;align-items:center}
+.accents button{width:22px;height:22px;border-radius:50%;border:2px solid transparent;padding:0}
+.accents button[aria-pressed=true]{border-color:var(--fg)}
+/* calendario */
+.calwrap{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.calmain{flex:999 1 640px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.calside{flex:1 1 280px;max-width:360px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.cal .h{background:var(--card);padding:8px 10px;font-size:12px;color:var(--mu);font-weight:500}
+.cal .d{background:var(--card);border:0;min-height:108px;padding:8px;text-align:left;display:flex;flex-direction:column;gap:4px;color:var(--fg);min-width:0}
+.cal .d:hover{background:var(--card2)}
+.cal .d.out{color:var(--mu2)}.cal .d.out .ev{opacity:.5}
+.cal .d.sel{box-shadow:inset 0 0 0 2px var(--ac)}
+.cal .d .n{font-size:13px;font-weight:600;width:24px;height:24px;display:grid;place-items:center;border-radius:999px}
+.cal .d.today .n{background:var(--ac);color:var(--ink)}
+.ev{display:flex;gap:6px;align-items:center;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ev .dot{width:6px;height:6px}
+.ev span:last-child{overflow:hidden;text-overflow:ellipsis}
+.wkcols{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.wkcols .card{padding:12px;min-height:280px;display:flex;flex-direction:column;gap:8px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mu)}
+.legend span{display:flex;gap:6px;align-items:center}
+.seg2{display:flex;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg2 button{border:0;background:transparent;color:var(--mu);padding:6px 12px;border-radius:8px;font-weight:500;min-height:32px}
+.seg2 button[aria-pressed=true]{background:#1F232B;color:var(--fg)}
+/* revisión */
+.heat{display:grid;grid-template-rows:repeat(7,12px);grid-auto-flow:column;grid-auto-columns:12px;gap:3px;overflow-x:auto}
+.heat i{border-radius:3px;background:#1A1D22;display:block}
+.heat i.l1{background:var(--ac);opacity:.28}.heat i.l2{background:var(--ac);opacity:.5}.heat i.l3{background:var(--ac);opacity:.75}.heat i.l4{background:var(--ac)}
+.check{display:flex;gap:10px;align-items:center;min-height:36px}
+.check input{width:18px;height:18px;accent-color:var(--ac)}
+.check.done span{text-decoration:line-through;color:var(--mu)}
+/* proyectos */
+.pcard{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px;color:var(--fg)}
+.pcard:hover{border-color:var(--line2);background:var(--card2)}
+.bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden}.bar i{display:block;height:4px;background:var(--fg);border-radius:2px}
+.tl{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;position:relative}
+.tl:before{content:"";position:absolute;left:8%;right:8%;top:9px;height:2px;background:var(--line2)}
+.tl div{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;position:relative;font-size:13px}
+.tl b{width:20px;height:20px;border-radius:50%;background:var(--card);border:2px solid var(--line2)}
+.tl .hecho b{background:var(--fg);border-color:var(--fg)}.tl .ahora b{background:var(--ac);border-color:var(--ac);box-shadow:0 0 0 5px rgba(124,156,255,.18)}
+/* buscador */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-start;justify-content:center;padding-top:12vh;z-index:20}
+.ov.on{display:flex}
+.rv{width:min(860px,94vw);max-height:80vh;display:flex;flex-direction:column;background:#111317;border:1px solid var(--line2);border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden}
+.rv header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.rv pre{margin:0;padding:16px 20px;overflow:auto;flex:1 1 auto;min-height:120px;white-space:pre-wrap;word-break:break-word;font:13px/1.55 "Geist Mono",monospace;color:#C9CED6;background:var(--card)}
+.rv footer{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:12px 20px;border-top:1px solid var(--line)}
+.rv .tag{font-family:"Geist Mono",monospace;font-size:11.5px;border-radius:999px;padding:1px 8px;border:1px solid var(--line2);color:var(--mu)}
+.rv .tag.in{border-color:#2F5A3B;color:#8FE3A6}.rv .tag.out{border-color:#5A2F2F;color:#F3A0A0}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.on{border-color:var(--ac);color:var(--ac)}
+.rv.nv{width:min(1180px,95vw);height:86vh;max-height:none}
+.nv .tabs{display:flex;gap:6px;flex-wrap:wrap}
+.nbody{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr)}
+.nbody.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.nbody.two>*+*{border-left:1px solid var(--line)}
+.nbody>*{min-height:0}
+textarea.ed{width:100%;height:100%;resize:none;border:0;outline:none;background:#0D0F13;color:#E3E6EB;font:13.5px/1.65 "Geist Mono",monospace;padding:18px 22px;tab-size:2;white-space:pre-wrap;overflow:auto}
+.mdv{overflow:auto;padding:18px 26px;background:var(--card);font-size:15px;line-height:1.65;color:#D5D9E0;word-break:break-word}
+.mdv>:last-child{margin-bottom:0}
+.mdv h1{font-size:25px;font-weight:700;margin:4px 0 14px}.mdv h2{font-size:20px;font-weight:700;margin:22px 0 10px}.mdv h3{font-size:17px;font-weight:600;margin:18px 0 8px}.mdv h4,.mdv h5,.mdv h6{font-size:15px;font-weight:600;margin:14px 0 6px}
+.mdv p{margin:0 0 12px}
+.mdv code{font-family:"Geist Mono",monospace;font-size:12.5px;background:#1B1F26;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.mdv pre.code{background:#0D0F13;border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow:auto;margin:0 0 14px;line-height:1.5}
+.mdv pre.code code{background:none;border:0;padding:0;font-size:12.5px;white-space:pre}
+.mdv blockquote{margin:0 0 12px;padding:2px 14px;border-left:3px solid var(--line2);color:var(--mu)}
+.mdv table{border-collapse:collapse;margin:0 0 14px;font-size:14px;display:block;overflow:auto;max-width:100%}
+.mdv th,.mdv td{border:1px solid var(--line2);padding:6px 10px;text-align:left;vertical-align:top}.mdv th{background:var(--card2);font-weight:600}
+.mdv a{color:var(--ac);cursor:pointer;text-decoration:underline;text-decoration-color:rgba(124,156,255,.4)}
+.mdv a.pend{color:var(--mu);text-decoration-style:dotted;cursor:help}
+.mdv .li{display:flex;gap:8px;margin:0 0 4px}.mdv .li .bl{color:var(--mu);flex:none;min-width:16px;text-align:right}
+.mdv hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+.mdv .fm{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.mdv .fm span{font-family:"Geist Mono",monospace;font-size:11.5px;border:1px solid var(--line2);border-radius:999px;padding:2px 10px;color:var(--mu)}.mdv .fm b{color:var(--fg);font-weight:500}
+@media (max-width:860px){.rv.nv{height:92vh}.nbody.two{grid-template-columns:minmax(0,1fr);grid-template-rows:1fr 1fr}.nbody.two>*+*{border-left:0;border-top:1px solid var(--line)}}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px;align-content:start}
+.kcard{height:340px;min-height:0;padding:0;display:flex;flex-direction:column;overflow:hidden}
+.kcard>header{flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:13px 20px 10px;border-bottom:1px solid var(--line)}
+.kcard>header h2{font-size:20px;font-weight:700;display:flex;gap:10px;align-items:baseline}
+.kcard>header h2 span{font-family:"Geist Mono",monospace;font-size:12px;font-weight:400;color:var(--mu2)}
+.kcard>ol{flex:1 1 0;min-height:0;overflow:auto;margin:0;padding:12px 20px;display:flex;flex-direction:column;gap:9px;list-style:none}
+.kcard li{display:flex;align-items:baseline;gap:10px}
+.kcard li>:first-child{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kcard li br{display:none}
+.kcard li .muted{flex:none;font-size:12.5px}
+.kcard li .mono{flex:none;margin-left:0!important}
+@media (max-width:860px){.kcard{height:300px}.kcard li{flex-wrap:wrap;row-gap:2px}.kcard li>:first-child{flex-basis:100%;white-space:normal}}
+.linkr{border:0;background:none;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}.linkr:hover{color:var(--ac)}
+.pal{width:min(640px,92vw);background:#111317;border:1px solid var(--line2);border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden}
+.pal input{width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;padding:16px 18px;font-size:17px;outline:none}
+.pal ul{list-style:none;margin:0;padding:6px;max-height:50vh;overflow:auto}
+.pal li button{width:100%;display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:10px 12px;border:0;background:transparent;border-radius:10px;min-height:44px}
+.pal li.sel button{background:#1F232B}
+.pal .k{font-family:"Geist Mono",monospace;font-size:11px;color:var(--mu);letter-spacing:.06em;text-transform:uppercase}
+.pal .foot2{display:flex;gap:14px;padding:10px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--mu2)}
+kbd{font-family:"Geist Mono",monospace;font-size:11px;border:1px solid var(--line2);border-radius:5px;padding:1px 5px;color:var(--mu)}
+.srch{border:1px solid var(--line2);background:var(--card);color:var(--mu);border-radius:10px;padding:6px 10px;display:inline-flex;gap:8px;align-items:center;font-size:13px;min-height:34px;margin-right:12px}
+/* ===== Pantalla completa sin scroll vertical (escritorio) ===== */
+@media (min-width:861px){
+ html,body{height:100%;overflow:hidden}
+ body{display:flex;flex-direction:column;height:100vh;height:100dvh;background-attachment:scroll}
+ .wrap{flex:1 1 0;min-height:0;max-width:1760px;width:100%;padding:16px 28px 6px;gap:14px;overflow:hidden}
+ .wrap>*{flex:none}
+ .wrap>.grow{flex:1 1 0;min-height:0}
+ .kwrap{container-type:size;overflow:auto}
+ .kwrap .kgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .kwrap .kcard{height:max(150px,calc(50cqh - 7px))}
+ .dock{position:static;flex:none;padding:4px 12px 12px}
+ .toast{bottom:96px}
+ .foot{display:none}
+ .sc{overflow:auto;min-height:0}
+ .fillh{height:100%;min-height:0}
+ h1{font-size:30px}
+ .big{font-size:28px}
+ .main{min-height:0}
+ .msgs{max-height:none}
+ .heat{grid-auto-columns:minmax(10px,1fr)}
+}
+@media (max-width:860px){
+ .cal .d{min-height:62px;padding:6px}.cal .ev span:last-child{display:none}
+ .wkcols{grid-template-columns:1fr}.wkcols .card{min-height:0}
+ .tl{grid-auto-flow:row}.tl:before{display:none}
+ .grid4,.grid5{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .grid2,.hero,.flow{grid-template-columns:1fr}
+ .side,.flow .ln{display:none}
+ .week{grid-template-columns:repeat(7,minmax(0,1fr))}.wk{display:none}
+ .dec{grid-template-columns:1fr}
+ .pipe{grid-template-columns:repeat(3,minmax(0,1fr))}
+ h1{font-size:28px}
+}
+</style>
+</head>
+<body>
+<div id="app" class="wrap"></div>
+<div class="dock"><nav id="dock" aria-label="Secciones"></nav></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="nvov" class="ov" role="dialog" aria-modal="true" aria-label="Nota" style="padding-top:5vh"><div class="rv nv" id="nv"></div></div>
+<div id="rvov" class="ov" role="dialog" aria-modal="true" aria-label="Revisar capturas una a una" style="padding-top:8vh"><div class="rv" id="rv"></div></div>
+<div id="ov" class="ov" role="dialog" aria-modal="true" aria-label="Buscador">
+ <div class="pal"><label for="q" style="position:absolute;left:-9999px">Buscar o dar una orden</label>
+  <input id="q" type="text" autocomplete="off" placeholder="Busca tareas, proyectos, notas… o da una orden">
+  <ul id="res"></ul>
+  <div class="foot2"><span><kbd>↑</kbd> <kbd>↓</kbd> moverte</span><span><kbd>↵</kbd> abrir</span><span><kbd>esc</kbd> cerrar</span></div></div>
+</div>
+
+<script src="estado.js"></script>
+<script>
+/* ====== Configuración: en el Mac Mini se conecta de verdad ====== */
+const CONFIG = {
+  ollama: 'http://localhost:11434',          // Ollama nativo (arranca con OLLAMA_ORIGINS=*)
+  ollamaModel: 'qwen2.5:7b',
+  claudeBridge: 'http://localhost:8765/claude' // pequeño puente local que ejecuta `claude -p`
+};
+
+/* ====== Datos de ejemplo (luego salen de estado.json) ====== */
+const D = {
+  tareas: [
+    {id:1,x:'Conectar FatSecret a n8n',p:'macros',d:'1 nov',col:'v',a:'Personal'},
+    {id:2,x:'Enviar cuestionario a 3RG',p:'3RG',d:'2 nov',col:'v',a:'Clientes'},
+    {id:3,x:'Revisar PR #14 de CribaPro',p:'CribaPro',d:'10:30',col:'h',a:'Profesional'},
+    {id:4,x:'Llamada con Orbitex',p:'Orbitex',d:'13:00',col:'h',a:'Clientes'},
+    {id:5,x:'Crear bot con BotFather',p:'Roboti',d:'tarde',col:'h',a:'Profesional',voz:true},
+    {id:6,x:'Entreno · modo Volumen',p:'app de entreno',d:'17:30',col:'h',a:'Personal'},
+    {id:7,x:'30 min de estudio',p:'Agentes con Claude Code',d:'22:00',col:'h',a:'Personal'},
+    {id:8,x:'Test de paridad PS vs Python',p:'factoría',d:'vie',col:'s',a:'Profesional'},
+    {id:9,x:'Instalar whisper.cpp',p:'Roboti',d:'sáb',col:'s',a:'Profesional',voz:true},
+    {id:10,x:'Exportar chats de ChatGPT',p:'conocimiento',d:'dom',col:'s',a:'Personal'},
+    {id:11,x:'Voz en casa con palabra clave',p:'Roboti',d:'—',col:'a',a:'Profesional'},
+    {id:12,x:'Dashboard de finanzas',p:'Notion',d:'—',col:'a',a:'Personal',voz:true}
+  ],
+  decidir: [
+    {id:1,tipo:'Requisito',c:'var(--ac)',t:'Orbitex: semanas en números romanos',p:'crear R-007 y lanzar la factoría',o:'Gmail · hoy 09:12'},
+    {id:2,tipo:'PR',c:'var(--warn)',t:'CribaPro #14 · riesgo alto',p:'revisar el diff antes de fusionar',o:'GitHub · hoy 08:40'},
+    {id:3,tipo:'Correo',c:'#5EEAD4',t:'Respuesta a 3RG Industrial',p:'enviar el borrador que he preparado',o:'Gmail · ayer 18:05'},
+    {id:4,tipo:'Wiki',c:'#A78BFA',t:'12 notas útiles de raw/',p:'compilarlas en la bóveda conocimiento',o:'Ollama · hoy 03:00'},
+    {id:5,tipo:'Gasto',c:'var(--mu)',t:'Gasolina 45 €',p:'apuntarlo en Finanzas · transporte',o:'Telegram · voz · 07:52'},
+    {id:6,tipo:'Requisito',c:'var(--ac)',t:'App de entreno: modo Finde',p:'pasarlo a spec',o:'Telegram · ayer'},
+    {id:7,tipo:'Correo',c:'#5EEAD4',t:'GitHub: review en #22',p:'asignármela para mañana',o:'Gmail · hoy 10:02'}
+  ],
+  bandeja: [
+    ['Gmail','#E8735A','Orbitex: cambios en carpetas'],
+    ['Telegram · voz','#6FB3E0','Apuntar gasolina 45 €'],
+    ['GitHub','#B9BFC7','PR #14 CribaPro en revisión'],
+    ['Resumen 7:30','#9DB4FF','Nuevo modelo local de 7B'],
+    ['Captura','#B894E0','Vídeo: backend con Obsidian']
+  ],
+  conocimiento: [
+    {t:'Claude Code',b:'bóveda conocimiento',items:[['Subagentes y worktrees para trabajar en paralelo','Resumen IA 7:30','03/11',1],['Skill para crear vistas de Bases','Captura de Instagram','02/11',1],['Hooks que guardan la sesión al cerrar','Chat exportado','01/11',0],['Comparativa de orquestadores de agentes','Web','31/10',0]]},
+    {t:'Roboti y automatización',b:'bóveda proyectos',items:[['Obsidian como backend con una bandeja única','Vídeo de YouTube','04/11',1],['Whisper local en Apple Silicon','Resumen IA 7:30','03/11',1],['Bot de Telegram con long polling','Nota de voz','02/11',0],['n8n: lectura de Gmail con etiquetas','Chat exportado','30/10',1]]}
+  ],
+  biblia: [
+    ['INV-01','Investigar un tema a fondo','Actúa como investigador. Investiga a fondo {tema}: contrasta al menos tres fuentes, separa hechos de opiniones y termina con una conclusión y las fuentes.'],
+    ['CON-03','Descubrimiento de cliente','Actúa como consultor de IA. Con lo que sé de {cliente}, prepara la entrevista de descubrimiento: procesos, cuello de botella y una propuesta por fases.'],
+    ['DEV-02','Auditar una skill o un MCP','Revisa sin ejecutar el código de {repo}: red, secretos, hooks y cambios de configuración. Dame un riesgo de 0 a 100 y el hallazgo principal.'],
+    ['PRO-01','Descomponer con el método MAP','Descompón {problema} en un árbol de subtareas hasta acciones atómicas y termina con un checklist.'],
+    ['ESC-01','Borrador de correo profesional','Redacta una respuesta profesional y breve a este correo: {correo}. Tono cercano, en español de España.']
+  ],
+  ctx: ['Bóveda conocimiento','Orbitex','Tareas de hoy','Sin contexto']
+};
+
+/* ====== Estado ====== */
+const S = { filtroT:'Todas', filtroD:'Todo', filtroK:'Por revisar', modelo:'Auto', ctx:'Orbitex', dest:'No guardar',
+  chat:[{me:1,t:'Resúmeme qué quedó pendiente con Orbitex esta semana'},
+        {who:'Ollama · Qwen 7B · local',t:'Con Orbitex tienes 3 cosas abiertas:\n1. Carpetas por semana en números romanos (R-007, esperando tu aprobación).\n2. Responder al correo de esta mañana sobre la estructura del piloto.\n3. Llamada hoy a las 13:00.'}],
+  hecho:new Set(), area:1, dia:2 };
+try{ const a=localStorage.getItem('roboti-ac'); if(a) document.documentElement.style.setProperty('--ac',a) }catch(e){}
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('on'),2200) }
+
+/* ====== Dock ====== */
+const ICON = {
+  inicio:'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z',
+  tareas:'M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2',
+  conocimiento:'M4 4h10l6 6v10H4zM14 4v6h6',
+  decidir:'M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0',
+  ia:'M12 3v3M12 18v3M3 12h3M18 12h3M7 7h10v10H7z',
+  prompt:'M4 5h16v11H8l-4 4zM8 9h8M8 12h5',
+  calendario:'M4 6h16v14H4zM4 10h16M9 3v4M15 3v4',
+  proyectos:'M3 7h6l2 2h10v10H3z',
+  revision:'M4 19V11M10 19V5M16 19v-6M2 19h20'
+};
+const VISTAS = [['inicio','Inicio'],['tareas','Tareas'],['calendario','Calendario'],['proyectos','Proyectos'],['conocimiento','Conocimiento'],['decidir','Decidir'],['revision','Semana'],['ia','La IA'],['prompt','Prompt']];
+function badge(v){ if(v==='tareas') return D.tareas.filter(t=>!hecha(t)&&(t.col==='v'||t.col==='h')).length; if(v==='decidir') return D.decidir.length; if(v==='conocimiento'&&D.kbEmbudo) return +D.kbEmbudo[1][1]||0; if(v==='conocimiento') return 12; return 0 }
+function dock(cur){
+  $('#dock').innerHTML = VISTAS.map(([v,n]) => { const b=badge(v);
+    return `<a href="#${v}" ${v===cur?'aria-current="page"':''}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[v]}"/></svg>${n}${b?`<span class="badge">${b}</span>`:''}</a>` }).join('');
+}
+function cabecera(crumb, right){
+  return `<div class="top"><span class="crumb"><a href="#inicio" style="color:var(--fg);font-weight:600;text-decoration:none">Madre CG</a> / ${crumb}</span><span class="crumb" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px"><button class="srch" data-act="buscar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Buscar <kbd>⌘K</kbd></button><span class="mono" style="font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--line2);color:${LIVE.modo?'var(--ok)':'var(--mu)'};margin-right:8px">${LIVE.modo?('datos reales · '+(D.generado||'').slice(11,16)):'datos de ejemplo'}</span>${right}</span></div>`;
+}
+function pills(list, cur, key){
+  return `<div class="pills">${list.map(([n,c])=>`<button class="pill" data-f="${key}" data-v="${esc(n)}" aria-pressed="${n===cur}">${esc(n)}${c!==''?`<span class="c">${c}</span>`:''}</button>`).join('')}</div>`;
+}
+
+/* ====== Vistas ====== */
+const V = {};
+V.inicio = () => {
+  const h0=new Date(HOY+'T12:00'), lun=new Date(h0); lun.setDate(h0.getDate()-((h0.getDay()+6)%7));
+  const dias=[...Array(7)].map((_,i)=>{const d=new Date(lun);d.setDate(lun.getDate()+i);return ['lun','mar','mié','jue','vie','sáb','dom'][i]+' '+d.getDate()});
+  const hoyIdx=(h0.getDay()+6)%7;
+  const areas=D.inicio?D.inicio.areas:[['Estudios','PERSONAL',[['3','cursos'],['4 h 20','esta semana'],['60 %','del objetivo']]],
+               ['Proyectos y clientes','PROFESIONAL',[['6','proyectos activos'],['2','clientes'],['1','bloqueado']]],
+               ['Salud','PERSONAL',[['3','entrenos esta semana'],['Volumen','modo actual'],['OK','macros de ayer']]]];
+  const N=areas.length; S.area=Math.min(S.area,N-1); const a=areas[S.area], prev=areas[(S.area+N-1)%N], next=areas[(S.area+1)%N];
+  const now=new Date(), hh=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  return cabecera('Inicio', `<span style="font-size:20px;font-weight:700;color:var(--fg);margin-right:8px">${hh}</span>${fechaLarga(HOY)}`) +
+  `<div class="week">${dias.map((d,i)=>`<button class="day ${i===hoyIdx?'on':''} ${(EV[kdate(new Date(lun.getFullYear(),lun.getMonth(),lun.getDate()+i))]||[]).length?'has':''}" data-dia="${i}">${d}<i></i></button>`).join('')}
+   <a class="wk" href="#decidir" style="text-decoration:none;color:var(--fg)"><b>Te toca decidir</b><span class="muted">${D.decidir.length} cosas</span></a>
+   <a class="wk" href="#tareas" style="text-decoration:none;color:var(--fg)"><b>Hoy</b><span class="muted">${badge('tareas')} por hacer</span></a></div>
+  <section class="hero" aria-label="Áreas" style="height:clamp(170px,26vh,250px)">
+   <button class="side" data-area="-1" aria-label="Área anterior">${prev[0]}</button>
+   <div class="main"><div style="display:flex;justify-content:space-between"><span class="eb" style="color:var(--ac)">Área · ${a[1]}</span><span class="mono muted" style="font-size:12px">${S.area+1} / ${N}</span></div>
+    <div class="grid4" style="grid-template-columns:repeat(3,minmax(0,1fr))">${a[2].map(([v,l])=>`<div><div class="big">${v}</div><div class="muted" style="font-size:13px">${l}</div></div>`).join('')}</div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><h1>${a[0]}</h1><a class="btn pri" style="text-decoration:none" href="${D.inicio?(a[0]==='Conocimiento'?'#conocimiento':'#proyectos'):(S.area===1?'#proyectos':S.area===0?'#revision':'#calendario')}" data-proyir="${D.inicio&&a[0]!=='Conocimiento'?esc((PROY.find(p=>p.n===a[0])||{}).id||''):''}">Entrar →</a></div></div>
+   <button class="side" data-area="1" aria-label="Área siguiente">${next[0]}</button>
+  </section>
+  <div class="dots" aria-hidden="true">${areas.map((_,i)=>`<span class="${i===S.area?'on':''}"></span>`).join('')}</div>
+  <section class="grid4 funnel">${(D.inicio?D.inicio.embudo:[['Captado','38','14 hoy'],['Revisado','31','por Ollama anoche'],['Útil','12','19 descartado'],['En marcha','4','ver ideas']]).map(([l,v,d])=>`<a class="card" href="${/decidir/i.test(l)?'#decidir':/bloq/i.test(l)?'#tareas':'#conocimiento'}" style="text-decoration:none;color:inherit"><div><div class="eb">${l}</div><div class="big">${v}</div><div class="muted" style="font-size:13px">${d}</div></div><span style="color:var(--mu2)">→</span></a>`).join('')}</section>
+  <section class="card flow grow" style="align-items:stretch">
+   <div class="col" style="align-self:center"><span class="eb">Fuentes</span>${[...new Map(D.bandeja.map(b=>[b[0].split(' ·')[0],b])).values()].map(b=>`<span style="display:flex;gap:8px;align-items:center;font-weight:500"><span class="dot" style="border-radius:2px;background:${b[1]}"></span>${b[0].split(' ·')[0]}</span>`).join('')}</div>
+   <span class="ln"></span>
+   <div class="tbl sc" style="align-self:center;max-height:100%"><div style="display:flex;justify-content:space-between;padding-bottom:6px"><b>Bandeja CG</b><span class="mono muted" style="font-size:12px">raw/inbox</span></div>
+    <div class="r muted" style="font-size:12px"><span>Origen</span><span>Dato</span><span>Fecha</span></div>
+    ${D.bandeja.map(b=>`<div class="r"><span style="color:${b[1]};font-size:13px">${b[0]}</span><span>${b[2]}</span><span class="mono muted" style="font-size:12px">${b[3]?b[3].slice(8,10)+'-'+b[3].slice(5,7):'04-11'}</span></div>`).join('') || '<div class="muted" style="padding:10px 0">Bandeja vacía</div>'}</div>
+   <span class="ln"></span>
+   <div class="col" style="align-self:center"><span class="eb">Salidas</span>${[['Tarea','a su proyecto'],['Nota','al wiki'],['Borrador','de correo'],['Requisito','a la factoría']].map(([n,d])=>`<span style="font-weight:500">${n} <span class="muted" style="font-size:13px;font-weight:400">${d}</span></span>`).join('')}</div>
+  </section>`;
+};
+V.tareas = () => {
+  const cols=D.columnas;
+  const FIL=D.live?['Todas',...[...new Set(D.tareas.map(t=>t.p))],'Por voz']:['Todas','Personal','Profesional','Clientes','Por voz'];
+  const f=t=> S.filtroT==='Todas' || (S.filtroT==='Por voz'?t.voz:(t.a===S.filtroT||t.p===S.filtroT));
+  const cnt=n=>D.tareas.filter(t=>n==='Todas'||(n==='Por voz'?t.voz:(t.a===n||t.p===n))).length;
+  return cabecera('Tareas', `${D.tareas.length} en todas las bóvedas`) +
+  `<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><h1>Tareas</h1><button class="btn pri" data-act="nueva">Nueva tarea</button></div>` +
+  pills(FIL.map(n=>[n,cnt(n)]), S.filtroT, 'T') +
+  `<section class="grid4 grow" style="align-items:stretch;grid-template-columns:repeat(${cols.length},minmax(0,1fr))">${cols.map(([k,t,c])=>{ const it=D.tareas.filter(x=>x.col===k&&f(x));
+    return `<div class="card col sc" style="padding:14px"><div style="display:flex;justify-content:space-between"><span class="eb" style="color:${c}">${t}</span><span class="mono muted" style="font-size:12px">${it.length}</span></div>
+    ${it.map(x=>`<label class="task ${hecha(x)?'done':''}" ${x.nota?'title="La gestiona la factoría (carpetas pending/blocked/done)"':''}><input type="checkbox" data-task="${esc(x.id)}" ${hecha(x)?'checked':''} ${x.nota?'disabled':''}><span style="display:flex;flex-direction:column;gap:3px"><b style="font-weight:500">${esc(x.x)}</b><span class="muted" style="font-size:12.5px">${esc(x.p)} · ${x.d}${x.voz?' · por voz':''}</span></span></label>`).join('') || '<span class="muted" style="font-size:13px">Nada por aquí</span>'}</div>` }).join('')}</section>`;
+};
+V.conocimiento = () => {
+  return cabecera('Conocimiento',D.live?(D.kbUltima?'Última compilación: '+D.kbUltima:'Sin compilaciones en log.md'):'Última pasada de Ollama: hoy 03:00') +
+  `<section class="grid4 funnel">${(D.kbEmbudo||[['Captado','261','14 hoy'],['Revisado','249','12 pendientes'],['Útil','71','178 descartado'],['En el wiki','59','12 por decidir']]).map(([l,v,d])=>`<div class="card"><div><div class="eb">${l}</div><div class="big">${v}</div><div class="muted" style="font-size:13px">${d}</div></div><span style="color:var(--mu2)">→</span></div>`).join('')}</section>` +
+  pills(D.live?[['Todo',D.conocimiento.reduce((n,g)=>n+g.items.length,0)],['Por compilar',D.conocimiento.reduce((n,g)=>n+g.items.filter(i=>!i[3]).length,0)],['Útil',D.conocimiento.reduce((n,g)=>n+g.items.filter(i=>i[3]).length,0)]]:[['Por revisar',12],['Útil',71],['Descartado',178],['Prompts',6],['Repos',9]], S.filtroK, 'K') +
+  `<section class="grow kwrap"><div class="kgrid">${D.conocimiento.map(g=>{ const its=g.items.filter(i=>(S.filtroK!=='Útil'||i[3])&&(S.filtroK!=='Por compilar'||!i[3])); if(!its.length) return '';
+   return `<div class="card kcard"><header><h2>${g.t}<span>${its.length}</span></h2><span class="mono muted" style="font-size:12px">${g.b}</span></header>
+   <ol>${its.map(i=>`<li>${i[4]?`<button class="linkr" data-${i[3]?'nota':'rev'}="${esc(i[4])}" title="${i[3]?'Abrir la nota':'Revisar esta captura'}" style="font-weight:500">${esc(i[0])}</button>`:`<span style="font-weight:500">${i[0]}</span>`}<br><span class="muted" style="font-size:13.5px">${i[1]} · ${i[2]}</span>${i[3]?' <span class="mono" style="font-size:11.5px;border:1px solid #2F5A3B;color:#8FE3A6;border-radius:999px;padding:1px 8px;margin-left:6px">útil</span>':''}</li>`).join('')}</ol></div>` }).join('')}</div></section>` + barraCompilar();
+};
+function barraCompilar(){
+  const T=D.trabajo||{estado:'libre'}, n=D.live?D.kbEmbudo[1][1]:12, corre=T.estado==='corriendo';
+  const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  let txt;
+  if(corre) txt=`<b>Compilando ${T.fuentes.length} ${T.fuentes.length===1?'captura':'capturas'} con Claude…</b> <span class="muted mono" id="crono">${mmss(T.segundos||0)}</span> <span class="muted">· puedes seguir usando el panel</span>`;
+  else if(D.live&&T.estado&&T.estado!=='libre'&&S.verUltima!==T.fin) txt=`<b>${T.estado==='hecho'?'Compilación hecha':T.estado==='cancelado'?'Compilación cancelada':'La compilación falló'}</b> <span class="muted">· ${T.antes} → ${T.despues} por compilar</span> <button class="linkr" data-act="versalida" style="color:var(--ac);margin-left:6px">ver resultado</button>`;
+  else txt=`<b>${D.live?(n+(n===1?' captura':' capturas')):'12 notas útiles'}</b> <span class="muted">${D.live?(n===1?'está':'están')+' en raw/ sin compilar en el wiki':'esperan que decidas si pasan al wiki'}</span>`;
+  const sin=D.live&&!n;
+  return `<section class="card" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--card2)"><span>${txt}</span><span style="display:flex;gap:8px">${corre?'<button class="btn" data-act="cancelarcomp">Cancelar</button>':''}<button class="btn" data-act="revisar" ${sin?'disabled':''}>Revisar una a una</button><button class="btn pri" data-act="compilar" ${corre||sin?'disabled':''}>${corre?'Compilando…':'Compilar al wiki'}</button></span></section>`;
+}
+V.decidir = () => {
+  const tipos=D.live?['Todo',...new Set(D.decidir.map(d=>d.tipo))]:['Todo','Requisito','PR','Correo','Wiki','Gasto'];
+  const cnt=n=>D.decidir.filter(d=>n==='Todo'||d.tipo===n).length;
+  const it=D.decidir.filter(d=>S.filtroD==='Todo'||d.tipo===S.filtroD);
+  return cabecera('Decidir','Cola de validación') +
+  `<div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px"><div><h1>Te toca decidir</h1><div class="muted">Roboti no hace nada de esto sin tu visto bueno.</div></div><span class="big" style="font-size:40px;color:var(--ac)">${D.decidir.length}</span></div>` +
+  pills(tipos.map(n=>[n,cnt(n)]), S.filtroD, 'D') +
+  `<section class="col grow sc" style="padding-right:4px">${it.map(d=>`<div class="card dec" style="flex:none"><span class="eb" style="color:${d.c}">${d.tipo}</span>
+   <span style="display:flex;flex-direction:column;gap:3px;min-width:0"><b>${esc(d.t)}</b><span class="muted" style="font-size:13.5px">Roboti propone: ${esc(d.p)}</span><span class="mono" style="font-size:12px;color:var(--mu2)">${d.o}</span></span>
+   <span style="display:flex;gap:8px"><button class="btn" data-dec="${d.id}" data-ok="0">Rechazar</button><button class="btn pri" data-dec="${d.id}" data-ok="1">Aprobar</button></span></div>`).join('') || '<div class="card muted">Todo decidido. Buen trabajo.</div>'}</section>`;
+};
+V.ia = () => {
+  const m=D.ia?D.ia.motores:[['Ollama','Qwen 7B','38 órdenes hoy · 64K contexto','var(--ok)'],['Claude Pro','62 %','de la ventana actual','var(--warn)'],['Whisper','turbo','11 notas de voz hoy','var(--ok)'],['n8n','7 / 7','flujos correctos','var(--ok)'],['Mac Mini','9,1 GB','de 16 GB de RAM en uso','var(--ok)']];
+  const pipe=D.ia?D.ia.pipe:[['Pendiente','3'],['Spec','1'],['Build','1'],['Review','2'],['Hecho','14']];
+  const fl=D.ia?D.ia.flujos:[['Resumen IA y metal','07:30','OK','var(--ok)'],['Gmail → bandeja CG','cada 15 min','OK','var(--ok)'],['HealthKit → Notion','23:59','OK','var(--ok)'],['Ollama revisa raw/','03:00','OK','var(--ok)'],['Hevy → app de entreno','22:00','Reintento','var(--warn)']];
+  const ord=D.ia?D.ia.ordenes.map(o=>[o.t,o.x,o.r]):[['07:41','Roboti, dime status','Resumen enviado'],['07:52','Nota de voz: gasolina 45 €','A Decidir · gasto'],['08:15','Lanza la factoría en CribaPro','Esperando tu aprobación'],['09:30','¿Qué falta en la app de entreno?','3 tareas abiertas']];
+  return cabecera('La IA',D.live?'Estado de las conexiones':'Mac Mini en línea') + `<h1>La IA</h1>
+  <section class="grid5" style="grid-template-columns:repeat(${m.length},minmax(0,1fr))">${m.map(([n,v,d,c])=>`<div class="card"><div style="display:flex;gap:8px;align-items:center;font-weight:600"><span class="dot" style="background:${c}"></span>${n}</div><div class="big" style="font-size:26px">${v}</div><div class="muted" style="font-size:13px">${d}</div></div>`).join('')}</section>
+  <section class="card col"><div style="display:flex;justify-content:space-between"><h2>${D.live?'Tareas de la factoría':'Software Factory'}</h2><span class="mono muted" style="font-size:12px">${D.live?'tasks/ de las bóvedas':'factory-piloto'}</span></div>
+   <div class="pipe" style="grid-template-columns:repeat(${pipe.length},minmax(0,1fr))">${pipe.map(([l,v],i)=>`<div style="${i===3?'background:var(--card2)':''}"><div class="eb">${l}</div><div class="big" style="font-size:26px;${i===3?'color:var(--ac)':''}">${v}</div></div>`).join('')}</div></section>
+  <section class="grid2 grow"><div class="card sc"><h2 style="padding-bottom:6px">${D.live?'Compilaciones del wiki (log.md)':'Flujos de n8n'}</h2>${fl.map(([n,h,e,c])=>`<div class="row" style="grid-template-columns:minmax(0,1fr) auto auto"><span>${n}</span><span class="mono muted" style="font-size:12px">${h}</span><span style="color:${c};font-size:13px">${e}</span></div>`).join('')}</div>
+   <div class="card sc"><h2 style="padding-bottom:6px">${D.live?'Últimas acciones desde el panel':'Órdenes por Telegram'}</h2>${ord.map(([t,x,r])=>`<div class="row" style="grid-template-columns:48px minmax(0,1fr);align-items:start"><span class="mono muted" style="font-size:12px">${t}</span><span><span>${x}</span><br><span class="muted" style="font-size:12.5px">${r}</span></span></div>`).join('')}</div></section>`;
+};
+V.prompt = () => {
+  const mods=[['Auto','var(--ac)'],['Ollama · Qwen 7B','var(--ok)'],['Claude · Pro','var(--warn)']];
+  return cabecera('Prompt','Claude u Ollama, tú eliges') + `<section class="chatwrap grow" style="flex-wrap:nowrap;align-items:stretch">
+  <div class="card chat" style="min-height:0"><div class="chathead"><h2>Prompt</h2><div class="seg" role="group" aria-label="Modelo">${mods.map(([n,c])=>`<button data-mod="${n}" aria-pressed="${S.modelo===n}"><span class="dot" style="width:7px;height:7px;background:${c}"></span>${n}</button>`).join('')}</div></div>
+   <div class="msgs" id="msgs" style="flex:1 1 0;min-height:0">${S.chat.map(m=>`<div class="msg ${m.me?'me':''}"><span class="eb">${m.me?'Tú':esc(m.who)}</span><div class="bub">${esc(m.t)}</div></div>`).join('')}</div>
+   <form class="composer" id="form"><div class="chips"><span class="eb">Contexto</span>${D.ctx.map(c=>`<button type="button" class="chip" data-ctx="${c}" aria-pressed="${S.ctx===c}">${c}</button>`).join('')}</div>
+    <div class="box"><label for="p" style="position:absolute;left:-9999px">Escribe tu prompt</label><textarea id="p" rows="2" placeholder="Escribe o dicta… la Biblia de prompts está a la derecha"></textarea>
+     <button type="button" class="ic" data-act="voz" aria-label="Dictar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+     <button class="btn pri" type="submit">Enviar</button></div>
+    <span style="font-size:12.5px;color:var(--mu2)">Modo Auto: Ollama para lo rápido y privado, Claude para lo difícil (código, análisis largos, documentos).</span></form></div>
+  <aside class="sc" style="flex:1 1 300px;max-width:380px;display:flex;flex-direction:column;gap:14px">
+   <div class="card lib"><h2 style="padding-bottom:6px;font-size:16px">Biblia de prompts</h2>${D.biblia.map((b,i)=>`<button data-bib="${i}"><span>${b[0]}</span><span>${b[1]}</span></button>`).join('')}</div>
+   <div class="card col"><h2 style="font-size:16px">Guardar la respuesta en</h2>${['No guardar','raw/inbox de la bóveda','Nueva tarea','Borrador en Gmail'].map(d=>`<label style="display:flex;gap:10px;align-items:center;min-height:32px"><input type="radio" name="dest" value="${d}" ${S.dest===d?'checked':''} style="accent-color:var(--ac);width:16px;height:16px">${d}</label>`).join('')}</div>
+   <div class="card col"><h2 style="font-size:16px">Color de acento</h2><div class="accents">${['#7C9CFF','#5EEAD4','#A78BFA','#E5E7EB'].map(c=>`<button data-ac="${c}" aria-label="Acento ${c}" aria-pressed="${getComputedStyle(document.documentElement).getPropertyValue('--ac').trim().toUpperCase()===c}" style="background:${c}"></button>`).join('')}</div></div>
+  </aside></section>`;
+};
+
+/* ====== Calendario ====== */
+const AREAS = {trabajo:['Trabajo','#9DB4FF'],cliente:['Clientes','#5EEAD4'],salud:['Salud','#4ADE80'],estudio:['Estudio','#A78BFA'],personal:['Personal','#FBBF24']};
+const EV = {
+ '2026-10-28':[['Spec de Roboti','19:00','trabajo']],
+ '2026-10-31':[['Ruta del club de motos','10:00','personal']],
+ '2026-11-02':[['Oficina','08:00','trabajo'],['Entreno · pecho','18:00','salud']],
+ '2026-11-03':[['Oficina','08:00','trabajo'],['Curso de agentes','22:00','estudio']],
+ '2026-11-04':[['Revisar PR #14','10:30','trabajo'],['Llamada Orbitex','13:00','cliente'],['Entreno · pierna','17:30','salud'],['30 min de estudio','22:00','estudio']],
+ '2026-11-05':[['Oficina','08:00','trabajo'],['Enviar propuesta 3RG','12:00','cliente']],
+ '2026-11-06':[['Entreno · espalda','18:00','salud'],['Test de paridad','19:00','trabajo']],
+ '2026-11-07':[['Ruta del club de motos','10:00','personal'],['Instalar whisper.cpp','17:00','estudio']],
+ '2026-11-08':[['Revisión semanal','19:00','personal']],
+ '2026-11-10':[['Demo CribaPro a Orbitex','11:00','cliente'],['Entreno · pierna','18:00','salud']],
+ '2026-11-12':[['Curso de agentes · módulo 5','22:00','estudio']],
+ '2026-11-13':[['Entrega R-007','todo el día','cliente']],
+ '2026-11-15':[['Revisión semanal','19:00','personal']],
+ '2026-11-18':[['Reunión con 3RG','10:00','cliente']],
+ '2026-11-20':[['Hito: Roboti fase 1','todo el día','trabajo']],
+ '2026-11-21':[['Ruta del club de motos','10:00','personal']],
+ '2026-11-22':[['Revisión semanal','19:00','personal']],
+ '2026-11-25':[['Factura a Orbitex','todo el día','cliente']],
+ '2026-11-27':[['Entreno · test de fuerza','18:00','salud']],
+ '2026-11-29':[['Revisión semanal','19:00','personal']],
+ '2026-12-02':[['Piloto de la factoría','todo el día','trabajo']]
+};
+S.cal = { y:2026, m:10, sel:'2026-11-04', modo:'Mes' };
+let HOY = '2026-11-04';
+const fechaLarga = k => (t=>t[0].toUpperCase()+t.slice(1))(new Date(k+'T12:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}));
+const pad = n => String(n).padStart(2,'0');
+const kdate = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const ev = (k,lim) => (EV[k]||[]).slice(0,lim??9).map(([t,h,a])=>`<span class="ev"><span class="dot" style="background:${AREAS[a][1]}"></span><span>${esc(t)}</span></span>`).join('');
+V.calendario = () => {
+  const {y,m,sel,modo}=S.cal;
+  const first=new Date(y,m,1), off=(first.getDay()+6)%7;
+  let celdas='';
+  if(modo==='Mes'){
+    for(let i=0;i<42;i++){ const d=new Date(y,m,1-off+i), k=kdate(d);
+      celdas+=`<button class="d ${d.getMonth()!==m?'out':''} ${k===HOY?'today':''} ${k===sel?'sel':''}" data-day="${k}" aria-label="${d.getDate()} de ${MESES[d.getMonth()]}"><span class="n">${d.getDate()}</span>${ev(k,3)}${(EV[k]||[]).length>3?`<span class="muted" style="font-size:11px">+${EV[k].length-3} más</span>`:''}</button>`; }
+  }
+  const s=new Date(sel), ws=new Date(s.getFullYear(),s.getMonth(),s.getDate()-((s.getDay()+6)%7));
+  const semana=[...Array(7)].map((_,i)=>new Date(ws.getFullYear(),ws.getMonth(),ws.getDate()+i));
+  const dsel=new Date(sel+'T12:00'), lista=EV[sel]||[];
+  const titulo = modo==='Mes' ? `${MESES[m][0].toUpperCase()+MESES[m].slice(1)} ${y}` : `Semana del ${semana[0].getDate()} de ${MESES[semana[0].getMonth()]}`;
+  return cabecera('Calendario','Google Calendar + tareas + entrenos') +
+  `<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap">
+    <div style="display:flex;gap:10px;align-items:center"><h1>${titulo}</h1>
+     <button class="ic" data-cal="-1" aria-label="Anterior">‹</button><button class="ic" data-cal="1" aria-label="Siguiente">›</button>
+     <button class="btn" data-cal="hoy">Hoy</button></div>
+    <div class="seg2" role="group" aria-label="Vista">${['Mes','Semana'].map(n=>`<button data-calmodo="${n}" aria-pressed="${modo===n}">${n}</button>`).join('')}</div></div>
+  <div class="calwrap grow" style="flex-wrap:nowrap;align-items:stretch"><div class="calmain" style="min-height:0">
+   ${modo==='Mes' ? `<div class="cal" style="flex:1 1 0;min-height:0;grid-template-rows:auto repeat(6,minmax(0,1fr))">${['lun','mar','mié','jue','vie','sáb','dom'].map(d=>`<div class="h">${d}</div>`).join('')}${celdas}</div>`
+   : `<div class="wkcols" style="flex:1 1 0;min-height:0">${semana.map(d=>{const k=kdate(d); return `<button class="card" data-day="${k}" style="text-align:left;${k===sel?'border-color:var(--ac)':''}"><span class="eb" style="${k===HOY?'color:var(--ac)':''}">${['lun','mar','mié','jue','vie','sáb','dom'][(d.getDay()+6)%7]} ${d.getDate()}</span>${(EV[k]||[]).map(([t,h,a])=>`<span style="display:flex;flex-direction:column;gap:1px;padding:8px;border-radius:8px;background:var(--card2)"><span class="mono" style="font-size:11px;color:${AREAS[a][1]}">${h}</span><span style="font-size:13px;font-weight:500">${esc(t)}</span></span>`).join('') || '<span class="muted" style="font-size:12px">Libre</span>'}</button>`}).join('')}</div>`}
+   <div class="legend">${Object.values(AREAS).map(([n,c])=>`<span><span class="dot" style="background:${c}"></span>${n}</span>`).join('')}</div>
+  </div>
+  <aside class="calside card col sc"><span class="eb">${sel===HOY?'Hoy':'Día seleccionado'}</span><h2 style="font-size:22px">${(t=>t[0].toUpperCase()+t.slice(1))(dsel.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}))}</h2>
+   ${lista.map(([t,h,a])=>`<div class="row" style="grid-template-columns:76px minmax(0,1fr)"><span class="mono muted" style="font-size:12px">${h}</span><span style="display:flex;gap:8px;align-items:center"><span class="dot" style="background:${AREAS[a][1]}"></span>${esc(t)}</span></div>`).join('') || '<p class="muted" style="margin:0">Nada previsto. Buen día para avanzar en la factoría.</p>'}
+   <button class="btn" data-act="evento" style="margin-top:6px">Añadir evento</button></aside></div>`;
+};
+
+/* ====== Proyectos ====== */
+const PROY = [
+ {id:'factory',n:'Software Factory',a:'Proyectos',f:'Construcción',w:70,repo:'factory-piloto',b:'proyectos/software-factory',c:'Motor Python fase build',hace:'hace 2 h',
+  hitos:[['Motor PowerShell','hecho'],['Motor Python','ahora'],['Test de paridad','próximo'],['Fase 1b · Puertas','luego'],['Piloto','luego']],
+  tareas:['Test de paridad PS vs Python','Adaptar el dashboard al tutorial avanzado','Integrar huecos ASDD'],adr:['ADR-001 Orquestar solo con Claude Code','ADR-002 Cerebro en CLAUDE.md + ADR','ADR-003 Un revisor, máximo 3 vueltas']},
+ {id:'cribapro',n:'CribaPro',a:'Orbitex',f:'Revisión',w:55,repo:'cribapro',b:'proyectos/cribapro',c:'PR #14 · carpetas por semana',hace:'hace 5 h',
+  hitos:[['Prototipo','hecho'],['Plan técnico','hecho'],['Piloto Orbitex','ahora'],['Demo','próximo'],['Venta','luego']],
+  tareas:['Revisar PR #14','Semanas en números romanos (R-007)','Preparar la demo del 10 nov'],adr:['ADR-001 Embeddings en local','ADR-002 Edición única CribaLocal y CribaPro']},
+ {id:'roboti',n:'Roboti',a:'Proyectos',f:'Especificando',w:15,repo:'roboti',b:'proyectos/roboti',c:'Diseño del panel CG',hace:'hoy',
+  hitos:[['Diseño','ahora'],['Lector','próximo'],['Entrada por voz','luego'],['Acción','luego'],['Jarvis completo','luego']],
+  tareas:['Crear bot con BotFather','Instalar whisper.cpp','Puente local para Claude'],adr:['ADR-001 Telegram con long polling','ADR-002 Ollama para intención, Claude para lo pesado']},
+ {id:'entreno',n:'App de entreno',a:'Personal',f:'Construcción',w:40,repo:'modos-gym',b:'personal/app-entreno',c:'Modo Finde',hace:'ayer',
+  hitos:[['Prototipo','hecho'],['PWA','ahora'],['Supabase','próximo'],['Copia a Notion','luego'],['Calorías','luego']],
+  tareas:['Conectar Supabase','Pasar el modo Finde a spec'],adr:['ADR-001 PWA en lugar de app nativa']},
+ {id:'3rg',n:'Propuesta 3RG',a:'3RG',f:'Bloqueado',w:80,repo:'—',b:'clientes/3rg',c:'Cuestionario de requisitos',hace:'hace 3 días',
+  hitos:[['Auditoría web','hecho'],['Propuesta','hecho'],['Cuestionario','ahora'],['Reunión','próximo'],['Firma','luego']],
+  tareas:['Enviar el cuestionario','Responder a sus dudas'],adr:[]},
+ {id:'autoria',n:'AutorIA',a:'Proyectos',f:'Pausado',w:25,repo:'autoria',b:'proyectos/autoria',c:'Marca steampunk',hace:'hace 3 semanas',
+  hitos:[['Nombre','hecho'],['Marca','hecho'],['MVP','luego'],['Beta','luego']],tareas:['Retomar tras la factoría'],adr:[]}
+];
+S.proy = null;
+// anillo de progreso (idea tomada de tu _dashboard/dashboard.py)
+const anillo=(pct,size=56,color='var(--ac)')=>{ const r=size/2-6, c=2*Math.PI*r, off=c*(1-Math.max(0,Math.min(100,pct||0))/100), m=size/2;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="${Math.round(pct||0)} %" style="flex:none"><circle cx="${m}" cy="${m}" r="${r}" fill="none" stroke="var(--line2)" stroke-width="6"/><circle cx="${m}" cy="${m}" r="${r}" fill="none" stroke="${color}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 ${m} ${m})"/><text x="${m}" y="${m}" text-anchor="middle" dominant-baseline="central" fill="var(--fg)" font-size="${size<50?11:13}" font-weight="700">${Math.round(pct||0)}%</text></svg>` };
+const chip=(t,c='var(--mu)')=>`<span class="mono" style="font-size:11.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--line2);color:${c};white-space:nowrap">${esc(t)}</span>`;
+V.proyectos = () => {
+  const p = PROY.find(x=>x.id===S.proy);
+  const est = f => /bloq/i.test(f)?'var(--bad)':/paus/i.test(f)?'var(--mu2)':'var(--mu)';
+  const nAb = x => D.tareas.filter(t=>t.p===x.n&&['p','b','e','v'].includes(t.col)).length;
+  if(!p) return cabecera('Proyectos',`${PROY.length} proyectos`) + `<h1>Proyectos</h1>
+   <section class="grid4 grow sc" style="grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(170px,auto);align-content:start;padding:2px">${PROY.map(x=>`<button class="pcard" data-proy="${x.id}">
+    <span style="display:flex;justify-content:space-between;gap:8px"><span class="eb">${esc(x.a||'')}</span>${x.falta&&x.falta!=='Sin fecha'?chip('fin en '+x.falta):''}</span>
+    <span style="display:flex;gap:14px;align-items:center">${x.sin_fases?'':anillo(x.w,52)}<span style="display:flex;flex-direction:column;min-width:0"><span style="font-size:22px;font-weight:700;letter-spacing:-.01em">${esc(x.n)}</span><span style="font-size:13px;color:${est(x.f)};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.f)}</span></span></span>
+    <span style="display:flex;flex-wrap:wrap;gap:6px">${chip(nAb(x)+' tareas abiertas')}${(x.bloqueos||[]).length?chip((x.bloqueos||[]).length+' bloqueos','var(--warn)'):chip('sin bloqueos','var(--ok)')}${(x.specs||[]).length?chip((x.specs||[]).length+' specs'):''}</span>
+    <span class="muted" style="font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Último: ${esc(x.c||'')}${x.hace?' · '+esc(x.hace):''}</span></button>`).join('')}</section>`;
+  const tareas = D.live ? D.tareas.filter(t=>t.p===p.n&&t.col!=='d') : (p.tareas||[]).map(x=>({x,col:'p'}));
+  const colTxt = c => (D.columnas.find(k=>k[0]===c)||['','',''])[1];
+  const kpi=(l,v,d)=>`<div class="card"><div class="eb">${l}</div><div class="big" style="font-size:24px">${esc(v)}</div><div class="muted" style="font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(d||'')}</div></div>`;
+  const activa=(p.fases||[]).find(f=>f.e==='ahora');
+  const lista=(items,c)=>items.length?items.map(t=>`<div class="row" style="grid-template-columns:10px 1fr;align-items:start"><span class="dot" style="width:8px;height:8px;margin-top:6px;background:${c}"></span><span>${esc(t)}</span></div>`).join(''):'<p class="muted" style="margin:0">Nada por aquí.</p>';
+  return cabecera('Proyectos / '+p.n, p.b||p.a) + `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><button class="btn" data-proy="">← Proyectos</button></div>
+  <div style="display:flex;gap:18px;align-items:center">${p.sin_fases?'':anillo(p.w,72)}<div><span class="eb">${esc(p.a||'')} · ${esc(p.b||'')}</span><h1>${esc(p.n)}</h1><div class="muted">${esc(p.f)}</div></div></div>
+  <section class="grid4">${kpi('Fase activa',p.sin_fases?'—':p.w+' %',activa?activa.horas:'sin tabla de fases')}${kpi('Fin de la fase',p.falta_fase||'Sin fecha',activa?activa.deadline:'')}${kpi('Fin del proyecto',p.falta||'Sin fecha',p.deadline||'')}${kpi('Actualizado',p.hace||'—',p.repo||'')}</section>
+  ${(p.hitos||[]).length?`<section class="card col" style="gap:14px"><span class="eb">Fases</span><div class="tl">${p.hitos.map(([n,e])=>`<div class="${e}"><b></b><span style="font-weight:${e==='ahora'?600:400};color:${e==='luego'?'var(--mu)':'var(--fg)'}">${esc(n)}</span><span class="mono muted" style="font-size:11px">${e}</span></div>`).join('')}</div></section>`
+   :(p.estado||[]).length?`<section class="card col"><span class="eb">Estado</span>${lista(p.estado,'var(--ac)')}</section>`:''}
+  <section class="grow" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">
+   <div class="card sc"><h2 style="padding-bottom:6px">Tareas abiertas · ${tareas.length}</h2>${tareas.map(t=>`<div class="row" style="grid-template-columns:minmax(0,1fr) auto;gap:10px"><span>${esc(t.x)}</span>${t.col&&D.live?chip(colTxt(t.col).split(' ')[0],t.col==='b'?'var(--warn)':t.col==='e'?'var(--mu)':'var(--ac)'):''}</div>`).join('')||'<p class="muted" style="margin:0">Sin tareas abiertas.</p>'}</div>
+   <div class="card sc"><h2 style="padding-bottom:6px">Bloqueos y riesgos</h2>${lista(p.bloqueos||[],'var(--warn)')}${(p.riesgos||[]).length?'<div class="eb" style="margin-top:12px">Riesgos</div>'+lista(p.riesgos,'var(--mu)'):''}</div>
+   <div class="card sc"><h2 style="padding-bottom:6px">${(p.specs||[]).length?'Specs':'Decisiones (ADR)'}</h2>${(p.specs||[]).length?p.specs.map(x=>`<div class="row" style="grid-template-columns:1fr;gap:6px"><span style="display:flex;justify-content:space-between;gap:8px"><span>${esc(x.n)}</span><span style="display:flex;gap:4px">${x.fase?chip(x.fase):''}${chip(x.aprobada?'aprobada':'borrador',x.aprobada?'var(--ok)':'var(--mu)')}</span></span>${x.total?`<span class="bar"><i style="width:${Math.round(x.hecho/x.total*100)}%;background:var(--ac)"></i></span><span class="mono muted" style="font-size:11.5px">implementada ${x.hecho}/${x.total}</span>`:''}</div>`).join('')
+     :(p.adr||[]).map(t=>`<div class="row" style="grid-template-columns:1fr"><span>${esc(t)}</span></div>`).join('')||'<p class="muted" style="margin:0">Sin decisiones registradas.</p>'}
+     ${(p.specs||[]).length&&(p.adr||[]).length?'<div class="eb" style="margin-top:12px">Decisiones</div>'+p.adr.map(t=>`<div class="row" style="grid-template-columns:1fr"><span>${esc(t)}</span></div>`).join(''):''}</div>
+  </section>`;
+};
+
+/* ====== Revisión semanal ====== */
+S.plan = new Set();
+const PLAN = ['Vaciar la bandeja CG','Revisar el calendario de la semana que viene','Elegir las 3 prioridades','Mover lo atascado o descartarlo','Revisar lo que espera en Decidir','Planificar entrenos y horas de estudio'];
+V.revision = () => {
+  let seed=7; const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+  const heat=[...Array(16*7)].map((_,i)=>{const r=rnd(); const l=D.semana?D.semana.heat[i]:(i>=16*7-3?0:r<.25?0:r<.45?1:r<.7?2:r<.88?3:4); return `<i class="${l?'l'+l:''}" title="nivel ${l}"></i>`}).join('');
+  const lst=(t,c,items)=>`<div class="card sc"><h2 style="padding-bottom:6px;color:${c}">${t}</h2>${items.map(x=>`<div class="row" style="grid-template-columns:1fr"><span>${x}</span></div>`).join('')}</div>`;
+  const SW=D.semana; return cabecera('Semana',SW?SW.titulo:'Semana 45 · 2 al 8 de noviembre') +
+  `<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><div><span class="eb">Revisión semanal</span><h1>${SW?(SW.kpis[0][1]+' cerradas, '+(SW.atascado[0]==='Nada atascado'?'nada atascado':SW.atascado.length+' frenos')):'Buena semana, con dos frenos'}</h1></div><button class="btn pri" data-act="telegram">Enviar por Telegram</button></div>
+  <section class="grid4">${(SW?SW.kpis:[['Tareas cerradas','18','+4 que la anterior'],['Estudio','4 h 20','de 7 h · 62 %'],['Entrenos','3 / 4','falta el del viernes'],['Wiki','+14','notas nuevas']]).map(([l,v,d])=>`<div class="card"><div class="eb">${l}</div><div class="big">${v}</div><div class="muted" style="font-size:13px">${d}</div></div>`).join('')}</section>
+  <div class="grow" style="display:grid;grid-template-columns:minmax(0,2.2fr) minmax(280px,1fr);gap:14px">
+  <div style="display:flex;flex-direction:column;gap:14px;min-height:0">
+  <section class="card col" style="flex:none"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><h2>Constancia · últimas 16 semanas</h2><span class="muted" style="font-size:12px;display:inline-flex;gap:4px;align-items:center">menos ${['','l1','l2','l3','l4'].map(c=>`<i class="hq ${c}" style="width:12px;height:12px;border-radius:3px;display:inline-block;background:${c?'var(--ac)':'#1A1D22'};opacity:${({'':1,l1:.28,l2:.5,l3:.75,l4:1})[c]}"></i>`).join('')} más</span></div><div class="heat">${heat}</div><span class="muted" style="font-size:13px">${SW?'Cada cuadro es un día: notas tocadas en tus bóvedas.':'Cada cuadro es un día: estudio, entrenos y commits juntos.'}</span></section>
+  <section class="grid4" style="grid-template-columns:repeat(3,minmax(0,1fr));flex:1 1 0;min-height:0">
+   ${lst('Cerrado','var(--ok)',SW?SW.cerrado.map(esc):['Diseño del panel de Roboti','Motor Python: fase build','Propuesta a 3RG enviada','Script de status de las bóvedas','3 entrenos en modo Volumen'])}
+   ${lst('Atascado','var(--warn)',SW?SW.atascado.map(esc):['Conectar FatSecret a n8n','Cuestionario de 3RG sin respuesta'])}
+   ${lst('Aprendido','#A78BFA',SW?SW.aprendido.map(esc):['Bases no ve tareas: Dataview para eso','Long polling evita exponer el Mac','Whisper turbo cabe con Qwen 7B en 16 GB'])}
+  </section>
+  </div>
+  <section class="card col sc"><h2>Planificar la semana que viene</h2>${PLAN.map((t,i)=>`<label class="check ${S.plan.has(i)?'done':''}"><input type="checkbox" data-plan="${i}" ${S.plan.has(i)?'checked':''}><span>${t}</span></label>`).join('')}
+   <span class="muted" style="font-size:13px">${S.plan.size} de ${PLAN.length} hechos</span></section></div>`;
+};
+
+/* ====== Buscador ⌘K ====== */
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function indice(){
+  return [
+    ...[['Roboti, dime status','prompt'],['Nueva tarea','nueva'],['Ir a hoy en el calendario','hoy']].map(([t,a])=>({k:'Orden',t,go:()=>{ if(a==='prompt'){ir('prompt');setTimeout(()=>preguntar(t),50)} else if(a==='hoy'){S.cal.sel=HOY;{const h=new Date(HOY+'T12:00');S.cal.y=h.getFullYear();S.cal.m=h.getMonth()};ir('calendario')} else toast('Nueva tarea: se crearía en la bóveda (prototipo)') }})),
+    ...VISTAS.map(([v,n])=>({k:'Pantalla',t:n,go:()=>ir(v)})),
+    ...PROY.map(p=>({k:'Proyecto',t:p.n,d:p.f,go:()=>{S.proy=p.id;ir('proyectos');render()}})),
+    ...D.tareas.map(t=>({k:'Tarea',t:t.x,d:t.p,go:()=>ir('tareas')})),
+    ...D.conocimiento.flatMap(g=>g.items.map(i=>({k:'Nota',t:i[0],d:g.b,go:()=>ir('conocimiento')}))),
+    ...Object.entries(EV).flatMap(([k,l])=>l.map(([t,h])=>({k:'Evento',t,d:k.slice(8)+'/'+k.slice(5,7)+' '+h,go:()=>{S.cal.sel=k;const d=new Date(k+'T12:00');S.cal.y=d.getFullYear();S.cal.m=d.getMonth();ir('calendario');render()}}))),
+    ...D.biblia.map(b=>({k:'Prompt',t:b[0]+' · '+b[1],go:()=>{ir('prompt');setTimeout(()=>{const p=$('#p');if(p){p.value=b[2];p.focus()}},60)}}))
+  ];
+}
+const P = { abierto:false, sel:0, res:[] };
+function pintarPal(){
+  const q=norm($('#q').value.trim());
+  P.res = indice().filter(r=>!q || norm(r.t+' '+(r.d||'')+' '+r.k).includes(q)).slice(0,12);
+  if(P.sel>=P.res.length) P.sel=0;
+  $('#res').innerHTML = P.res.map((r,i)=>`<li class="${i===P.sel?'sel':''}"><button data-pal="${i}"><span class="k">${r.k}</span><span>${esc(r.t)}</span><span class="muted" style="font-size:12px">${esc(r.d||'')}</span></button></li>`).join('') || '<li class="muted" style="padding:14px">Sin resultados. Pulsa ↵ para preguntárselo a Roboti.</li>';
+}
+function abrirPal(){ P.abierto=true; P.sel=0; $('#ov').classList.add('on'); $('#q').value=''; pintarPal(); $('#q').focus() }
+function cerrarPal(){ P.abierto=false; $('#ov').classList.remove('on') }
+function ejecutar(i){ const r=P.res[i]; const q=$('#q').value.trim(); cerrarPal(); if(r) r.go(); else if(q){ ir('prompt'); setTimeout(()=>preguntar(q),50) } }
+$('#q').addEventListener('input',()=>{P.sel=0;pintarPal()});
+$('#ov').addEventListener('click',e=>{ if(e.target.id==='ov') cerrarPal(); const b=e.target.closest('[data-pal]'); if(b) ejecutar(+b.dataset.pal) });
+document.addEventListener('keydown',e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){ e.preventDefault(); P.abierto?cerrarPal():abrirPal(); return }
+  if(!P.abierto) return;
+  if(e.key==='Escape'){ cerrarPal() }
+  else if(e.key==='ArrowDown'){ e.preventDefault(); P.sel=Math.min(P.sel+1,P.res.length-1); pintarPal() }
+  else if(e.key==='ArrowUp'){ e.preventDefault(); P.sel=Math.max(P.sel-1,0); pintarPal() }
+  else if(e.key==='Enter'){ e.preventDefault(); ejecutar(P.sel) }
+});
+
+/* ====== IA: Ollama o Claude, con modo demo ====== */
+function contexto(){
+  if(S.ctx==='Sin contexto') return '';
+  if(!D.live) return `Contexto: ${S.ctx}. `;
+  const p=PROY.find(x=>x.n===S.ctx);
+  if(p) return `Contexto del proyecto ${p.n} (bóveda ${p.b}): fase ${p.f}, avance ${p.w} %, fecha límite ${p.deadline||'—'}. Hitos: ${p.hitos.map(h=>h[0]+' ('+h[1]+')').join(', ')}. Tareas abiertas: ${p.tareas.join('; ')||'ninguna'}. Bloqueos: ${p.bloqueos.join('; ')||'ninguno'}. Últimas entradas de bitácora: ${p.bitacora.slice(0,4).map(b=>b.fecha+' '+b.t).join('; ')}.\n\nPregunta: `;
+  if(S.ctx==='Tareas de hoy') return `Mis tareas abiertas: ${D.tareas.filter(t=>t.col!=='d').map(t=>t.x+' ['+t.p+', '+(D.columnas.find(c=>c[0]===t.col)||['',''])[1]+']').join('; ')}.\n\nPregunta: `;
+  return `Notas de mi bóveda de conocimiento: ${D.conocimiento.flatMap(g=>g.items.map(i=>i[0]+' ('+g.t+')')).slice(0,60).join('; ')}.\n\nPregunta: `;
+}
+function elegir(texto){
+  if(S.modelo!=='Auto') return S.modelo.startsWith('Claude')?'claude':'ollama';
+  return /c[oó]digo|analiza|documento|propuesta|spec|informe|refactor|arquitectura/i.test(texto) || texto.length>400 ? 'claude' : 'ollama';
+}
+async function preguntar(texto){
+  const motor=elegir(texto), ctx=contexto();
+  const who = motor==='claude' ? 'Claude · Pro' : 'Ollama · Qwen 7B · local';
+  S.chat.push({me:1,t:texto}); const resp={who,t:'…'}; S.chat.push(resp); render();
+  try{
+    if(LIVE.modo==='servidor'){
+      const r=await fetch(motor==='ollama'?'/api/ollama':'/api/claude',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(motor==='ollama'?{messages:[{role:'system',content:'Eres Roboti, el asistente personal de Luis Miguel. Responde en español, breve y directo.'},{role:'user',content:ctx+texto}]}:{prompt:ctx+texto})});
+      const j=await r.json(); if(j.error) throw new Error(j.error); resp.t=j.text;
+    } else if(motor==='ollama'){
+      const r=await fetch(CONFIG.ollama+'/api/chat',{method:'POST',body:JSON.stringify({model:CONFIG.ollamaModel,stream:false,messages:[{role:'system',content:'Eres Roboti, el asistente personal de Luis Miguel. Responde en español, breve y directo.'},{role:'user',content:ctx+texto}]})});
+      resp.t=(await r.json()).message.content;
+    } else {
+      const r=await fetch(CONFIG.claudeBridge,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:ctx+texto})});
+      resp.t=(await r.json()).text;
+    }
+  }catch(e){
+    resp.who=who+' · demo';
+    if(LIVE.modo==='servidor'){ resp.t='No he podido usar '+(motor==='claude'?'Claude':'Ollama')+': '+e.message; render(); return }
+    resp.t=`(Modo demo: aquí no se llega a ${motor==='claude'?'el puente de Claude':'Ollama'}. Abre este fichero en el Mac Mini para usarlo de verdad.)\n\nRespuesta de ejemplo: he entendido "${texto.slice(0,80)}"${ctx?' con el '+ctx.toLowerCase().replace('.',''):''}. Lo haría en 3 pasos y, si quieres, lo guardo en ${S.dest==='No guardar'?'la bóveda':S.dest}.`;
+  }
+  if(S.dest!=='No guardar') toast('Guardado en: '+S.dest+' (simulado)');
+  render();
+}
+
+/* ====== Render y eventos ====== */
+let ACTUAL = (()=>{ try{ const v=(location.hash||'').slice(1); return V[v]?v:'inicio' }catch(e){ return 'inicio' } })();
+function vista(){ return ACTUAL }
+function ir(v){ if(!V[v]) v='inicio'; ACTUAL=v; try{ if(location.hash!=='#'+v) history.replaceState(null,'','#'+v) }catch(e){} render(); try{ scrollTo(0,0) }catch(e){} }
+function render(){
+  const v=vista(); $('#app').innerHTML = V[v]() + '<p class="foot">Prototipo con datos de ejemplo · Madre CG</p>'; dock(v);
+  const m=$('#msgs'); if(m) m.scrollTop=m.scrollHeight;
+}
+window.addEventListener('hashchange',()=>{ const v=(location.hash||'').slice(1); if(V[v]&&v!==ACTUAL) ir(v) });
+document.addEventListener('click',e=>{ const a=e.target.closest('a[href^="#"]'); if(!a) return; e.preventDefault(); ir(a.getAttribute('href').slice(1)) }, true);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,[data-task]'); if(!b) return;
+  const d=b.dataset;
+  if(d.f){ S['filtro'+d.f]=d.v; render() }
+  else if(d.dia){ S.dia=+d.dia; render() }
+  else if(d.area){ const N=(D.inicio?D.inicio.areas.length:3); S.area=(S.area+ +d.area+N)%N; render() }
+  else if(d.proyir!==undefined && d.proyir){ S.proy=d.proyir }
+  else if(d.dec){ const it=D.decidir.find(x=>x.id==d.dec); if(LIVE.modo==='servidor'){ api('/api/decidir',{id:it.id,ok:d.ok==='1'}).then(j=>toast((d.ok==='1'?'Aprobado: ':'Rechazado: ')+it.t+(j.resultado&&j.resultado!=='registrado'?' · '+j.resultado:''))); return } D.decidir=D.decidir.filter(x=>x.id!=d.dec); toast((d.ok==='1'?'Aprobado: ':'Rechazado: ')+it.t+(LIVE.modo?' (solo en pantalla: arranca el servidor para guardarlo)':'')); render() }
+  else if(d.mod){ S.modelo=d.mod; render() }
+  else if(d.ctx){ S.ctx=d.ctx; render() }
+  else if(d.bib){ const t=$('#p'); t.value=D.biblia[d.bib][2]; t.focus(); }
+  else if(d.ac){ document.documentElement.style.setProperty('--ac',d.ac); try{localStorage.setItem('roboti-ac',d.ac)}catch(e){} render() }
+  else if(d.day){ S.cal.sel=d.day; const x=new Date(d.day+'T12:00'); if(S.cal.modo==='Mes'&&x.getMonth()!==S.cal.m){S.cal.m=x.getMonth();S.cal.y=x.getFullYear()} render() }
+  else if(d.cal){ S._calTocado=true; if(d.cal==='hoy'){const h=new Date(HOY+'T12:00'); S.cal={...S.cal,y:h.getFullYear(),m:h.getMonth(),sel:HOY}} else if(S.cal.modo==='Mes'){ const x=new Date(S.cal.y,S.cal.m+ +d.cal,1); S.cal.y=x.getFullYear(); S.cal.m=x.getMonth(); S.cal.sel=kdate(x) } else { const x=new Date(S.cal.sel+'T12:00'); x.setDate(x.getDate()+7*d.cal); S.cal.sel=kdate(x); S.cal.y=x.getFullYear(); S.cal.m=x.getMonth() } render() }
+  else if(d.calmodo){ S.cal.modo=d.calmodo; render() }
+  else if('proy' in d){ S.proy=d.proy||null; render(); scrollTo(0,0) }
+  else if(d.act==='buscar') abrirPal();
+  else if(d.act==='evento') toast('Añadir evento: iría a Google Calendar (prototipo)');
+  else if(d.act==='telegram') toast('Resumen semanal enviado a Telegram (simulado)');
+  else if(d.act==='voz') toast('Dictado: en el Mac se graba y se transcribe con Whisper');
+  else if(d.act==='nueva') toast('Nueva tarea: se crearía en la bóveda (prototipo)');
+  else if(d.act==='compilar') compilarWiki();
+  else if(d.act==='revisar') abrirRev();
+  else if(d.act==='cancelarcomp') api('/api/compilar/cancelar',{}).then(()=>{toast('Cancelando la compilación…');vigilarTrabajo()}).catch(()=>{});
+  else if(d.act==='versalida') verSalida();
+  else if(d.rev) abrirRev(d.rev);
+  else if(d.nota) abrirNota(d.nota);
+});
+document.addEventListener('change',e=>{
+  if(e.target.dataset.task!==undefined){ const raw=e.target.dataset.task, t=D.tareas.find(x=>String(x.id)===raw); if(!t) return;
+    if(LIVE.modo==='servidor' && t.archivo && !t.nota){ api('/api/tarea',{archivo:t.archivo,linea:t.linea,texto:t.texto}).then(()=>toast(t.hecha?'Reabierta en la nota':'Marcada como hecha en la nota')); return }
+    S.hecho.has(t.id)?S.hecho.delete(t.id):S.hecho.add(t.id); render() }
+  if(e.target.name==='dest') S.dest=e.target.value;
+  if(e.target.dataset.plan){ const i=+e.target.dataset.plan; S.plan.has(i)?S.plan.delete(i):S.plan.add(i); render() }
+});
+document.addEventListener('submit',e=>{ e.preventDefault(); const t=$('#p').value.trim(); if(t) preguntar(t) });
+document.addEventListener('keydown',e=>{ if(e.target.id==='p'&&e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); $('#form').requestSubmit() } });
+/* ====== Markdown: vista previa ====== */
+function md(src){
+  const L=String(src).replace(/\r/g,'').split('\n'); let i=0; const out=[], quedan=()=>i<L.length;
+  const wl=new Set(); (D.conocimiento||[]).forEach(g=>g.items.forEach(x=>{ if(x[3]&&x[4]) wl.add(x[4].split('/').pop().replace(/\.md$/i,'').toLowerCase()) }));
+  const inl=t=>{ t=esc(t); const cod=[];
+    t=t.replace(/`([^`]+)`/g,(m,c)=>{ cod.push(c); return '\u0000'+(cod.length-1)+'\u0000' });
+    t=t.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,(m,a,b)=>{ const k=a.split('#')[0].trim().toLowerCase().replace(/\s+/g,'-'); const ok=wl.has(k)||wl.has(a.split('#')[0].trim().toLowerCase());
+      return ok?`<a role="button" tabindex="0" data-wl="${a}">${b||a}</a>`:`<a class="pend" title="Todavía no hay nota con este nombre">${b||a}</a>` });
+    t=t.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+    t=t.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?![*\w])/g,'$1<i>$2</i>').replace(/~~([^~]+)~~/g,'<s>$1</s>');
+    return t.replace(/\u0000(\d+)\u0000/g,(m,k)=>`<code>${cod[k]}</code>`) };
+  if(L[0]&&L[0].trim()==='---'){ const j=L.findIndex((l,n)=>n>0&&l.trim()==='---'); if(j>0){
+    const kv=L.slice(1,j).map(l=>l.match(/^([\w-]+):\s*(.*)$/)).filter(Boolean);
+    if(kv.length) out.push(`<div class="fm">${kv.map(m=>`<span>${esc(m[1])}: <b>${esc(m[2]||'—')}</b></span>`).join('')}</div>`); i=j+1 } }
+  const bloque=l=>/^\s*(#{1,6}\s|```|>|[-*+]\s|\d+[.)]\s|-{3,}\s*$|\|)/.test(l);
+  while(quedan()){ const l=L[i];
+    if(!l.trim()){ i++; continue }
+    let m;
+    if((m=l.match(/^\s*```(.*)$/))){ const buf=[]; i++; while(quedan()&&!/^\s*```/.test(L[i])) buf.push(L[i++]); i++; out.push(`<pre class="code"><code>${esc(buf.join('\n'))}</code></pre>`); continue }
+    if((m=l.match(/^(#{1,6})\s+(.*?)\s*#*\s*$/))){ out.push(`<h${m[1].length}>${inl(m[2])}</h${m[1].length}>`); i++; continue }
+    if(/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(l)){ out.push('<hr>'); i++; continue }
+    if(/^\s*>/.test(l)){ const buf=[]; while(quedan()&&/^\s*>/.test(L[i])) buf.push(L[i++].replace(/^\s*>\s?/,'')); out.push(`<blockquote>${buf.map(inl).join('<br>')}</blockquote>`); continue }
+    if(l.includes('|')&&i+1<L.length&&/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(L[i+1])){
+      const fila=r=>r.trim().replace(/^\||\|$/g,'').split('|').map(x=>x.trim()); const cab=fila(l); i+=2; const filas=[];
+      while(quedan()&&L[i].includes('|')&&L[i].trim()) filas.push(fila(L[i++]));
+      out.push(`<table><thead><tr>${cab.map(x=>`<th>${inl(x)}</th>`).join('')}</tr></thead><tbody>${filas.map(r=>`<tr>${cab.map((_,k)=>`<td>${inl(r[k]||'')}</td>`).join('')}</tr>`).join('')}</tbody></table>`); continue }
+    if((m=l.match(/^(\s*)([-*+]|\d+[.)])\s+(.*)$/))){ const items=[];
+      while(quedan()&&(m=L[i].match(/^(\s*)([-*+]|\d+[.)])\s+(.*)$/))){ let t=m[3], bl=/^\d/.test(m[2])?m[2]:'•';
+        const c=t.match(/^\[([ xX])\]\s+(.*)$/); if(c){ bl=c[1]===' '?'☐':'☑'; t=c[2] }
+        items.push(`<div class="li" style="padding-left:${Math.min(m[1].replace(/\t/g,'  ').length,12)*8}px"><span class="bl">${bl}</span><span>${inl(t)}</span></div>`); i++ }
+      out.push(items.join('')); continue }
+    const buf=[]; while(quedan()&&L[i].trim()&&!bloque(L[i])) buf.push(L[i++]); if(!buf.length){ buf.push(L[i++]) }
+    out.push(`<p>${buf.map(inl).join('<br>')}</p>`) }
+  return out.join('') || '<p class="muted">(nota vacía)</p>';
+}
+/* ====== Abrir una nota del wiki: vista, editor y vista previa ====== */
+const N = { abierto:false, archivo:'', orig:'', texto:'', modo:'vista', editable:false, mtime:'', cargando:false, cortado:false };
+function sucia(){ return N.abierto&&N.editable&&N.texto!==N.orig }
+async function abrirNota(archivo){
+  if(necesitaServidor()) return;
+  Object.assign(N,{abierto:true,archivo,orig:'',texto:'',modo:'vista',editable:false,mtime:'',cargando:true,cortado:false});
+  $('#nvov').classList.add('on'); pintarNota();
+  try{ const r=await fetch('/api/nota?archivo='+encodeURIComponent(archivo)); const j=await r.json(); if(j.error) throw new Error(j.error);
+    Object.assign(N,{orig:j.texto,texto:j.texto,editable:j.editable,mtime:j.mtime,cortado:j.cortado,cargando:false}) }
+  catch(e){ toast('No he podido abrir la nota: '+e.message); cerrarNota(true); return }
+  if(N.abierto) pintarNota();
+}
+function cerrarNota(forzar){
+  if(!forzar&&sucia()&&!confirm('Tienes cambios sin guardar. ¿Los descarto?')) return;
+  N.abierto=false; $('#nvov').classList.remove('on');
+}
+function pieNota(){
+  const sc=sucia(), st=$('#nstat'); if(!st) return;
+  st.innerHTML=N.editable?(sc?'<span style="color:var(--warn)">● Cambios sin guardar</span>':'<span class="muted">Guardada</span>'):`<span class="muted">Solo lectura: ${N.cortado?'la nota es demasiado grande para editarla aquí':'raw/ no se edita (regla de la bóveda)'}</span>`;
+  const g=$('#nsave'), u=$('#nundo'); if(g) g.disabled=!sc; if(u) u.disabled=!sc;
+}
+function pintarNota(){
+  const el=$('#nv');
+  if(N.cargando){ el.innerHTML=`<header><div class="eb">Abriendo nota…</div><button class="btn" data-nv="cerrar">Cerrar</button></header><div class="mdv" style="flex:1">Cargando…</div>`; return }
+  const ruta=N.archivo.split('/').slice(1).join('/'), titulo=(N.texto.match(/^#\s+(.+)$/m)||[0,ruta.split('/').pop().replace(/\.md$/i,'')])[1].replace(/[*_`]|\[\[|\]\]/g,'');
+  const obs='obsidian://open?vault='+encodeURIComponent(N.archivo.split('/')[0])+'&file='+encodeURIComponent(ruta.replace(/\.md$/i,''));
+  const modos=N.editable?[['vista','Vista'],['dividida','Editar + vista'],['editar','Editar']]:[['vista','Vista'],['texto','Texto']];
+  if(!modos.some(x=>x[0]===N.modo)) N.modo='vista';
+  const ed=ro=>`<textarea id="ned" class="ed" spellcheck="false" ${ro?'readonly':''} aria-label="${ro?'Texto de la nota':'Editor de la nota'}">\n${esc(N.texto)}</textarea>`;
+  const cuerpo=N.modo==='vista'?`<div class="nbody"><div class="mdv" id="nprev">${md(N.texto)}</div></div>`
+    :N.modo==='dividida'?`<div class="nbody two">${ed(false)}<div class="mdv" id="nprev">${md(N.texto)}</div></div>`
+    :N.modo==='editar'?`<div class="nbody">${ed(false)}</div>`:`<div class="nbody">${ed(true)}</div>`;
+  el.innerHTML=`<header><div style="min-width:0"><div class="eb">${N.editable?'Nota del wiki':'Captura de raw/'}</div>
+      <h2 style="font-size:20px;font-weight:700;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(titulo)}</h2>
+      <div class="muted mono" style="font-size:12px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(ruta)}</div></div>
+      <span style="display:flex;gap:8px;flex-shrink:0;align-items:center;flex-wrap:wrap;justify-content:flex-end"><span class="tabs">${modos.map(([k,t])=>`<button class="btn ${N.modo===k?'on':''}" data-nv="modo" data-m="${k}">${t}</button>`).join('')}</span>
+        <a class="btn" href="${obs}" style="display:inline-flex;align-items:center;text-decoration:none">Abrir en Obsidian</a><button class="btn" data-nv="cerrar">Cerrar</button></span></header>
+    ${cuerpo}
+    <footer><span id="nstat" style="font-size:13px"></span><span style="display:flex;gap:8px">${N.editable?`<button class="btn" id="nundo" data-nv="deshacer">Deshacer cambios</button><button class="btn pri" id="nsave" data-nv="guardar" title="Ctrl+S">Guardar</button>`:''}</span></footer>`;
+  pieNota();
+  if(N.modo==='editar'||N.modo==='dividida'){ const t=$('#ned'); if(t&&N._foco){ t.focus() } }
+}
+async function guardarNota(){
+  if(!sucia()) return;
+  try{ const j=await api('/api/nota/guardar',{archivo:N.archivo,texto:N.texto,mtime:N.mtime}); N.orig=N.texto; N.mtime=j.mtime; pieNota(); toast('Nota guardada') }catch(e){}
+}
+$('#nvov').addEventListener('input',e=>{ if(e.target.id!=='ned'||!N.editable) return; N.texto=e.target.value; const pv=$('#nprev'); if(pv) pv.innerHTML=md(N.texto); pieNota() });
+$('#nvov').addEventListener('click',e=>{
+  if(e.target.id==='nvov'){ cerrarNota(); return }
+  const w=e.target.closest('[data-wl]'); if(w){ const k=w.dataset.wl.split('#')[0].trim().toLowerCase(); const hit=[], dir=N.archivo.split('/').slice(0,-1).join('/');
+    (D.conocimiento||[]).forEach(g=>g.items.forEach(x=>{ if(x[3]&&x[4]){ const s=x[4].split('/').pop().replace(/\.md$/i,'').toLowerCase(); if(s===k||s===k.replace(/\s+/g,'-')) hit.push(x[4]) } }));
+    const ar=hit.find(h=>h.split('/').slice(0,-1).join('/')===dir)||hit[0]||null;
+    if(ar&&!(sucia()&&!confirm('Tienes cambios sin guardar. ¿Los descarto?'))){ N.orig=N.texto; abrirNota(ar) } return }
+  const b=e.target.closest('[data-nv]'); if(!b||b.disabled) return; const a=b.dataset.nv;
+  if(a==='cerrar') cerrarNota();
+  else if(a==='modo'){ N.modo=b.dataset.m; N._foco=N.modo!=='vista'; pintarNota(); N._foco=false }
+  else if(a==='guardar') guardarNota();
+  else if(a==='deshacer'){ if(confirm('¿Descartar los cambios sin guardar?')){ N.texto=N.orig; pintarNota() } }
+});
+document.addEventListener('keydown',e=>{ if(!N.abierto) return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){ e.preventDefault(); guardarNota() }
+  else if(e.key==='Escape'){ cerrarNota() } });
+/* ====== Conocimiento: revisar una a una y compilar al wiki ====== */
+const R = { abierto:false, i:0, lista:[], marca:{}, texto:{}, salida:null };
+function necesitaServidor(){ if(LIVE.modo==='servidor') return false; toast(LIVE.modo==='estatico'?'Esto solo funciona con el servidor: abre «Abrir Mother HQ»':'Datos de ejemplo: arranca el servidor para usarlo'); return true }
+function abrirRev(archivo){
+  if(necesitaServidor()) return;
+  R.lista=(D.kbPend||[]).slice(); R.salida=null;
+  if(!R.lista.length){ toast('No hay capturas por compilar'); return }
+  R.i=Math.max(0,archivo?R.lista.findIndex(x=>x.archivo===archivo):0); R.abierto=true; $('#rvov').classList.add('on'); pintarRev();
+}
+function cerrarRev(){ R.abierto=false; $('#rvov').classList.remove('on') }
+async function cargarTexto(a){
+  if(R.texto[a]!==undefined) return;
+  R.texto[a]=null;
+  try{ const r=await fetch('/api/raw?archivo='+encodeURIComponent(a)); const j=await r.json(); R.texto[a]=j.error?('No he podido leerla: '+j.error):(j.texto+(j.cortado?'\n\n… (cortado: '+Math.round(j.bytes/1024)+' KB en total)':'')) }
+  catch(e){ R.texto[a]='No he podido leerla: '+e.message }
+  if(R.abierto) pintarRev();
+}
+function pintarRev(){
+  const el=$('#rv');
+  if(R.salida){ const T=R.salida;
+    el.innerHTML=`<header><div><div class="eb">Resultado de la compilación</div><h2 style="font-size:20px;font-weight:700;margin-top:4px">${T.estado==='hecho'?'Hecha':T.estado==='cancelado'?'Cancelada':'Ha fallado'} · ${T.antes} → ${T.despues} por compilar</h2></div><button class="btn" data-rv="cerrar">Cerrar</button></header>
+      <pre>${esc(T.salida||'(sin salida)')}</pre>
+      <footer><span class="muted" style="font-size:13px">${(T.fuentes||[]).length} fuentes · ${esc((T.fin||'').replace('T',' '))}</span><span class="muted" style="font-size:13px">Las notas nuevas aparecen en Conocimiento y en log.md</span></footer>`; return }
+  const x=R.lista[R.i], m=R.marca[x.archivo], t=R.texto[x.archivo];
+  if(t===undefined) cargarTexto(x.archivo);
+  const inc=Object.values(R.marca).filter(v=>v==='in').length, des=Object.values(R.marca).filter(v=>v==='out').length;
+  const ruta=x.archivo.split('/').slice(1).join('/');
+  const obs='obsidian://open?vault='+encodeURIComponent(D.kbBoveda)+'&file='+encodeURIComponent(ruta.replace(/\.md$/,''));
+  const corre=D.trabajo&&D.trabajo.estado==='corriendo';
+  el.innerHTML=`<header><div style="min-width:0"><div class="eb">Revisar una a una · ${R.i+1} de ${R.lista.length}</div>
+      <h2 style="font-size:20px;font-weight:700;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.t)}</h2>
+      <div class="muted" style="font-size:13px;margin-top:2px">${esc(x.origen)} · ${esc(x.fecha.slice(0,10))} · <span class="mono">${esc(ruta)}</span> ${m?`<span class="tag ${m}">${m==='in'?'incluida':'descartada'}</span>`:''}</div></div>
+      <span style="display:flex;gap:8px;flex-shrink:0"><a class="btn" href="${obs}" style="display:inline-flex;align-items:center;text-decoration:none">Abrir en Obsidian</a><button class="btn" data-rv="cerrar">Cerrar</button></span></header>
+    ${R.vista===false?`<pre>${t==null?'Cargando…':esc(t)}</pre>`:`<div class="mdv" style="flex:1 1 auto;min-height:120px">${t==null?'Cargando…':md(t)}</div>`}
+    <footer><span style="display:flex;gap:8px"><button class="btn" data-rv="vista" title="Alternar entre vista previa y texto original">${R.vista===false?'Ver vista':'Ver texto'}</button><button class="btn" data-rv="prev" ${R.i?'':'disabled'} aria-label="Anterior">←</button><button class="btn" data-rv="next" ${R.i<R.lista.length-1?'':'disabled'} aria-label="Siguiente">→</button>
+      <button class="btn" data-rv="out" title="No merece nota: deja de contar como «por compilar» (raw/ no se toca)">Descartar</button><button class="btn" data-rv="in" style="${m==='in'?'border-color:#2F5A3B;color:#8FE3A6':''}">Incluir en la tanda</button></span>
+      <span style="display:flex;gap:10px;align-items:center"><span class="muted" style="font-size:13px">${inc} incluidas · ${des} descartadas</span><button class="btn pri" data-rv="comp" ${inc&&!corre?'':'disabled'}>${corre?'Compilando…':'Compilar las incluidas'}</button></span></footer>`;
+}
+function siguiente(){ if(R.i<R.lista.length-1){ R.i++; pintarRev() } else pintarRev() }
+$('#rvov').addEventListener('click',async e=>{
+  if(e.target.id==='rvov'){ cerrarRev(); return }
+  const b=e.target.closest('[data-rv]'); if(!b||b.disabled) return; const a=b.dataset.rv, x=R.lista[R.i];
+  if(a==='cerrar') cerrarRev();
+  else if(a==='vista'){ R.vista=R.vista===false; pintarRev() }
+  else if(a==='prev'){ R.i--; pintarRev() }
+  else if(a==='next'){ R.i++; pintarRev() }
+  else if(a==='in'){ if(R.marca[x.archivo]==='out') await api('/api/raw/descartar',{archivo:x.archivo,deshacer:true}).catch(()=>{}); R.marca[x.archivo]=R.marca[x.archivo]==='in'?undefined:'in'; if(R.marca[x.archivo]) siguiente(); else pintarRev() }
+  else if(a==='out'){ const des=R.marca[x.archivo]==='out';
+    try{ await api('/api/raw/descartar',{archivo:x.archivo,deshacer:des}); R.marca[x.archivo]=des?undefined:'out'; toast(des?'Vuelve a «por compilar»':'Descartada: ya no cuenta como «por compilar»'); if(!des) siguiente(); else pintarRev() }catch(e){} }
+  else if(a==='comp'){ const sel=R.lista.filter(y=>R.marca[y.archivo]==='in').map(y=>y.archivo); cerrarRev(); compilarWiki(sel) }
+});
+document.addEventListener('keydown',e=>{ if(!R.abierto) return;
+  if(e.key==='Escape') cerrarRev();
+  else if(R.salida) return;
+  else if(e.key==='ArrowRight'&&R.i<R.lista.length-1){ R.i++; pintarRev() }
+  else if(e.key==='ArrowLeft'&&R.i>0){ R.i--; pintarRev() } });
+async function compilarWiki(archivos){
+  if(necesitaServidor()) return;
+  if(!D.puedeCompilar){ toast('Para compilar hace falta Claude Code: activa «claude» en mother_hq.json'); return }
+  const n=archivos&&archivos.length?archivos.length:(D.kbPend||[]).length;
+  if(!archivos&&!confirm(`Claude Code va a compilar ${n} ${n===1?'captura':'capturas'} de raw/ al wiki siguiendo AGENTS.md (escribe en wiki/, index.md y log.md y hace commit). ¿Sigo?`)) return;
+  try{ const j=await api('/api/compilar',{archivos:archivos||[]}); D.trabajo=j.trabajo; toast('Compilando '+n+(n===1?' captura':' capturas')+' con Claude…'); render(); vigilarTrabajo() }catch(e){}
+}
+function vigilarTrabajo(){
+  if(vigilarTrabajo.t) return;
+  vigilarTrabajo.t=setInterval(async()=>{
+    try{ const T=await (await fetch('/api/trabajo')).json(); D.trabajo=T;
+      if(T.estado==='corriendo'){ const c=$('#crono'); if(c) c.textContent=Math.floor(T.segundos/60)+':'+String(T.segundos%60).padStart(2,'0'); return }
+      clearInterval(vigilarTrabajo.t); vigilarTrabajo.t=null;
+      const r=await fetch('/api/estado?forzar'); const k=S.area; aplicar(await r.json()); S.area=k; render();
+      toast(T.estado==='hecho'?`Compilación hecha: ${T.antes} → ${T.despues} por compilar`:T.estado==='cancelado'?'Compilación cancelada':'La compilación falló: mira «ver resultado»');
+    }catch(e){}
+  },3000);
+}
+function verSalida(){ const T=D.trabajo; if(!T||!T.fin) return; S.verUltima=null; R.salida=T; R.abierto=true; $('#rvov').classList.add('on'); pintarRev() }
+/* ====== Datos reales (piloto) ====== */
+const LIVE = { modo:null };
+const COLT = {Revisar:'var(--warn)',Wiki:'#A78BFA',Requisito:'var(--ac)',PR:'var(--warn)',Correo:'#5EEAD4',Gasto:'var(--mu)'};
+function hecha(t){ return t.col==='d' || t.hecha===true || S.hecho.has(t.id) }
+function aplicar(E){
+  D.live=true; D.generado=E.generado; HOY=E.hoy;
+  D.tareas=E.tareas.map((t,i)=>({...t,id:t.id&&!t.nota?t.id:(t.archivo||'t')+'#'+i}));
+  D.columnas=E.columnas; D.decidir=E.decidir.map(d=>({...d,c:COLT[d.tipo]||'var(--ac)'}));
+  D.bandeja=E.bandeja; D.conocimiento=E.conocimiento.grupos; D.kbEmbudo=E.conocimiento.embudo;
+  D.kbPend=E.conocimiento.pendientes||[]; D.kbUltima=E.conocimiento.ultima||''; D.kbBoveda=E.conocimiento.boveda||'Knowledge-vault';
+  D.puedeCompilar=!!E.conocimiento.puede_compilar; D.trabajo=E.conocimiento.trabajo||{estado:'libre'}; if(D.trabajo.estado==='corriendo') vigilarTrabajo();
+  if(E.biblia&&E.biblia.length) D.biblia=E.biblia;
+  for(const k of Object.keys(EV)) delete EV[k]; Object.assign(EV,E.eventos);
+  PROY.splice(0,PROY.length,...E.proyectos);
+  D.inicio=E.inicio; D.semana=E.semana; D.ia=E.ia;
+  D.ctx=['Bóveda conocimiento',...E.proyectos.map(p=>p.n),'Tareas de hoy','Sin contexto']; if(!D.ctx.includes(S.ctx)) S.ctx='Bóveda conocimiento';
+  if(!S._calTocado){ const d=new Date(HOY+'T12:00'); S.cal={...S.cal,y:d.getFullYear(),m:d.getMonth(),sel:HOY} }
+  S.area=0;
+  S.chat=[{who:'Roboti',t:'Estoy leyendo '+E.fuentes.bovedas.join(' y ')+'. '+E.inicio.resumen+'. Pregúntame lo que quieras.'}];
+}
+async function api(url,body){
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json(); if(j.error){ toast('Error: '+j.error); throw new Error(j.error) }
+  if(j.estado){ const keepArea=S.area; aplicar(j.estado); S.area=keepArea; render() } return j;
+}
+D.columnas=[['v','Vencidas','var(--bad)'],['h','Hoy','var(--ac)'],['s','Esta semana','var(--mu)'],['a','Algún día','var(--mu2)']];
+async function cargar(){
+  const local=/^https?:$/.test(location.protocol) && /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+  if(local){ try{ const r=await fetch('/api/estado'); if(r.ok){ aplicar(await r.json()); LIVE.modo='servidor' } }catch(e){} }
+  else if(window.MOTHER_HQ_ESTADO){ aplicar(window.MOTHER_HQ_ESTADO); LIVE.modo='estatico' }
+  render();
+}
+setInterval(async()=>{ if(LIVE.modo!=='servidor'||P.abierto||R.abierto||N.abierto||document.activeElement&&document.activeElement.id==='p') return;
+  try{ const r=await fetch('/api/estado'); const k=S.area; aplicar(await r.json()); S.area=k; render() }catch(e){} }, 60000);
+render();
+cargar();
+</script>
+</body>
+</html>

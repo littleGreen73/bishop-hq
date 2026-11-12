@@ -1,0 +1,18 @@
+{
+  "raiz": "/ruta/a/tus/bovedas",
+  "gmail": {
+    "activo": true,
+    "usuario": "tu-correo@example.com"
+  },
+  "calendario": {
+    "activo": true,
+    "ics": "https://example.com/tu-calendario.ics"
+  },
+  "claude": {
+    "activo": true
+  },
+  "telegram": {
+    "activo": true,
+    "chat_ids": [123456789]
+  }
+}

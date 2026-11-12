@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Arranca Madre CG al iniciar sesión en el Mac. Sustituye RUTA_A_ROBOTI_CG: ver GUIA-PILOTO.md, apartado 11. -->
+<!-- Arranca Madre CG al iniciar sesión en el Mac. Sustituye RUTA_A_MOTHER_HQ por la carpeta del repo: ver GUIA-PILOTO.md, apartado 11. La opción -u de Python hace que lo que imprime (el aviso del bot de Telegram, por ejemplo) llegue al registro al momento. -->
 <plist version="1.0">
 <dict>
   <key>Label</key>
@@ -8,13 +8,14 @@
   <key>ProgramArguments</key>
   <array>
     <string>/usr/bin/python3</string>
-    <string>RUTA_A_ROBOTI_CG/roboti_cg.py</string>
-    <string>--servir</string>
+    <string>-u</string>
+    <string>-m</string>
+    <string>mother_hq</string>
     <string>--siempre</string>
     <string>--no-abrir</string>
   </array>
   <key>WorkingDirectory</key>
-  <string>RUTA_A_ROBOTI_CG</string>
+  <string>RUTA_A_MOTHER_HQ</string>
   <key>RunAtLoad</key>
   <true/>
   <key>KeepAlive</key>

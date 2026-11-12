@@ -1,24 +1,28 @@
 # Madre CG — traspaso a Claude Code
 
-> Contexto para continuar en Claude Code. Copia este fichero y `index.html` a la raíz del repo `madre-cg` (o pásale este texto a Claude Code al empezar).
+> Contexto para continuar en Claude Code. Este fichero está en la raíz del repo `madre-cg` (rama `feat/mvp`): pásale este texto a Claude Code al empezar. La guía de uso es `GUIA-PILOTO.md`; el detalle técnico (configuración, datos, rutas HTTP, MCP y Telegram), `docs/ESQUEMA.md`; y lo que cambió respecto al piloto anterior, `docs/MIGRACION.md`.
 
 ## Qué es
 
-Madre CG (antes "Roboti HQ" / "Roboti CG") es el centro de mando personal de Luis Miguel: correo, trabajo, tareas, calendario, conocimiento e IA. **Roboti** es el asistente que vive detrás. Corre en el **Mac Mini M4 (16 GB)**, con entrada por **Telegram** cuando no está en casa.
+Madre CG es el centro de mando personal de Luis Miguel: correo, trabajo, tareas, calendario, conocimiento e IA. **Roboti** es el asistente que vive detrás. Corre en el **Mac Mini M4 (16 GB)**, con entrada por **Telegram** cuando no está en casa. Los nombres que usaba el proyecto antes, y cómo pasar de ellos a los actuales, están en `docs/MIGRACION.md`.
 
 ## Estado actual
 
-- Prototipo navegable de una sola página: `index.html` (HTML + CSS + JS vanilla, sin dependencias ni build). Datos de ejemplo y acciones simuladas.
-- Versión publicada: https://claude.ai/artifact/KBDJwpiRMuHM9kmXkWqSJg
-- El diseño visual está **aprobado**. No hay que rediseñar, solo conectarlo a datos reales.
+- **MVP en la rama `feat/mvp`.** El servidor es el paquete `mother_hq/` (`python -m mother_hq`; solo biblioteca estándar, Python 3.9 o posterior). El panel es `index.html`: una sola página, HTML + CSS + JS vanilla, sin dependencias ni build, que pinta lo que calcula `/api/madre`.
+- Lo propio del panel (tareas creadas ahí, hábitos, notas rápidas y sesiones de foco) se guarda en `datos/estado.json`, junto al programa; el Markdown de las bóvedas solo se toca cuando se aprueba o se marca algo.
+- Sin servidor, o con `python -m mother_hq --demo`, el panel usa datos de ejemplo y lo avisa junto al buscador.
+- Bot de Telegram real y opcional (`/status`, `/ahora`, `/foco`), apagado por defecto.
+- Pruebas: `python -m unittest discover -s tests -t .` y `node --test tests/ui`.
+- Prototipo original (diseño anterior, solo con datos de ejemplo): https://claude.ai/artifact/KBDJwpiRMuHM9kmXkWqSJg
+- El diseño visual **Graphite Data está aprobado**. No hay que rediseñar, solo seguir conectándolo a datos reales.
 
 ## Decisiones de diseño (no cambiar sin preguntar)
 
-- Tema oscuro, minimalista tipo Apple, por widgets (rejilla bento). Sin melocotón como acento. Acentos: azul (por defecto), turquesa, lila, gris y **Onyx** (negro puro con acento limón).
+- **Graphite Data, solo tema oscuro** (no hay tema claro): minimalista, por widgets (rejilla bento). Sin melocotón como acento. Configuración separa **Acentos** y **Aplicación**. Acentos ofrece Gris `#E5E7EB`, Limón `#E6F06A` (por defecto), tres tríos de colores y paleta editable; lo personalizado se persiste en `localStorage['madre-acentos']`. Aplicación permite editar `mother_hq.json` y `mother_hq.local.json` con validación y revisión de concurrencia; las credenciales se mantienen fuera de esos JSON. El icono de Inicio y el dock abren Configuración.
 - **Sin scroll vertical de página** en escritorio: como mucho, scroll dentro de las tarjetas. Aprovechar el ancho. Excepción: en ventanas bajas (menos de unos 700 px), si una pantalla no cabe, se desplaza el contenido en vez de aplastar o solapar las tarjetas.
 - Las tarjetas miden lo que su contenido, sin estirarse para llenar la pantalla. En Inicio se muestran pocos elementos y el detalle queda en cada pantalla.
-- Navegación con **dock** abajo, nunca con panel lateral. Los lanzadores (Biblia de prompts, skills) también van en dock.
-- Botón central del dock: **"¿Qué hago?"**. Mientras hay una sesión de foco, muestra la cuenta atrás.
+- Navegación con **dock agrupado** abajo, nunca con panel lateral: Hoy (Inicio y Calendario), Trabajo (Tareas, Proyectos, Áreas, Decidir y Semana), Información (Correo, Notas, Mapa y Conocimiento), IA (Prompt y La IA), Sistema (Sistema, Salud y Terminal) y Ajustes (Configuración). Cada grupo conserva la última vista visitada y las pestañas de cabecera permiten cambiar entre sus pantallas. La cápsula central conserva el acceso a Foco; Música sigue siendo un control independiente. Los lanzadores van también en un dock dentro de Prompt: la Biblia de prompts (y, solo con datos de ejemplo, unas skills de muestra).
+- **Foco · Notas · Mapa.** El hueco que antes ocupaba «¿Qué hago ahora?» (tarjeta de Inicio y botón central del dock) es ahora un centro de foco. En Inicio, la tarjeta **Foco** tiene tres pestañas (Pomodoro, Notas y Mapa); la cápsula central del dock abre Foco y, mientras hay una sesión en marcha, muestra la cuenta atrás. Notas y Mapa están en el grupo Información. «¿Qué hago ahora?» sigue en la tecla **A**, en ⌘K, en la pantalla Tareas y dentro de la pestaña Pomodoro.
 - Nada sale sin visto bueno: correos, PR, requisitos y gastos pasan por **Decidir**.
 - Todo en español.
 
@@ -26,20 +30,25 @@ Madre CG (antes "Roboti HQ" / "Roboti CG") es el centro de mando personal de Lui
 
 | Pantalla | Contenido |
 |---|---|
-| Inicio | Barra de días + puntuación del día, correo y proyectos estancados; carrusel de las 6 áreas; bento con Hoy (grande), Te toca decidir, ¿Qué hago ahora? y Bandeja CG |
-| Tareas | Columnas Vencidas / Hoy / Esta semana / Algún día, filtro por área, botón "Pasar a hoy" |
+| Inicio | Barra de días + puntuación del día, correo y proyectos estancados; banda que recorre las 6 áreas (meta y avance); bento con Hoy (grande), Te toca decidir, la tarjeta **Foco · Notas · Mapa** y Bandeja CG |
+| Tareas | Columnas Vencidas / Hoy / Esta semana / Algún día, filtro por área, formulario "Nueva tarea" y «¿Qué hago ahora?». Con servidor: las casillas con 📅 de las notas, las tareas propias y las de la factoría (estas, solo de lectura y en «Algún día») |
 | Calendario | Mes y semana, eventos por área, panel del día |
-| Correo | Gmail triado en Responder / Revisar / Archivar; borradores que solo salen con "Aprobar y enviar" |
+| Correo | Gmail triado en Responder / Revisar / Archivar; con servidor salen los no leídos y se puede crear una tarea desde un correo; los borradores solo salen con "Aprobar y enviar" |
 | Proyectos | Tarjetas con área, próxima acción obligatoria y aviso de **estancado** (≥7 días sin cambios y no pausado); ficha con hitos, tareas y ADR |
 | Áreas | 6 áreas → meta → hábitos con racha, proyectos y tareas; desglose de la puntuación |
-| Conocimiento | Embudo captado → revisado → útil → wiki; notas por revisar |
-| Decidir | Cola de validación (incluye "Traspaso" de lo vencido) |
-| Semana | Revisión semanal, mapa de constancia, foco y puntuación media |
-| La IA | Estado de Ollama/Claude/Whisper/n8n/Mac, sesiones de Claude Code que esperan, ejecuciones en directo, flujos n8n, servidor MCP, órdenes de Telegram, dock de skills |
-| Prompt | Chat con Auto / Ollama / Claude, contexto, "Guardar en", dock con Biblia y skills |
-| Foco | Pomodoro 25/5, 50/10, 15/3 (largo cada 4), sonido ambiente generado, brillo según la hora, tarea elegida, historial |
+| Conocimiento | Embudo captado → revisado → útil → wiki; notas por revisar; compilar y revisar una a una |
+| Decidir | Cola de validación (`revisar/` y `_para_conocimiento/`; en la demo, también "Traspaso" de lo vencido) |
+| Semana | Revisión semanal (lo cerrado, lo atascado y lo aprendido), puntuación media y mapa diario de 16 semanas: Trabajo, Personal, Tareas, Entrenos y Foco; cada actividad tiene un color estable de la paleta de acentos y la intensidad muestra su cantidad o los minutos de foco |
+| La IA | Con servidor, el estado real de Ollama, Claude, Gmail, Calendar y las bóvedas; sin servidor, además, sesiones de Claude Code, ejecuciones, flujos n8n, servidor MCP y órdenes de Telegram de ejemplo |
+| Prompt | Chat con Auto / Ollama / Claude, contexto, "Guardar en", dock con la Biblia de prompts |
+| Sistema | Fuentes y bóvedas informadas por el modelo; equipos, Syncthing, Tailscale, n8n y métricas se muestran como pendientes hasta que exista una fuente conectada |
+| Salud | Estados observables de las fuentes disponibles; Telegram, n8n, Whisper, Syncthing y copias no se presentan como monitorizados ni tienen acciones de reinicio |
+| Terminal | Estado informativo, sin ejecución de comandos. La integración ttyd + tmux requiere un servicio local autenticado y controles de acceso explícitos |
+| Foco | Pomodoro de 15, 25, 50 o 90 minutos (el servidor admite de 1 a 240), sonido ambiente generado, brillo según la hora, tarea elegida, historial de hoy. Sin pausa: se empieza, se termina (apunta los minutos que llevabas, sin pasar de los previstos) o se descarta |
+| Notas | Apuntes rápidos por área, con filtro y buscador; cada uno se puede ver en el mapa o borrar |
+| Mapa | Mapa mental de esas notas: una rama por área, alrededor de lo que tienes en foco; al pulsar una nota se abre en Notas |
 
-Extras: buscador ⌘K, tecla **A** = ¿Qué hago ahora?, espacio = pausar foco, minirreproductor de **Apple Music** (botón Música del dock).
+Extras: buscador ⌘K, tecla **A** = ¿Qué hago ahora?, espacio = empezar foco, minirreproductor de **Apple Music** (botón Música del dock).
 
 ## Modelo de áreas
 
@@ -47,32 +56,34 @@ Trabajo · Clientes · Salud · Estudio · Personal · **Finanzas (pendiente)**.
 
 **Puntuación del día (0–100):** tareas cerradas (8 c/u, máx. 40) + foco (1 punto cada 3 min, máx. 30) + hábitos (4 c/u, máx. 20) + entreno (10).
 
-## Arquitectura prevista
+## Arquitectura
 
-- `estado.json` = **fuente de verdad**; el Markdown de las bóvedas es la vista (idea tomada del Jarvis de Sid Bharath).
+- **Dos orígenes de datos.** El Markdown de las bóvedas (casillas con 📅, `00_STATUS_CLIENTE.md`, `tasks/`, `wiki/`, `raw/`, `revisar/`) sigue siendo la fuente de lo que ya vivía allí: el programa lo lee en cada petición y solo lo escribe cuando se lo pides. Lo propio del panel (hábitos, tareas creadas en él, notas rápidas y sesiones de foco) va en `datos/estado.json`, con escritura atómica y copia `.bak`. El modelo que pinta el panel (`/api/madre`) se calcula al momento con las dos cosas. (La idea inicial era que `estado.json` fuese la única fuente de verdad y el Markdown solo la vista, tomada del Jarvis de Sid Bharath; cambió para no duplicar lo que ya vive en las bóvedas.)
 - Bóvedas de Obsidian: Knowledge-vault y Hodie-vault, con Bases y Dataview. Tareas como casillas de Markdown con campos dentro de la línea.
 - Cerebro: **Ollama local** (`qwen2.5:7b`, contexto 64K) para lo rápido y privado; **Claude Code con la cuenta Pro** (`claude -p`) para lo difícil. Sin API de pago.
-- **Un solo servidor, `roboti_cg.py`, en `http://127.0.0.1:8770`.** Sin Docker: Música y Ollama con GPU tienen que ejecutarse en el Mac.
-  - Para el panel: `/madre` (`index.html`), `POST /api/claude` → `{text}`, `POST /api/ollama` → `{text}` y `POST /api/music` con `{cmd: play|pause|next|prev, lista}` → `{pista}`.
+- **Un solo servidor, el paquete `mother_hq/`, en `http://127.0.0.1:8770`** (`python -m mother_hq`). Sin Docker: Música y Ollama con GPU tienen que ejecutarse en el Mac.
+  - Para el panel: `/` (`index.html`; también responde en `/madre`), `/legado` (el panel anterior), `GET /api/madre`, `POST /api/foco`, `POST /api/habito`, `POST /api/tarea/nueva`, `POST /api/tarea/propia`, `POST /api/apunte`, `POST /api/claude` → `{text}`, `POST /api/ollama` → `{text}` y `POST /api/music` con `{cmd: play|pause|next|prev, lista}` → `{pista}`. Todas las rutas están en `docs/ESQUEMA.md`.
   - Para Claude Code: `POST /mcp` con `tareas_listar`, `proyectos_estado`, `decidir_listar`, `calendario_hoy`, `correo_triado`, `conocimiento_buscar`, `ollama_preguntar` y `musica_control`.
   - A propósito no hay herramientas MCP para resolver Decidir, crear tareas ni escribir en las bóvedas: una IA no debe aprobar sus propias acciones. `claude -p` tampoco se expone por MCP.
-- Telegram con long polling (no exponer el Mac). Comandos: `Roboti, dime status`, `/ahora`, `/foco`, notas de voz con Whisper.
-- Automatizaciones: resumen de las 7:30, Gmail → bandeja cada 15 min, Ollama revisa `raw/` a las 03:00, **traspaso de lo vencido a las 23:59** (lo aprueba Decidir).
+- **Telegram** con long polling (no se expone el Mac). El bot ya existe (`mother_hq/telegram.py`), es opcional y viene apagado. Comandos: `/status`, `/ahora`, `/foco` y «Roboti, dime status». Las notas de voz con Whisper quedan para más adelante.
+- Automatizaciones previstas, todavía sin hacer: resumen de las 7:30, Gmail → bandeja cada 15 min, Ollama revisa `raw/` a las 03:00, **traspaso de lo vencido a las 23:59** (lo aprueba Decidir).
 - Integración con la Software Factory (spec-writer → builder → reviewer).
 
 ## Pendiente
 
+- **Probar en el Mac Mini:** Música, el arranque automático con launchd (`madre-cg.plist`) y el emparejamiento con un bot de Telegram de verdad.
+- **Decisiones tomadas por defecto, a la espera del visto bueno de Luis Miguel** (están en `revisar/` de la bóveda `Mother-hq-vault`): terminar una sesión de foco antes de tiempo apunta los minutos que llevaba; `/status` solo da números; el tope de 240 minutos; rechazar un segundo `/foco` mientras hay una sesión en marcha; ignorar lo escrito al bot mientras estaba apagado; cada equipo con su propio `datos/`; el Pomodoro no tiene pausa; y que «Mapa» sea un mapa mental de las notas.
 - **Finanzas:** aparcado. Antes hay que repensar cómo está organizado Notion y cómo encaja con las bóvedas y las páginas de Obsidian.
 - Descartado: reproductor de YouTube; Kanban, finanzas y notas propios (ya los cubren Proyectos, Notion y Obsidian).
 - Opcional más adelante: resumen del correo de las últimas 24 h, revisión mensual y trimestral, vencimientos (entregas y facturas) en el calendario, energía del 1 al 10 para "¿Qué hago?".
 
 ## Siguientes pasos propuestos (en este orden)
 
-1. Definir el esquema de `estado.json` (tareas, proyectos, áreas, hábitos, decidir, correo, foco).
-2. Lector: script que llene `estado.json` desde las bóvedas, Gmail y Calendar, y que `index.html` lo lea en lugar de los datos de ejemplo.
-3. ~~Puente local~~ y ~~servidor MCP de Madre CG~~: ya están en `roboti_cg.py`. Falta probar Música y launchd en el Mac Mini.
-4. Conectar la pantalla La IA a datos reales.
-5. Bot de Telegram (BotFather) con `/status`, `/ahora` y `/foco`.
+1. ~~Definir el esquema de `estado.json`~~: hecho, está en `docs/ESQUEMA.md`.
+2. ~~Lector~~: hecho. `mother_hq/` llena el modelo desde las bóvedas, Gmail y Calendar, y `index.html` lo lee de `/api/madre` en lugar de los datos de ejemplo.
+3. ~~Puente local~~ y ~~servidor MCP de Madre CG~~: ya están en `mother_hq/`. Falta probar Música y launchd en el Mac Mini.
+4. Conectar del todo la pantalla La IA a datos reales: con servidor ya enseña los motores, las fuentes y las bóvedas; faltan las sesiones de Claude Code, las ejecuciones en directo y los flujos n8n.
+5. ~~Bot de Telegram (BotFather) con `/status`, `/ahora` y `/foco`~~: hecho. Falta emparejarlo con un bot real en el Mac Mini.
 6. Whisper para notas de voz.
 
 ## Referencias

@@ -1,0 +1,35 @@
+{
+  "bovedas": [
+    "Knowledge-vault",
+    "Hodie-vault",
+    "Software-Factory-vault",
+    "Criba-vault",
+    "Mother-hq-vault"
+  ],
+  "conocimiento": "Knowledge-vault",
+  "ollama": {
+    "url": "http://localhost:11434",
+    "modelo": "qwen2.5:7b"
+  },
+  "claude": {
+    "activo": false,
+    "comando": "claude",
+    "carpeta": "Knowledge-vault",
+    "segundos": 300
+  },
+  "gmail": {
+    "activo": false,
+    "usuario": "",
+    "carpeta": "INBOX",
+    "max": 15
+  },
+  "calendario": {
+    "activo": false,
+    "ics": "",
+    "dias": 45
+  },
+  "telegram": {
+    "activo": false,
+    "chat_ids": []
+  }
+}

@@ -1,0 +1,7 @@
+* text=auto
+demo/** text eol=lf
+tests/golden/** text eol=lf
+*.py text eol=lf
+*.command text eol=lf
+*.plist text eol=lf
+*.bat text eol=crlf

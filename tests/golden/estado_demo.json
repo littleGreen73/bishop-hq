@@ -1,0 +1,1484 @@
+{
+ "hoy": "2026-11-04",
+ "fuentes": {
+  "bovedas": [
+   "Knowledge-vault",
+   "Hodie-vault",
+   "Software-Factory-vault",
+   "Criba-vault"
+  ],
+  "gmail": true,
+  "calendario": true,
+  "ollama": false,
+  "claude": false
+ },
+ "correo": {
+  "ok": true,
+  "no_leidos": 9,
+  "motivo": "",
+  "correos": [
+   {
+    "de": "Operaciones · Faro",
+    "asunto": "Columnas del CSV de envíos",
+    "fecha": "2026-11-04",
+    "hora": "08:42"
+   },
+   {
+    "de": "Facturación",
+    "asunto": "Factura de octubre disponible",
+    "fecha": "2026-11-04",
+    "hora": "07:15"
+   },
+   {
+    "de": "Biblioteca municipal",
+    "asunto": "Tu préstamo vence en dos días",
+    "fecha": "2026-11-03",
+    "hora": "18:03"
+   },
+   {
+    "de": "Equipo de producto",
+    "asunto": "Agenda de la retrospectiva de fase",
+    "fecha": "2026-11-03",
+    "hora": "12:30"
+   },
+   {
+    "de": "Academia de datos",
+    "asunto": "Nuevo módulo del curso disponible",
+    "fecha": "2026-11-02",
+    "hora": "20:11"
+   },
+   {
+    "de": "Gimnasio",
+    "asunto": "Cambio de horario de las clases del jueves",
+    "fecha": "2026-11-01",
+    "hora": "09:40"
+   }
+  ]
+ },
+ "columnas": [
+  [
+   "v",
+   "Vencidas o de hoy",
+   "var(--bad)"
+  ],
+  [
+   "p",
+   "Pendientes",
+   "var(--ac)"
+  ],
+  [
+   "b",
+   "Bloqueadas",
+   "var(--warn)"
+  ],
+  [
+   "e",
+   "En espera",
+   "var(--mu)"
+  ],
+  [
+   "d",
+   "Hechas · 7 días",
+   "var(--ok)"
+  ]
+ ],
+ "tareas": [
+  {
+   "id": "T-009",
+   "x": "Integración con el ERP del cliente",
+   "col": "b",
+   "motivo": "",
+   "riesgo": "alto",
+   "archivo": "Hodie-vault/factoria/tasks/blocked/T-009-integracion-erp.md",
+   "fecha": "2026-10-29",
+   "nota": true,
+   "p": "Proyecto Faro",
+   "d": "T-009",
+   "a": "Cliente"
+  },
+  {
+   "id": "T-011",
+   "x": "Informe semanal en PDF para el cliente",
+   "col": "p",
+   "motivo": "",
+   "riesgo": "bajo",
+   "archivo": "Hodie-vault/factoria/tasks/pending/T-011-informe-semanal.md",
+   "fecha": "2026-10-31",
+   "nota": true,
+   "p": "Proyecto Faro",
+   "d": "T-011",
+   "a": "Cliente"
+  },
+  {
+   "id": "T-012",
+   "x": "Exportar el listado de envíos a CSV",
+   "col": "e",
+   "motivo": "Falta que operaciones confirme las columnas",
+   "riesgo": "medio",
+   "archivo": "Hodie-vault/factoria/tasks/pending/T-012-exportar-csv.md",
+   "fecha": "2026-11-02",
+   "nota": true,
+   "p": "Proyecto Faro",
+   "d": "T-012 · Falta que operaciones confirme las columnas",
+   "a": "Cliente"
+  },
+  {
+   "id": "T-007",
+   "x": "Inicio de sesión corporativo (SSO)",
+   "col": "d",
+   "motivo": "",
+   "riesgo": "bajo",
+   "archivo": "Hodie-vault/factoria/tasks/done/T-007-login-sso.md",
+   "fecha": "2026-11-02",
+   "nota": true,
+   "p": "Proyecto Faro",
+   "d": "T-007",
+   "a": "Cliente"
+  },
+  {
+   "id": "Tú",
+   "x": "Validar con el cliente el alcance del panel operativo.",
+   "col": "e",
+   "motivo": "pendiente del usuario",
+   "riesgo": "",
+   "archivo": "Hodie-vault/00_STATUS_CLIENTE.md",
+   "fecha": "2026-11-03",
+   "nota": true,
+   "p": "Proyecto Faro",
+   "d": "Tú · pendiente del usuario",
+   "a": "Cliente"
+  },
+  {
+   "id": "Tú",
+   "x": "Confirmar la fecha del piloto con operaciones.",
+   "col": "e",
+   "motivo": "pendiente del usuario",
+   "riesgo": "",
+   "archivo": "Hodie-vault/00_STATUS_CLIENTE.md",
+   "fecha": "2026-11-03",
+   "nota": true,
+   "p": "Proyecto Faro",
+   "d": "Tú · pendiente del usuario",
+   "a": "Cliente"
+  },
+  {
+   "id": "T-003",
+   "x": "T-003 Pantalla de búsqueda rápida",
+   "col": "p",
+   "motivo": "📋 Tareas de la fase activa",
+   "riesgo": "",
+   "archivo": "Criba-vault/00_STATUS_CLIENTE.md",
+   "fecha": "2026-10-26",
+   "nota": true,
+   "p": "Proyecto Ámbar",
+   "d": "T-003 · 📋 Tareas de la fase activa",
+   "a": "Personal"
+  },
+  {
+   "id": "T-004",
+   "x": "T-004 Exportar las lecturas a CSV",
+   "col": "p",
+   "motivo": "📋 Tareas de la fase activa",
+   "riesgo": "",
+   "archivo": "Criba-vault/00_STATUS_CLIENTE.md",
+   "fecha": "2026-10-26",
+   "nota": true,
+   "p": "Proyecto Ámbar",
+   "d": "T-004 · 📋 Tareas de la fase activa",
+   "a": "Personal"
+  },
+  {
+   "id": "Tú",
+   "x": "Decidir si los subrayados se guardan solo en local o también en la nube.",
+   "col": "e",
+   "motivo": "pendiente del usuario",
+   "riesgo": "",
+   "archivo": "Criba-vault/00_STATUS_CLIENTE.md",
+   "fecha": "2026-10-26",
+   "nota": true,
+   "p": "Proyecto Ámbar",
+   "d": "Tú · pendiente del usuario",
+   "a": "Personal"
+  },
+  {
+   "id": "Tú",
+   "x": "Probar la importación con el archivo de lecturas del año pasado.",
+   "col": "e",
+   "motivo": "pendiente del usuario",
+   "riesgo": "",
+   "archivo": "Criba-vault/00_STATUS_CLIENTE.md",
+   "fecha": "2026-10-26",
+   "nota": true,
+   "p": "Proyecto Ámbar",
+   "d": "Tú · pendiente del usuario",
+   "a": "Personal"
+  },
+  {
+   "id": "Knowledge-vault/personal/tareas.md:2",
+   "x": "Pagar el seguro del coche",
+   "due": "2026-11-04",
+   "hecha": false,
+   "archivo": "Knowledge-vault/personal/tareas.md",
+   "linea": 2,
+   "texto": "- [ ] Pagar el seguro del coche 📅 2026-11-04 #personal",
+   "voz": false,
+   "p": "tareas",
+   "nota": false,
+   "col": "v",
+   "d": "04/11",
+   "a": "casilla"
+  },
+  {
+   "id": "Knowledge-vault/personal/tareas.md:3",
+   "x": "Llamar al fontanero por la fuga del baño",
+   "due": "2026-11-05",
+   "hecha": false,
+   "archivo": "Knowledge-vault/personal/tareas.md",
+   "linea": 3,
+   "texto": "- [ ] Llamar al fontanero por la fuga del baño 📅 2026-11-05 #voz",
+   "voz": true,
+   "p": "tareas",
+   "nota": false,
+   "col": "p",
+   "d": "05/11",
+   "a": "casilla"
+  },
+  {
+   "id": "Knowledge-vault/personal/tareas.md:4",
+   "x": "Preparar el resumen del curso de análisis de datos",
+   "due": "2026-11-10",
+   "hecha": false,
+   "archivo": "Knowledge-vault/personal/tareas.md",
+   "linea": 4,
+   "texto": "- [ ] Preparar el resumen del curso de análisis de datos 📅 2026-11-10 #estudio",
+   "voz": false,
+   "p": "tareas",
+   "nota": false,
+   "col": "p",
+   "d": "10/11",
+   "a": "casilla"
+  },
+  {
+   "id": "Knowledge-vault/personal/tareas.md:5",
+   "x": "Renovar el carné de la biblioteca",
+   "due": "2026-10-30",
+   "hecha": false,
+   "archivo": "Knowledge-vault/personal/tareas.md",
+   "linea": 5,
+   "texto": "- [ ] Renovar el carné de la biblioteca 📅 2026-10-30",
+   "voz": false,
+   "p": "tareas",
+   "nota": false,
+   "col": "v",
+   "d": "30/10",
+   "a": "casilla"
+  },
+  {
+   "id": "Knowledge-vault/personal/tareas.md:6",
+   "x": "Comprar el regalo de cumpleaños",
+   "due": "2026-11-02",
+   "hecha": true,
+   "archivo": "Knowledge-vault/personal/tareas.md",
+   "linea": 6,
+   "texto": "- [x] Comprar el regalo de cumpleaños 📅 2026-11-02 ✅ 2026-11-02",
+   "voz": false,
+   "p": "tareas",
+   "nota": false,
+   "col": "d",
+   "d": "02/11",
+   "a": "casilla"
+  },
+  {
+   "id": "Hodie-vault/diario/semana-actual.md:3",
+   "x": "Preparar la demostración del panel operativo",
+   "due": "2026-11-06",
+   "hecha": false,
+   "archivo": "Hodie-vault/diario/semana-actual.md",
+   "linea": 3,
+   "texto": "- [ ] Preparar la demostración del panel operativo 📅 2026-11-06",
+   "voz": false,
+   "p": "semana-actual",
+   "nota": false,
+   "col": "p",
+   "d": "06/11",
+   "a": "casilla"
+  },
+  {
+   "id": "Hodie-vault/diario/semana-actual.md:4",
+   "x": "Enviar el informe de horas del mes al cliente",
+   "due": "2026-11-03",
+   "hecha": false,
+   "archivo": "Hodie-vault/diario/semana-actual.md",
+   "linea": 4,
+   "texto": "- [ ] Enviar el informe de horas del mes al cliente 📅 2026-11-03",
+   "voz": false,
+   "p": "semana-actual",
+   "nota": false,
+   "col": "v",
+   "d": "03/11",
+   "a": "casilla"
+  },
+  {
+   "id": "Hodie-vault/diario/semana-actual.md:5",
+   "x": "Reservar sala para la retrospectiva de fase",
+   "due": "2026-11-12",
+   "hecha": false,
+   "archivo": "Hodie-vault/diario/semana-actual.md",
+   "linea": 5,
+   "texto": "- [ ] Reservar sala para la retrospectiva de fase 📅 2026-11-12",
+   "voz": false,
+   "p": "semana-actual",
+   "nota": false,
+   "col": "p",
+   "d": "12/11",
+   "a": "casilla"
+  },
+  {
+   "id": "Hodie-vault/diario/semana-actual.md:6",
+   "x": "Revisar el contrato de mantenimiento",
+   "due": "2026-11-01",
+   "hecha": true,
+   "archivo": "Hodie-vault/diario/semana-actual.md",
+   "linea": 6,
+   "texto": "- [x] Revisar el contrato de mantenimiento 📅 2026-11-01 ✅ 2026-11-01",
+   "voz": false,
+   "p": "semana-actual",
+   "nota": false,
+   "col": "d",
+   "d": "01/11",
+   "a": "casilla"
+  },
+  {
+   "id": "Software-Factory-vault/notas/seguimiento.md:2",
+   "x": "Revisar las plantillas del repositorio base",
+   "due": "2026-11-08",
+   "hecha": false,
+   "archivo": "Software-Factory-vault/notas/seguimiento.md",
+   "linea": 2,
+   "texto": "- [ ] Revisar las plantillas del repositorio base 📅 2026-11-08",
+   "voz": false,
+   "p": "seguimiento",
+   "nota": false,
+   "col": "p",
+   "d": "08/11",
+   "a": "casilla"
+  },
+  {
+   "id": "Software-Factory-vault/notas/seguimiento.md:3",
+   "x": "Publicar la guía de entregas en la wiki del equipo",
+   "due": "2026-11-15",
+   "hecha": false,
+   "archivo": "Software-Factory-vault/notas/seguimiento.md",
+   "linea": 3,
+   "texto": "- [ ] Publicar la guía de entregas en la wiki del equipo 📅 2026-11-15",
+   "voz": false,
+   "p": "seguimiento",
+   "nota": false,
+   "col": "p",
+   "d": "15/11",
+   "a": "casilla"
+  }
+ ],
+ "proyectos": [
+  {
+   "id": "Hodie-vault",
+   "n": "Proyecto Faro",
+   "a": "Cliente",
+   "f": "Fase 2: Integraciones y panel operativo",
+   "w": 60,
+   "sin_fases": false,
+   "repo": "github.com/ejemplo/faro",
+   "b": "Hodie-vault",
+   "c": "Fase 2: Revisión de sprint con operaciones",
+   "hace": "03/11/2026",
+   "deadline": "18/01/2027",
+   "falta": "75 días",
+   "falta_fase": "20 días",
+   "hitos": [
+    [
+     "Fase 1: Descubrimiento y MVP",
+     "hecho"
+    ],
+    [
+     "Fase 2: Integraciones y panel operativo",
+     "ahora"
+    ],
+    [
+     "Fase 3: Escalado y cierre",
+     "próximo"
+    ]
+   ],
+   "fases": [
+    {
+     "n": "Fase 1: Descubrimiento y MVP",
+     "e": "hecho",
+     "pct": 100.0,
+     "deadline": "05/10/2026",
+     "horas": "120h / 110h"
+    },
+    {
+     "n": "Fase 2: Integraciones y panel operativo",
+     "e": "ahora",
+     "pct": 60.0,
+     "deadline": "24/11/2026",
+     "horas": "95h / 160h"
+    },
+    {
+     "n": "Fase 3: Escalado y cierre",
+     "e": "próximo",
+     "pct": 0.0,
+     "deadline": "18/01/2027",
+     "horas": "0h / 90h"
+    }
+   ],
+   "tareas": [
+    "Integración con el ERP del cliente",
+    "Informe semanal en PDF para el cliente",
+    "Exportar el listado de envíos a CSV",
+    "Validar con el cliente el alcance del panel operativo.",
+    "Confirmar la fecha del piloto con operaciones."
+   ],
+   "adr": [
+    "DEC-01 · backlog en issues",
+    "DEC-02 · mapas con teselas locales",
+    "TEC-01 · planificacion"
+   ],
+   "bloqueos": [
+    "Esperando las credenciales del entorno de pruebas del ERP del cliente (pedidas hace 6 días).",
+    "Confirmar qué columnas necesita el CSV de envíos.",
+    "Confirmar si el piloto arranca en un solo almacén o en los tres.",
+    "Validar el texto del correo del informe semanal."
+   ],
+   "riesgos": [
+    "Dependencia del entorno de pruebas del ERP para cerrar la fase.",
+    "El cliente puede ampliar el alcance del panel operativo."
+   ],
+   "estado": [],
+   "specs": [],
+   "bitacora": [
+    {
+     "fecha": "2026-11-03",
+     "t": "Fase 2: Revisión de sprint con operaciones"
+    },
+    {
+     "fecha": "2026-11-01",
+     "t": "Fase 2: Inicio de sesión corporativo"
+    },
+    {
+     "fecha": "2026-10-29",
+     "t": "Fase 2: Integración con el ERP"
+    },
+    {
+     "fecha": "2026-10-17",
+     "t": "Fase 2: Decisión sobre el mapa"
+    },
+    {
+     "fecha": "2026-10-05",
+     "t": "Fase 1: Cierre del MVP"
+    }
+   ]
+  },
+  {
+   "id": "Software-Factory-vault",
+   "n": "Software Factory",
+   "a": "proyecto",
+   "f": "Estado actual",
+   "w": 0,
+   "sin_fases": true,
+   "repo": "—",
+   "b": "Software-Factory-vault",
+   "c": "Segundo piloto · El flujo de entregas funciona en el segundo repositorio",
+   "hace": "02/11/2026",
+   "deadline": "",
+   "falta": "Sin fecha",
+   "falta_fase": "Sin fecha",
+   "hitos": [],
+   "fases": [],
+   "tareas": [],
+   "adr": [],
+   "bloqueos": [
+    "Confirmar qué comprobaciones de CI son obligatorias y cuáles opcionales.",
+    "Decidir dónde se publica la guía de estilo de commits."
+   ],
+   "riesgos": [],
+   "estado": [
+    "Plantillas de proyecto (README, CI y checklist) en revisión.",
+    "Flujo de entregas probado en dos repositorios piloto.",
+    "Guía de estilo para mensajes de commit pendiente de publicar."
+   ],
+   "specs": [],
+   "bitacora": [
+    {
+     "fecha": "2026-11-02",
+     "t": "Segundo piloto · El flujo de entregas funciona en el segundo repositorio"
+    },
+    {
+     "fecha": "2026-10-28",
+     "t": "Plantilla de CI · Se unifican las comprobaciones en un solo fichero"
+    },
+    {
+     "fecha": "2026-10-22",
+     "t": "Primer piloto · Se prueban las plantillas en un repositorio pequeño"
+    }
+   ]
+  },
+  {
+   "id": "Criba-vault",
+   "n": "Proyecto Ámbar",
+   "a": "Personal",
+   "f": "Fase 1: Prototipo de captura",
+   "w": 35,
+   "sin_fases": false,
+   "repo": "github.com/ejemplo/ambar",
+   "b": "Criba-vault",
+   "c": "Importador de subrayados · Lee Markdown y evita duplicados por huella",
+   "hace": "26/10/2026",
+   "deadline": "14/12/2026",
+   "falta": "40 días",
+   "falta_fase": "12 días",
+   "hitos": [
+    [
+     "Fase 1: Prototipo de captura",
+     "ahora"
+    ],
+    [
+     "Fase 2: Sincronización entre dispositivos",
+     "próximo"
+    ]
+   ],
+   "fases": [
+    {
+     "n": "Fase 1: Prototipo de captura",
+     "e": "ahora",
+     "pct": 35.0,
+     "deadline": "16/11/2026",
+     "horas": "14h / 40h"
+    },
+    {
+     "n": "Fase 2: Sincronización entre dispositivos",
+     "e": "próximo",
+     "pct": 0.0,
+     "deadline": "14/12/2026",
+     "horas": "0h / 30h"
+    }
+   ],
+   "tareas": [
+    "T-003 Pantalla de búsqueda rápida",
+    "T-004 Exportar las lecturas a CSV",
+    "Decidir si los subrayados se guardan solo en local o también en la nube.",
+    "Probar la importación con el archivo de lecturas del año pasado."
+   ],
+   "adr": [
+    "DEC-01 · almacenamiento local"
+   ],
+   "bloqueos": [],
+   "riesgos": [
+    "Perder tiempo en detalles de interfaz antes de validar la captura."
+   ],
+   "estado": [],
+   "specs": [],
+   "bitacora": [
+    {
+     "fecha": "2026-10-26",
+     "t": "Importador de subrayados · Lee Markdown y evita duplicados por huella"
+    },
+    {
+     "fecha": "2026-10-21",
+     "t": "DEC-01 · almacenamiento · Se elige SQLite local en un solo fichero"
+    },
+    {
+     "fecha": "2026-10-14",
+     "t": "Alta del proyecto · Estructura inicial y primera lista de tareas"
+    }
+   ]
+  }
+ ],
+ "eventos": {
+  "2026-11-04": [
+   [
+    "Seguimiento semanal · Proyecto Faro",
+    "10:00",
+    "personal"
+   ],
+   [
+    "Entrenamiento de fuerza",
+    "17:30",
+    "personal"
+   ],
+   [
+    "Pagar el seguro del coche",
+    "tarea",
+    "estudio"
+   ]
+  ],
+  "2026-11-05": [
+   [
+    "Dentista",
+    "09:30",
+    "personal"
+   ],
+   [
+    "Llamar al fontanero por la fuga del baño",
+    "tarea",
+    "estudio"
+   ]
+  ],
+  "2026-11-06": [
+   [
+    "Entrega de la memoria del curso",
+    "todo el día",
+    "personal"
+   ],
+   [
+    "Preparar la demostración del panel operativo",
+    "tarea",
+    "estudio"
+   ]
+  ],
+  "2026-11-07": [
+   [
+    "Comida con el equipo, sala reservada",
+    "13:00",
+    "personal"
+   ]
+  ],
+  "2026-11-09": [
+   [
+    "Clase de inglés",
+    "18:00",
+    "personal"
+   ]
+  ],
+  "2026-11-13": [
+   [
+    "Planificación del mes y revisión de suscripciones",
+    "11:00",
+    "personal"
+   ]
+  ],
+  "2026-11-18": [
+   [
+    "Cumpleaños familiar",
+    "todo el día",
+    "personal"
+   ]
+  ],
+  "2026-11-02": [
+   [
+    "Retrospectiva de fase · Faro",
+    "09:00",
+    "personal"
+   ]
+  ],
+  "2026-10-05": [
+   [
+    "Proyecto Faro · fin de Fase 1: Descubrimiento y MVP",
+    "todo el día",
+    "trabajo"
+   ]
+  ],
+  "2026-11-24": [
+   [
+    "Proyecto Faro · fin de Fase 2: Integraciones y panel operativo",
+    "todo el día",
+    "trabajo"
+   ]
+  ],
+  "2027-01-18": [
+   [
+    "Proyecto Faro · fin de Fase 3: Escalado y cierre",
+    "todo el día",
+    "trabajo"
+   ]
+  ],
+  "2026-11-16": [
+   [
+    "Proyecto Ámbar · fin de Fase 1: Prototipo de captura",
+    "todo el día",
+    "trabajo"
+   ]
+  ],
+  "2026-12-14": [
+   [
+    "Proyecto Ámbar · fin de Fase 2: Sincronización entre dispositivos",
+    "todo el día",
+    "trabajo"
+   ]
+  ],
+  "2026-11-10": [
+   [
+    "Preparar el resumen del curso de análisis de datos",
+    "tarea",
+    "estudio"
+   ]
+  ],
+  "2026-10-30": [
+   [
+    "Renovar el carné de la biblioteca",
+    "tarea",
+    "estudio"
+   ]
+  ],
+  "2026-11-03": [
+   [
+    "Enviar el informe de horas del mes al cliente",
+    "tarea",
+    "estudio"
+   ]
+  ],
+  "2026-11-12": [
+   [
+    "Reservar sala para la retrospectiva de fase",
+    "tarea",
+    "estudio"
+   ]
+  ],
+  "2026-11-08": [
+   [
+    "Revisar las plantillas del repositorio base",
+    "tarea",
+    "estudio"
+   ]
+  ],
+  "2026-11-15": [
+   [
+    "Publicar la guía de entregas en la wiki del equipo",
+    "tarea",
+    "estudio"
+   ]
+  ]
+ },
+ "bandeja": [
+  [
+   "Gmail",
+   "#E8735A",
+   "Operaciones · Faro: Columnas del CSV de envíos",
+   "2026-11-04"
+  ],
+  [
+   "Gmail",
+   "#E8735A",
+   "Facturación: Factura de octubre disponible",
+   "2026-11-04"
+  ],
+  [
+   "Gmail",
+   "#E8735A",
+   "Biblioteca municipal: Tu préstamo vence en dos días",
+   "2026-11-03"
+  ],
+  [
+   "Gmail",
+   "#E8735A",
+   "Equipo de producto: Agenda de la retrospectiva de fase",
+   "2026-11-03"
+  ],
+  [
+   "raw/inbox",
+   "#9DB4FF",
+   "Idea: panel de energía diaria",
+   "2026-11-03"
+  ],
+  [
+   "Gmail",
+   "#E8735A",
+   "Academia de datos: Nuevo módulo del curso disponible",
+   "2026-11-02"
+  ],
+  [
+   "Gmail",
+   "#E8735A",
+   "Gimnasio: Cambio de horario de las clases del jueves",
+   "2026-11-01"
+  ],
+  [
+   "raw/inbox",
+   "#9DB4FF",
+   "Artículo sobre foco profundo",
+   "2026-11-01"
+  ],
+  [
+   "Hodie → conocimiento",
+   "#B894E0",
+   "Patrón de reintentos con espera creciente",
+   "2026-11-01"
+  ],
+  [
+   "Software-Factory → conocimiento",
+   "#B894E0",
+   "Plantilla de README para repositorios nuevos",
+   "2026-10-30"
+  ],
+  [
+   "raw/web",
+   "#9DB4FF",
+   "Guía de presupuesto base cero",
+   "2026-10-29"
+  ],
+  [
+   "raw/reuniones",
+   "#9DB4FF",
+   "Acta de la retrospectiva trimestral",
+   "2026-10-24"
+  ]
+ ],
+ "decidir": [
+  {
+   "id": "Hodie-vault/revisar/criterio-de-aceptacion.md",
+   "tipo": "Revisar",
+   "t": "Criterio de aceptación del informe semanal",
+   "p": "El cliente pide que el informe incluya el tiempo medio de entrega, pero el contrato solo habla de entregas y de incidencias.",
+   "o": "Hodie-vault · 2026-11-02",
+   "accion": "registrar"
+  },
+  {
+   "id": "Hodie-vault/revisar/pendientes-de-validacion.md",
+   "tipo": "Revisar",
+   "t": "Pendientes de validación con el cliente",
+   "p": "Confirmar qué columnas necesita el CSV de envíos.",
+   "o": "Hodie-vault · 2026-11-03",
+   "accion": "registrar"
+  },
+  {
+   "id": "Hodie-vault/_para_conocimiento/patron-de-reintentos.md",
+   "tipo": "Wiki",
+   "t": "Patrón de reintentos con espera creciente",
+   "p": "pasarla a raw/inbox de la bóveda de conocimiento",
+   "o": "Hodie-vault · 2026-11-01",
+   "accion": "a_conocimiento"
+  },
+  {
+   "id": "Software-Factory-vault/revisar/pendientes-de-validacion.md",
+   "tipo": "Revisar",
+   "t": "Pendientes de validación",
+   "p": "Confirmar qué comprobaciones de CI son obligatorias y cuáles opcionales.",
+   "o": "Software-Factory-vault · 2026-11-01",
+   "accion": "registrar"
+  },
+  {
+   "id": "Software-Factory-vault/_para_conocimiento/plantilla-de-readme.md",
+   "tipo": "Wiki",
+   "t": "Plantilla de README para repositorios nuevos",
+   "p": "pasarla a raw/inbox de la bóveda de conocimiento",
+   "o": "Software-Factory-vault · 2026-10-30",
+   "accion": "a_conocimiento"
+  },
+  {
+   "id": "Criba-vault/revisar/nombre-de-la-aplicacion.md",
+   "tipo": "Revisar",
+   "t": "Nombre de la aplicación",
+   "p": "«Ámbar» es provisional. Valorar si conviene un nombre que no choque con otras herramientas de lectura.",
+   "o": "Criba-vault · 2026-10-30",
+   "accion": "registrar"
+  }
+ ],
+ "conocimiento": {
+  "grupos": [
+   {
+    "t": "Por compilar (raw)",
+    "b": "Knowledge-vault",
+    "items": [
+     [
+      "Idea: panel de energía diaria",
+      "inbox",
+      "2026-11-03",
+      0,
+      "Knowledge-vault/raw/inbox/idea-panel-de-energia.md"
+     ],
+     [
+      "Artículo sobre foco profundo",
+      "inbox",
+      "2026-11-01",
+      0,
+      "Knowledge-vault/raw/inbox/articulo-sobre-foco-profundo.md"
+     ],
+     [
+      "Guía de presupuesto base cero",
+      "web",
+      "2026-10-29",
+      0,
+      "Knowledge-vault/raw/web/guia-presupuesto-base-cero.md"
+     ],
+     [
+      "Acta de la retrospectiva trimestral",
+      "reuniones",
+      "2026-10-24",
+      0,
+      "Knowledge-vault/raw/reuniones/acta-retro-trimestral.md"
+     ],
+     [
+      "Checklist de despliegue",
+      "inbox",
+      "2026-10-20",
+      0,
+      "Knowledge-vault/raw/inbox/checklist-de-despliegue.md"
+     ],
+     [
+      "Lectura: hábitos atómicos",
+      "inbox",
+      "2026-09-15",
+      0,
+      "Knowledge-vault/raw/inbox/2026-09-15-lectura-habitos-atomicos.md"
+     ]
+    ]
+   },
+   {
+    "t": "Conceptos",
+    "b": "Knowledge-vault/wiki",
+    "items": [
+     [
+      "Deuda técnica",
+      "borrador",
+      "2026-11-02",
+      1,
+      "Knowledge-vault/wiki/conceptos/deuda-tecnica.md"
+     ],
+     [
+      "Sesgo de planificación",
+      "borrador",
+      "2026-10-23",
+      1,
+      "Knowledge-vault/wiki/conceptos/sesgo-de-planificacion.md"
+     ],
+     [
+      "Segundo cerebro",
+      "revisado",
+      "2026-10-05",
+      1,
+      "Knowledge-vault/wiki/conceptos/segundo-cerebro.md"
+     ],
+     [
+      "Matriz de Eisenhower",
+      "revisado",
+      "2026-09-20",
+      1,
+      "Knowledge-vault/wiki/conceptos/matriz-de-eisenhower.md"
+     ]
+    ]
+   },
+   {
+    "t": "Procesos",
+    "b": "Knowledge-vault/wiki",
+    "items": [
+     [
+      "Compilar al wiki",
+      "borrador",
+      "2026-10-30",
+      1,
+      "Knowledge-vault/wiki/procesos/compilar-al-wiki.md"
+     ],
+     [
+      "Captura rápida",
+      "revisado",
+      "2026-10-26",
+      1,
+      "Knowledge-vault/wiki/procesos/captura-rapida.md"
+     ],
+     [
+      "Revisión semanal",
+      "revisado",
+      "2026-10-15",
+      1,
+      "Knowledge-vault/wiki/procesos/revision-semanal.md"
+     ]
+    ]
+   },
+   {
+    "t": "Herramientas",
+    "b": "Knowledge-vault/wiki",
+    "items": [
+     [
+      "Ollama en local",
+      "revisado",
+      "2026-10-21",
+      1,
+      "Knowledge-vault/wiki/herramientas/ollama-en-local.md"
+     ],
+     [
+      "Biblioteca de prompts",
+      "revisado",
+      "2026-10-09",
+      1,
+      "Knowledge-vault/wiki/herramientas/biblioteca-de-prompts.md"
+     ]
+    ]
+   }
+  ],
+  "embudo": [
+   [
+    "Captado",
+    17,
+    "ficheros en raw/"
+   ],
+   [
+    "Por compilar",
+    6,
+    "sin nota en el wiki"
+   ],
+   [
+    "En el wiki",
+    9,
+    "notas compiladas"
+   ],
+   [
+    "Compilaciones",
+    5,
+    "entradas en log.md"
+   ]
+  ],
+  "pendientes": [
+   {
+    "t": "Idea: panel de energía diaria",
+    "origen": "inbox",
+    "fecha": "2026-11-03",
+    "archivo": "Knowledge-vault/raw/inbox/idea-panel-de-energia.md"
+   },
+   {
+    "t": "Artículo sobre foco profundo",
+    "origen": "inbox",
+    "fecha": "2026-11-01",
+    "archivo": "Knowledge-vault/raw/inbox/articulo-sobre-foco-profundo.md"
+   },
+   {
+    "t": "Guía de presupuesto base cero",
+    "origen": "web",
+    "fecha": "2026-10-29",
+    "archivo": "Knowledge-vault/raw/web/guia-presupuesto-base-cero.md"
+   },
+   {
+    "t": "Acta de la retrospectiva trimestral",
+    "origen": "reuniones",
+    "fecha": "2026-10-24",
+    "archivo": "Knowledge-vault/raw/reuniones/acta-retro-trimestral.md"
+   },
+   {
+    "t": "Checklist de despliegue",
+    "origen": "inbox",
+    "fecha": "2026-10-20",
+    "archivo": "Knowledge-vault/raw/inbox/checklist-de-despliegue.md"
+   },
+   {
+    "t": "Lectura: hábitos atómicos",
+    "origen": "inbox",
+    "fecha": "2026-09-15",
+    "archivo": "Knowledge-vault/raw/inbox/2026-09-15-lectura-habitos-atomicos.md"
+   }
+  ],
+  "ultima": "2026-10-30",
+  "boveda": "Knowledge-vault",
+  "trabajo": {
+   "estado": "libre"
+  },
+  "puede_compilar": false
+ },
+ "biblia": [
+  [
+   "RE-1",
+   "Resumir un texto largo",
+   "Resume el siguiente texto en cinco puntos. Después añade una frase con la idea principal y otra con lo que no queda claro."
+  ],
+  [
+   "RE-2",
+   "Revisar un borrador",
+   "Revisa este borrador como un editor exigente: señala lo confuso, lo repetido y lo que sobra. No lo reescribas entero."
+  ],
+  [
+   "PL-1",
+   "Plan semanal",
+   "Con esta lista de tareas y mis tres prioridades, propón un plan de lunes a viernes con bloques de trabajo profundo por la mañana."
+  ],
+  [
+   "ES-1",
+   "Explicar con un ejemplo",
+   "Explícame este concepto como a alguien que empieza, con un ejemplo cotidiano y un ejemplo técnico."
+  ],
+  [
+   "HODIE",
+   "Revisión de cambios",
+   "Eres un revisor de código atento y breve. Revisa el siguiente cambio y responde con:\n\n1. Un resumen de una frase.\n2. Riesgos de seguridad o de datos.\n3. Casos de prueba que faltan.\n4. Mejoras opcionales, ordenadas de más a menos importantes.\n\nCambio a revisar:"
+  ]
+ ],
+ "inicio": {
+  "areas": [
+   [
+    "Proyecto Faro",
+    "CLIENTE",
+    [
+     [
+      "60 %",
+      "fase activa"
+     ],
+     [
+      "5",
+      "tareas abiertas"
+     ],
+     [
+      "75 días",
+      "hasta la fecha límite"
+     ]
+    ]
+   ],
+   [
+    "Software Factory",
+    "PROYECTO",
+    [
+     [
+      "—",
+      "fase activa"
+     ],
+     [
+      "0",
+      "tareas abiertas"
+     ],
+     [
+      "Sin fecha",
+      "hasta la fecha límite"
+     ]
+    ]
+   ],
+   [
+    "Proyecto Ámbar",
+    "PERSONAL",
+    [
+     [
+      "35 %",
+      "fase activa"
+     ],
+     [
+      "4",
+      "tareas abiertas"
+     ],
+     [
+      "40 días",
+      "hasta la fecha límite"
+     ]
+    ]
+   ],
+   [
+    "Conocimiento",
+    "BÓVEDA",
+    [
+     [
+      "9",
+      "notas en el wiki"
+     ],
+     [
+      "6",
+      "por compilar"
+     ],
+     [
+      "1",
+      "compilaciones 7 días"
+     ]
+    ]
+   ]
+  ],
+  "embudo": [
+   [
+    "Correo sin leer",
+    9,
+    "Gmail"
+   ],
+   [
+    "Raw por compilar",
+    6,
+    "bóveda conocimiento"
+   ],
+   [
+    "Te toca decidir",
+    6,
+    "revisar/ y propuestas"
+   ],
+   [
+    "Bloqueadas",
+    6,
+    "tareas de la factoría"
+   ]
+  ],
+  "resumen": "3 vencidas · 6 por decidir"
+ },
+ "semana": {
+  "titulo": "Semana 45 · desde el 02/11",
+  "kpis": [
+   [
+    "Tareas cerradas",
+    "3",
+    "últimos 7 días"
+   ],
+   [
+    "Wiki",
+    "+2",
+    "notas nuevas"
+   ],
+   [
+    "Raw",
+    "+3",
+    "capturas nuevas"
+   ],
+   [
+    "Bitácora",
+    "5",
+    "entradas de proyecto"
+   ]
+  ],
+  "heat": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   1,
+   2,
+   0,
+   0,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   1,
+   2,
+   0,
+   1,
+   0,
+   0,
+   2,
+   1,
+   1,
+   2,
+   1,
+   2,
+   2,
+   1,
+   0,
+   2,
+   2,
+   1,
+   2,
+   3,
+   3,
+   2,
+   0,
+   0,
+   0,
+   0
+  ],
+  "cerrado": [
+   "Inicio de sesión corporativo (SSO)",
+   "Comprar el regalo de cumpleaños",
+   "Revisar el contrato de mantenimiento",
+   "Fase 2: Revisión de sprint con operaciones",
+   "Fase 2: Inicio de sesión corporativo",
+   "Fase 2: Integración con el ERP",
+   "Segundo piloto · El flujo de entregas funciona en el segundo repositorio"
+  ],
+  "atascado": [
+   "Integración con el ERP del cliente (Proyecto Faro)",
+   "Exportar el listado de envíos a CSV (Proyecto Faro)",
+   "Validar con el cliente el alcance del panel operativo. (Proyecto Faro)",
+   "Confirmar la fecha del piloto con operaciones. (Proyecto Faro)",
+   "Decidir si los subrayados se guardan solo en local o también en la nube. (Proyecto Ámbar)",
+   "Probar la importación con el archivo de lecturas del año pasado. (Proyecto Ámbar)",
+   "Esperando las credenciales del entorno de pruebas del ERP del cliente (pedidas hace 6 días).",
+   "Confirmar qué columnas necesita el CSV de envíos.",
+   "Confirmar si el piloto arranca en un solo almacén o en los tres."
+  ],
+  "aprendido": [
+   "Deuda técnica",
+   "Compilar al wiki",
+   "3 fuentes procesadas · 2 notas creadas · 1 actualizada"
+  ]
+ },
+ "ia": {
+  "motores": [
+   [
+    "Ollama",
+    "apagado",
+    "http://localhost:11434",
+    "var(--bad)"
+   ],
+   [
+    "Claude",
+    "sin puente",
+    "claude -p en local",
+    "var(--mu)"
+   ],
+   [
+    "Gmail",
+    "conectado",
+    "9 sin leer",
+    "var(--ok)"
+   ],
+   [
+    "Calendario",
+    "conectado",
+    "9 eventos",
+    "var(--ok)"
+   ],
+   [
+    "Bóvedas",
+    "4",
+    "Knowledge-vault, Hodie-vault, Software-Factory-vault, Criba-vault",
+    "var(--ok)"
+   ]
+  ],
+  "pipe": [
+   [
+    "Pendiente",
+    "3"
+   ],
+   [
+    "En espera",
+    "5"
+   ],
+   [
+    "Bloqueada",
+    "1"
+   ],
+   [
+    "Hecha · 7 días",
+    "1"
+   ],
+   [
+    "Por decidir",
+    "6"
+   ]
+  ],
+  "flujos": [
+   [
+    "2026-10-30",
+    "3 fuentes procesadas · 2 notas creadas · 1 actualizada",
+    "log",
+    "var(--ok)"
+   ],
+   [
+    "2026-10-23",
+    "2 fuentes procesadas · 2 notas creadas · 0 actualizadas",
+    "log",
+    "var(--ok)"
+   ],
+   [
+    "2026-10-15",
+    "1 fuente procesada · 1 nota creada · 0 actualizadas",
+    "log",
+    "var(--ok)"
+   ],
+   [
+    "2026-10-09",
+    "2 fuentes procesadas · 1 nota creada · 1 actualizada",
+    "log",
+    "var(--ok)"
+   ],
+   [
+    "2026-09-20",
+    "4 fuentes procesadas · 3 notas creadas · 0 actualizadas",
+    "log",
+    "var(--ok)"
+   ]
+  ],
+  "ordenes": [
+   {
+    "t": "21:03",
+    "x": "Nota editada: deuda-tecnica",
+    "r": "Knowledge-vault/wiki/conceptos/deuda-tecnica.md"
+   },
+   {
+    "t": "19:22",
+    "x": "Hecha: Comprar el regalo de cumpleaños",
+    "r": "Knowledge-vault/personal/tareas.md"
+   },
+   {
+    "t": "08:30",
+    "x": "Compilación (hecho): 3 fuentes",
+    "r": "9 → 6 por compilar"
+   },
+   {
+    "t": "10:05",
+    "x": "Descartada del wiki: nota-duplicada",
+    "r": "Knowledge-vault/raw/inbox/nota-duplicada.md"
+   },
+   {
+    "t": "18:40",
+    "x": "Aprobado: checklist-de-despliegue",
+    "r": "copiado a Knowledge-vault/raw/inbox/checklist-de-despliegue.md"
+   },
+   {
+    "t": "09:12",
+    "x": "Aprobado: nombres-de-entorno",
+    "r": "registrado"
+   }
+  ]
+ }
+}

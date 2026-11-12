@@ -1,0 +1,282 @@
+'use strict';
+/*
+ * Servidor falso de Madre CG para las pruebas de la interfaz. Imita GET /api/madre y las rutas POST de mother_hq
+ * (servidor.py y datos.py) sobre tests/ui/madre_demo.json, una copia del ejemplo real de /api/madre en modo demo.
+ * No abre ningún puerto: `servidor.fetch` es una función suelta (sin `this`) que cargarApp({ servidor }) instala como el `fetch`
+ * de la página, y `servidor.reloj` (que cargarApp sustituye por el reloj falso) marca la hora del servidor.
+ * Este fichero no se llama *.test.js para que `node --test tests/ui` no lo ejecute como prueba.
+ */
+const fs = require('node:fs');
+const path = require('node:path');
+
+const RUTA_DEMO = path.join(__dirname, 'madre_demo.json');
+const AREAS = ['trabajo', 'cliente', 'salud', 'estudio', 'personal', 'finanzas'];
+const ORDEN_COL = { v: 0, h: 1, s: 2, a: 3 };
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+const VACIO = 'Nada pendiente para hoy. Buen momento para avanzar en la factoría o revisar Decidir.';
+
+const copia = v => JSON.parse(JSON.stringify(v));
+const modeloDemo = () => JSON.parse(fs.readFileSync(RUTA_DEMO, 'utf8'));
+const pad = n => String(n).padStart(2, '0');
+const fecha = ms => { const d = new Date(ms); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const hora = ms => { const d = new Date(ms); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const momento = ms => `${fecha(ms)}T${hora(ms)}:${pad(new Date(ms).getSeconds())}`;
+
+class ErrorHTTP extends Error {
+  constructor(status, mensaje) { super(mensaje); this.status = status; }
+}
+
+/* Validaciones con los mismos mensajes que mother_hq/datos.py */
+function pedirTexto(v, tope, que, defecto) {
+  const t = typeof v === 'string' ? v.trim() : '';
+  if (!t) { if (defecto !== undefined) return defecto; throw new ErrorHTTP(400, `Escribe ${que}.`); }
+  if (t.length > tope) throw new ErrorHTTP(400, `Máximo ${tope} caracteres.`);
+  return t;
+}
+function pedirArea(v, defecto) {
+  if (v === undefined || v === null || v === '') return defecto;
+  if (typeof v !== 'string' || !AREAS.includes(v)) throw new ErrorHTTP(400, 'Área no válida.');
+  return v;
+}
+function pedirMinutos(v, defecto, maximo) {
+  if (v === undefined || v === null) return defecto;
+  if (typeof v !== 'number' || !Number.isInteger(v) || v < 1 || v > maximo) throw new ErrorHTTP(400, `Los minutos tienen que ser un entero entre 1 y ${maximo}.`);
+  return v;
+}
+function pedirFecha(v) {
+  if (v === undefined || v === null || v === '') return '';
+  if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) throw new ErrorHTTP(400, 'La fecha tiene que ser aaaa-mm-dd.');
+  return v;
+}
+function pedirLogico(c, nombre) {
+  if (typeof c[nombre] !== 'boolean') throw new ErrorHTTP(400, `${nombre} debe ser verdadero o falso`);
+  return c[nombre];
+}
+
+/**
+ * Opciones: modelo (sustituye al de demostración).
+ * Estado y ayudas: reloj(), llamadas, de(ruta, metodo?), limpiar(), sinConsolidar, resultadoDecidir, textoIA, pista,
+ * fallar(ruta, fallo|null, veces?), retener(ruta) → liberar(), cambiar(fn), iniciarDesdeTelegram({t, ar, min}), actual(), activa().
+ */
+function crearServidor(op = {}) {
+  const modelo = copia(op.modelo || modeloDemo());
+  let activa = null;            // sesión de foco: {t, ar, min, iniMs, finMs, origen}
+  let contador = 0;
+  const fallos = new Map();     // clave → {fallo, veces}
+  const retenidas = new Map();  // clave → respuestas a la espera de liberar()
+
+  const srv = {
+    reloj: () => Date.now(),
+    llamadas: [],
+    sinConsolidar: false,       // true: el servidor no mueve al historial la sesión cuyo fin ya pasó (para probar el límite de peticiones)
+    resultadoDecidir: 'registrado',
+    textoIA: 'Respuesta de prueba',
+    pista: 'Pista de prueba · Artista'
+  };
+
+  const publica = (a, ahora) => ({ t: a.t, ar: a.ar, min: a.min, ini: momento(a.iniMs), fin: momento(a.finMs), origen: a.origen, restante: Math.max(0, Math.trunc((a.finMs - ahora) / 1000)) });
+
+  // Deja el modelo como lo devolvería mother_hq ahora mismo: consolida la sesión vencida y recalcula lo derivado.
+  function componer() {
+    const ahora = srv.reloj(), f = modelo.foco;
+    if (activa && !srv.sinConsolidar && ahora >= activa.finMs) {
+      f.hist_hoy.push({ t: activa.t, ar: activa.ar, min: activa.min, h: hora(activa.finMs) });
+      activa = null;
+    }
+    f.min_hoy = f.hist_hoy.reduce((s, h) => s + h.min, 0);
+    f.sesiones_hoy = f.hist_hoy.length;
+    f.activo = activa ? publica(activa, ahora) : null;
+    modelo.generado = momento(ahora);
+    modelo.hechas_hoy = modelo.tareas.filter(t => t.hecha && !t.ro).map(t => t.id);
+    const hab = modelo.habitos, partes = [
+      Math.min(40, 8 * modelo.hechas_hoy.length),
+      Math.min(30, Math.trunc(f.min_hoy / 3 + 0.5)),
+      Math.min(20, 4 * hab.filter(h => h.hoy).length),
+      hab.some(h => h.entreno && h.hoy) ? 10 : 0
+    ];
+    modelo.puntuacion = { total: partes.reduce((s, n) => s + n, 0), tareas: partes[0], foco: partes[1], hab: partes[2], ent: partes[3] };
+    const pend = modelo.tareas.filter(t => !t.hecha && !t.ro && (t.col === 'v' || t.col === 'h'));
+    const cola = [...pend.filter(t => t.col === 'v'), ...pend.filter(t => t.col === 'h')];
+    modelo.ahora = cola.length
+      ? { tarea: copia(cola[0]), pendientes: cola.length, motivo: cola[0].col === 'v' ? `Está vencida desde el ${cola[0].d}. Quitártela ahora libera el resto del día.` : 'Es para hoy y es lo siguiente de tu plan.' }
+      : { tarea: null, pendientes: 0, motivo: VACIO };
+    return modelo;
+  }
+  const salida = (extra = {}) => ({ ...extra, ok: true, madre: copia(componer()) });
+  const ordenarNotas = () => modelo.notas.sort((a, b) => (a.c < b.c ? 1 : a.c > b.c ? -1 : 0));
+  const etiquetaDia = due => {
+    const [y, m, d] = due.split('-').map(Number), dia = new Date(y, m - 1, d, 12);
+    return due === modelo.hoy ? 'hoy' : due <= fecha(new Date(modelo.hoy + 'T12:00:00').getTime() + (7 - ((new Date(modelo.hoy + 'T12:00:00').getDay() + 6) % 7)) * 86400000 - 86400000) ? DIAS[dia.getDay()] : `${d} ${MESES[m - 1]}`;
+  };
+
+  const GETS = {
+    '/api/madre': () => copia(componer()),
+    '/api/decidir/item': q => {
+      const id = q.get('id') || '';
+      if (!modelo.decidir.some(d => d.id === id)) throw new ErrorHTTP(404, 'Esa propuesta ya no está en la cola.');
+      return { id, texto: `# ${modelo.decidir.find(d => d.id === id).t}\n\n${modelo.decidir.find(d => d.id === id).p}\n`, revision: 'a'.repeat(64) };
+    }
+  };
+  const POSTS = {
+    '/api/foco': c => {
+      if (c.accion === 'iniciar') {
+        componer();
+        if (activa) throw new ErrorHTTP(400, 'Ya hay una sesión de foco en marcha. Para la actual antes de empezar otra.');
+        const t = pedirTexto(c.texto, 200, 'el texto', 'Sesión libre'), ar = pedirArea(c.area, 'trabajo'), min = pedirMinutos(c.minutos, 25, 240);
+        const iniMs = Math.floor(srv.reloj() / 1000) * 1000;
+        activa = { t, ar, min, iniMs, finMs: iniMs + min * 60000, origen: 'panel' };
+        return salida({ sesion: publica(activa, srv.reloj()) });
+      }
+      if (c.accion === 'terminar' || c.accion === 'descartar') {
+        componer();
+        const a = activa, ahora = srv.reloj();
+        activa = null;
+        if (!a || c.accion === 'descartar') return salida({ sesion: null });
+        const min = Math.min(a.min, Math.trunc((ahora - a.iniMs) / 60000 + 0.5));      // los minutos transcurridos, nunca más de los previstos
+        if (min < 1) return salida({ sesion: null });
+        modelo.foco.hist_hoy.push({ t: a.t, ar: a.ar, min, h: hora(ahora) });
+        return salida({ sesion: { t: a.t, ar: a.ar, min, fecha: fecha(ahora), h: hora(ahora) } });
+      }
+      throw new ErrorHTTP(400, 'accion debe ser iniciar, terminar o descartar');
+    },
+    '/api/habito': c => {
+      if (c.id === undefined || c.id === null || c.id === '') throw new ErrorHTTP(400, 'Falta el campo «id».');
+      const hecho = pedirLogico(c, 'hecho'), h = modelo.habitos.find(x => String(x.id) === String(c.id));
+      if (!h) throw new ErrorHTTP(400, 'Ese hábito no existe.');
+      if (h.hoy !== hecho) { h.hoy = hecho; h.racha = Math.max(0, h.racha + (hecho ? 1 : -1)); h.mes = Math.max(0, h.mes + (hecho ? 1 : -1)); }
+      return salida({ habito: copia(h) });
+    },
+    '/api/tarea/nueva': c => {
+      const x = pedirTexto(c.texto, 200, 'la tarea'), ar = pedirArea(c.area, 'personal'), min = pedirMinutos(c.minutos, 25, 480), due = pedirFecha(c.due);
+      if (c.voz !== undefined && typeof c.voz !== 'boolean') throw new ErrorHTTP(400, 'voz debe ser verdadero o falso');
+      const hoy = modelo.hoy, lunes = new Date(hoy + 'T12:00:00'), dom = fecha(lunes.getTime() + (6 - ((lunes.getDay() + 6) % 7)) * 86400000);
+      const col = !due ? 'a' : due < hoy ? 'v' : due === hoy ? 'h' : due <= dom ? 's' : 'a';
+      const t = { id: `u-srv-${++contador}`, x, p: 'Madre CG', d: due ? etiquetaDia(due) : '—', col, ar, min, voz: !!c.voz, due, hecha: false, propia: true };
+      modelo.tareas.push(t);
+      const clave = u => [ORDEN_COL[u.col], u.ro ? 1 : 0, u.due || '9999'];
+      modelo.tareas = modelo.tareas.map((u, i) => [u, i]).sort(([a, i], [b, j]) => {
+        const ka = clave(a), kb = clave(b);
+        for (let k = 0; k < 3; k++) if (ka[k] !== kb[k]) return ka[k] < kb[k] ? -1 : 1;
+        return i - j;
+      }).map(([u]) => u);
+      return salida({ tarea: copia(t) });
+    },
+    '/api/tarea/propia': c => {
+      if (typeof c.id !== 'string' || !c.id) throw new ErrorHTTP(400, 'id debe ser un texto');
+      const hecha = pedirLogico(c, 'hecha'), t = modelo.tareas.find(x => x.propia && x.id === c.id);
+      if (!t) throw new ErrorHTTP(400, 'Esa tarea no existe.');
+      t.hecha = hecha;
+      return salida({ tarea: copia(t) });
+    },
+    '/api/tarea': c => {
+      if (typeof c.archivo !== 'string' || !Number.isInteger(c.linea) || typeof c.texto !== 'string') throw new ErrorHTTP(400, 'línea o texto no válidos');
+      const t = modelo.tareas.find(x => !x.ro && x.archivo === c.archivo && x.linea === c.linea);
+      if (!t || t.texto !== c.texto) throw new ErrorHTTP(400, 'la nota ha cambiado; recarga el panel');
+      const m = /^(\s*- \[)([ xX])(\].*)$/.exec(t.texto);
+      if (!m) throw new ErrorHTTP(400, 'esa línea ya no es una casilla');
+      t.hecha = m[2] === ' ';
+      t.texto = m[1] + (t.hecha ? 'x' : ' ') + m[3];
+      return salida({ estado: {} });
+    },
+    '/api/decidir': c => {
+      if (typeof c.id !== 'string' || !c.id) throw new ErrorHTTP(400, 'id debe ser un texto');
+      pedirLogico(c, 'ok');
+      const i = modelo.decidir.findIndex(d => d.id === c.id);
+      if (i < 0) throw new ErrorHTTP(404, 'Esa propuesta ya no está en la cola.');
+      modelo.decidir.splice(i, 1);
+      return salida({ estado: {}, resultado: srv.resultadoDecidir });
+    },
+    '/api/decidir/resumen': c => {
+      if (typeof c.id !== 'string' || typeof c.texto !== 'string' || typeof c.revision !== 'string') throw new ErrorHTTP(400, 'borrador no válido');
+      return { ok: true, resumen: typeof srv.textoIA === 'function' ? srv.textoIA(c) : srv.textoIA };
+    },
+    '/api/apunte': c => {
+      const t = pedirTexto(c.texto, 500, 'la nota'), ar = pedirArea(c.area, 'personal'), ahora = srv.reloj();
+      const n = { id: 'nsrv' + (++contador), t, ar, c: `${fecha(ahora)}T${hora(ahora)}` };
+      modelo.notas.push(n);      // como mother_hq: se guardan por orden de alta y el modelo las ordena por fecha descendente (estable: a la misma hora sale antes la más antigua)
+      ordenarNotas();
+      return salida({ apunte: copia(n) });
+    },
+    '/api/apunte/borrar': c => {
+      if (typeof c.id !== 'string' || !c.id) throw new ErrorHTTP(400, 'Falta el identificador del apunte.');
+      const i = modelo.notas.findIndex(n => n.id === c.id);
+      if (i >= 0) modelo.notas.splice(i, 1);
+      return salida({ borrado: i >= 0 });
+    },
+    '/api/ollama': c => {
+      if (!Array.isArray(c.messages) || !c.messages.length) throw new ErrorHTTP(400, 'messages debe ser una lista');
+      return { text: typeof srv.textoIA === 'function' ? srv.textoIA(c) : srv.textoIA };
+    },
+    '/api/claude': c => {
+      if (typeof c.prompt !== 'string' || !c.prompt.trim()) throw new ErrorHTTP(400, 'prompt debe ser un texto');
+      return { text: typeof srv.textoIA === 'function' ? srv.textoIA(c) : srv.textoIA };
+    },
+    '/api/music': () => ({ pista: srv.pista })
+  };
+
+  const respuesta = (status, cuerpo) => ({
+    ok: status >= 200 && status < 300,
+    status,
+    json: () => (typeof cuerpo === 'string' ? Promise.reject(new SyntaxError('Unexpected token < in JSON')) : Promise.resolve(copia(cuerpo))),
+    text: () => Promise.resolve(typeof cuerpo === 'string' ? cuerpo : JSON.stringify(cuerpo))
+  });
+  const abortado = () => Object.assign(new Error('The operation was aborted.'), { name: 'AbortError' });
+  const buscar = (mapa, metodo, ruta) => { const k = [metodo + ' ' + ruta, ruta].find(x => mapa.has(x)); return k === undefined ? null : k; };
+
+  function atender(metodo, ruta, cuerpo, init, query) {
+    const kf = buscar(fallos, metodo, ruta);
+    if (kf !== null) {
+      const reg = fallos.get(kf), f = reg.fallo;
+      if (--reg.veces <= 0) fallos.delete(kf);
+      if (f.red) return Promise.reject(new TypeError('fetch failed'));
+      if (f.colgar) return new Promise((_, rechazar) => {
+        const s = init && init.signal;
+        if (!s) return;
+        if (s.aborted) rechazar(abortado()); else s.addEventListener('abort', () => rechazar(abortado()));
+      });
+      return Promise.resolve(respuesta(f.status || 500, f.texto !== undefined ? f.texto : { error: f.error }));
+    }
+    let r;
+    try {
+      const manejador = (metodo === 'GET' ? GETS : POSTS)[ruta];
+      if (!manejador) throw new ErrorHTTP(404, `no encuentro ${ruta}`);
+      if (metodo === 'POST' && (cuerpo === null || typeof cuerpo !== 'object' || Array.isArray(cuerpo))) throw new ErrorHTTP(400, 'el cuerpo debe ser un objeto JSON');
+      r = respuesta(200, metodo === 'GET' ? manejador(query || new URLSearchParams()) : manejador(cuerpo || {}));
+    } catch (e) {
+      if (!(e instanceof ErrorHTTP)) throw e;
+      r = respuesta(e.status, { error: e.message });
+    }
+    const kr = buscar(retenidas, metodo, ruta);      // el servidor ya ha actuado: solo se retrasa la respuesta
+    return kr === null ? Promise.resolve(r) : new Promise(resolver => retenidas.get(kr).push(() => resolver(r)));
+  }
+
+  srv.fetch = (url, init = {}) => {
+    const ruta = String(url).replace(/^https?:\/\/[^/]+/, '').split('?')[0], metodo = String(init.method || 'GET').toUpperCase();
+    const consulta = String(url).split('?')[1] || '';
+    const query = new URLSearchParams(consulta);
+    let cuerpo;
+    if (init.body !== undefined) { try { cuerpo = JSON.parse(init.body); } catch (e) { cuerpo = null; } }
+    srv.llamadas.push({ metodo, ruta, cuerpo, url: String(url), init });
+    return atender(metodo, ruta, cuerpo, init, query);
+  };
+  srv.de = (ruta, metodo) => srv.llamadas.filter(l => l.ruta === ruta && (!metodo || l.metodo === metodo));
+  srv.limpiar = () => { srv.llamadas.length = 0; };
+  // fallo: {status, error} | {status, texto} (no es JSON) | {red: true} (fetch rechaza) | {colgar: true} (no responde hasta que se aborta); null lo quita
+  srv.fallar = (ruta, fallo, veces = Infinity) => { if (fallo) fallos.set(ruta, { fallo, veces }); else fallos.delete(ruta); };
+  srv.retener = ruta => {      // las respuestas de `ruta` no llegan hasta llamar a la función devuelta
+    const pend = [];
+    retenidas.set(ruta, pend);
+    return () => { retenidas.delete(ruta); pend.splice(0).forEach(f => f()); };
+  };
+  srv.cambiar = fn => { fn(modelo); };      // cambia datos del servidor «desde fuera» (otro dispositivo, el bot de Telegram…)
+  srv.iniciarDesdeTelegram = ({ t = 'Sesión libre', ar = 'trabajo', min = 25 } = {}) => {
+    const iniMs = Math.floor(srv.reloj() / 1000) * 1000;
+    activa = { t, ar, min, iniMs, finMs: iniMs + min * 60000, origen: 'telegram' };
+  };
+  srv.actual = () => copia(componer());
+  srv.activa = () => (activa ? copia(activa) : null);
+  return srv;
+}
+
+module.exports = { crearServidor, modeloDemo, copia };
