@@ -1,0 +1,270 @@
+# Esquema técnico de Madre CG
+
+Referencia para quien toca el código o conecta algo con él: configuración, ficheros de datos, API HTTP, los modelos JSON que pinta el panel y las herramientas MCP. Para el uso diario, ver el [README](../README.md) y la [guía del piloto](../GUIA-PILOTO.md); para lo que cambió respecto a la versión anterior, [MIGRACION.md](MIGRACION.md).
+
+## 1. Configuración
+
+Tres capas, de menos a más prioridad: los valores por defecto del programa, `mother_hq.json` (común, va en git) y `mother_hq.local.json` (de cada máquina, fuera de git). Los diccionarios se mezclan un nivel —`gmail` se completa clave a clave— y el resto se sustituye. Los dos ficheros se releen en cada petición del panel (salvo `raiz`, `puerto` y `telegram.activo`, que solo se leen al arrancar); si uno de ellos no es un JSON válido se conserva la configuración anterior y el error sale en `error_conf` de `/api/diagnostico`. Al arrancar, un JSON roto impide el arranque («No puedo arrancar: …», código de salida 2).
+
+| Clave | Por defecto | Para qué sirve |
+|---|---|---|
+| `raiz` | `""` | Carpeta que contiene las bóvedas. Vacía: la carpeta que contiene a la del programa. Una ruta relativa cuenta desde la carpeta del programa |
+| `puerto` | `8770` | Puerto del panel (`--puerto` manda sobre esta clave) |
+| `bovedas` | `["Knowledge-vault", "Hodie-vault"]` | Bóvedas que lee, como carpetas dentro de `raiz`. Las que no existan salen en `bovedas_sin_encontrar` |
+| `conocimiento` | `"Knowledge-vault"` | Bóveda de conocimiento (`raw/` y `wiki/`): la que se busca, se edita y se compila |
+| `ollama.activo` | `true` | Permite hablar con el modelo local |
+| `ollama.url` | `"http://localhost:11434"` | Dirección de Ollama |
+| `ollama.modelo` | `"qwen2.5:7b"` | Modelo por defecto |
+| `claude.activo` | `false` | Permite lanzar Claude Code en local (compilar y `/api/claude`) |
+| `claude.comando` | `"claude"` | Orden o ruta completa de Claude Code |
+| `claude.carpeta` | `"Knowledge-vault"` | Carpeta, dentro de `raiz`, desde la que se lanzan las preguntas |
+| `claude.segundos` | `180` | Tiempo máximo de una pregunta |
+| `gmail.activo` | `false` | Lee los correos sin leer (solo cabeceras) |
+| `gmail.usuario` | `""` | Dirección de Gmail |
+| `gmail.carpeta` | `"INBOX"` | Carpeta de correo |
+| `gmail.max` | `15` | Cuántos correos sin leer enseña (los más recientes) |
+| `gmail.archivo` | `""` | Ruta de un JSON local con correos; sustituye a IMAP (lo usa la demostración) |
+| `calendario.activo` | `false` | Lee el calendario |
+| `calendario.ics` | `""` | Ruta o dirección `https://` de un fichero `.ics` |
+| `calendario.dias` | `45` | Días por delante que mira |
+| `compilar.segundos` | `1800` | Tiempo máximo de una compilación |
+| `telegram.activo` | `false` | Arranca el bot de Telegram (se lee solo al arrancar) |
+| `telegram.chat_ids` | `[]` | Números de los chats a los que contesta. El bot los consulta en cada mensaje; el fichero se vuelve a leer cuando el panel hace una petición (recargarlo basta) |
+
+`mother_hq.json` fija las bóvedas de este proyecto, sube `claude.segundos` a 300 y deja Gmail, calendario y Telegram desactivados. `mother_hq.local.ejemplo.json` es la plantilla para copiar a `mother_hq.local.json`.
+
+**Carpetas y secretos**
+
+| Qué | Orden de preferencia |
+|---|---|
+| Carpeta de las bóvedas | `--raiz`, variable `MOTHER_HQ_RAIZ`, clave `raiz`, la carpeta que contiene a la del programa |
+| Carpeta de datos propios | `--datos`, variable `MOTHER_HQ_DATOS`, `datos/` junto al programa |
+| Clave de aplicación de Gmail | variable `MOTHER_HQ_GMAIL_CLAVE`, fichero `.gmail_clave` junto al programa |
+| Token del bot | variable `MOTHER_HQ_TELEGRAM_TOKEN`, fichero `.telegram_token` junto al programa |
+
+Los ficheros de secretos, `mother_hq.local.json` y `datos/` están en `.gitignore`.
+
+### Editor del panel
+
+En **Configuración → Aplicación** se puede editar `mother_hq.json` (común) o `mother_hq.local.json` (este equipo). Se conservan las capas y su precedencia; cada guardado modifica solo la capa seleccionada y compara una revisión SHA-256 para rechazar cambios concurrentes (`409`). Los valores se validan por tipo y rango y el fichero se reemplaza atómicamente. Cambiar `raiz`, `puerto` o `telegram.activo` muestra un aviso de reinicio.
+
+`GET /api/configuracion` devuelve las opciones conocidas y las revisiones de ambas capas. La URL `calendario.ics` nunca se devuelve; solo se informa si está configurada. En `POST /api/configuracion` se envían `capa` (`comun` o `equipo`), `revision`, el objeto `valores` editado y opcionalmente `borrar_ics: true`. Un valor ICS vacío conserva la URL existente salvo que se marque su eliminación explícita. Las credenciales y los tokens continúan fuera de estos JSON.
+
+## 2. Datos propios (`datos/`)
+
+### 2.1 `estado.json`
+
+Lo que la app guarda por su cuenta y no vive en ninguna bóveda. Un ejemplo con todos los apartados:
+
+```json
+{
+  "version": 1,
+  "areas": [
+    {"id": "trabajo", "n": "Trabajo", "tipo": "PROFESIONAL", "meta": "Entregar la fase 2", "prog": 60, "plazo": "04/12/2026"}
+  ],
+  "habitos": [
+    {"id": 1, "n": "Entreno", "ar": "salud", "dias": ["2026-11-03", "2026-11-05"], "entreno": true, "meta_semana": 4}
+  ],
+  "tareas": [
+    {"id": "u-mw4qug00", "x": "Llamar al gestor", "p": "Madre CG", "ar": "personal", "min": 25,
+     "due": "2026-11-07", "hecha": false, "hecha_en": "", "voz": false, "creada": "2026-11-06"}
+  ],
+  "foco": {
+    "hist": [
+      {"t": "Revisar propuesta", "ar": "trabajo", "min": 25, "fecha": "2026-11-06", "h": "10:25"},
+      {"t": "Sesión libre", "ar": "trabajo", "min": 25, "fecha": "2026-11-06", "h": "11:30", "origen": "telegram", "chat": 123456789, "avisado": true}
+    ],
+    "activo": {"t": "Escribir el informe", "ar": "cliente", "min": 50, "ini": "2026-11-06T12:00:00", "fin": "2026-11-06T12:50:00", "origen": "panel"}
+  },
+  "notas": [
+    {"id": "nmw0ydw5c", "t": "Idea: avisar cuando una tarea lleve días vencida", "ar": "trabajo", "c": "2026-11-03T18:20"}
+  ]
+}
+```
+
+| Apartado | Campos y reglas |
+|---|---|
+| `areas` | Siempre las seis: `trabajo`, `cliente`, `salud`, `estudio`, `personal` y `finanzas`. Se pueden editar `n` (hasta 40), `tipo` (`PROFESIONAL`, `PERSONAL` o `PENDIENTE`), `meta` (hasta 140), `prog` (0 a 100) y `plazo` (hasta 40) |
+| `habitos` | `id` (número o texto), `n` (hasta 80), `ar` (un área), `dias` (fechas `aaaa-mm-dd`, se guardan las últimas 366), `entreno` (solo uno; cuenta para la puntuación y la meta semanal) y `meta_semana` (1 a 7). Si falta el apartado se crean seis: Entreno, Macros apuntadas, 30 min de estudio, Revisar Decidir, Vaciar la bandeja CG y Llamar o escribir a un cliente |
+| `tareas` | Las que no están en ninguna nota. `id` (`u-` y una marca de tiempo en base 36), `x` (texto, hasta 200), `p` (origen que se enseña), `ar`, `min` (1 a 480), `due` (`aaaa-mm-dd` o vacío), `hecha`, `hecha_en`, `voz` (nacida de una nota de voz) y `creada` |
+| `foco.hist` | Sesiones terminadas: `t`, `ar`, `min` (1 a 240), `fecha` y `h` (el día y la hora **a la que terminó**). `origen` y `chat` solo aparecen si no vino del panel; `avisado` indica que el bot ya la anunció |
+| `foco.activo` | La sesión en marcha, o `null`. `ini` y `fin` con formato `aaaa-mm-ddThh:mm:ss`; `origen` siempre (`panel` o `telegram`) y `chat` si vino de Telegram |
+| `notas` | Apuntes rápidos: `id` (`n` y una marca de tiempo en base 36), `t` (hasta 500), `ar` y `c` (`aaaa-mm-ddThh:mm`) |
+
+Cómo se trata el fichero:
+
+- **Lectura tolerante.** Se normaliza al leer: lo inválido se descarta, los textos se limpian y se recortan, y las claves desconocidas se conservan. Leer no escribe nada, salvo reparar un fichero roto.
+- **Escritura atómica.** Se escribe en un temporal y se sustituye el original; la versión anterior válida queda en `estado.json.bak`.
+- **Un fichero roto no se pierde.** Se aparta como `estado.corrupto-AAAAMMDD-HHMMSS.json` y se recupera la última copia buena. No se borra nada.
+- **Límites.** 2 000 tareas, 2 000 apuntes y 3 000 sesiones de historial.
+- **Qué pasa con una sesión que se pasa de hora.** Si la sesión en marcha ya habría terminado, al leer o actualizar se pasa sola al historial con los minutos previstos.
+- **Qué se rechaza.** Lo que pide quien llama no se recorta, se rechaza con un 400: texto vacío o demasiado largo, un área que no es una de las seis, minutos que no sean un entero de 1 a 240 (foco) o de 1 a 480 (tareas) y fechas que no sean `aaaa-mm-dd`.
+
+**Terminar una sesión de foco** anota los minutos que de verdad llevaba, sin pasar de los previstos. Si no llegó a medio minuto no se anota nada. Descartarla no anota nada nunca.
+
+### 2.2 `decisiones.jsonl`
+
+El registro de lo que se ha hecho desde el panel: una línea JSON por acción, siempre con `cuando` (hora local, con segundos). Las líneas rotas se saltan al leer.
+
+| `accion` | Campos | Cuándo se apunta |
+|---|---|---|
+| `casilla` | `archivo`, `hecha`, `texto` | Se marca o se desmarca una casilla con 📅 |
+| `decision` | `id`, `aprobado`, `resultado` | Se resuelve un elemento de Decidir |
+| `nota_editada` | `archivo` | Se guarda una nota de `wiki/` |
+| `raw_descartado` | `archivo` | Se descarta una captura de `raw/`; al deshacerlo, se quita la marca |
+| `compilacion` | `estado`, `fuentes`, `resultado` | Termina una compilación (`hecho`, `error` o `cancelado`) |
+
+Las acciones sobre hábitos, tareas propias, apuntes y foco no pasan por aquí: sus datos están en `estado.json`.
+
+## 3. API HTTP
+
+El servidor solo escucha en `127.0.0.1`, por defecto en el puerto 8770.
+
+### 3.1 Reglas generales
+
+- **Host y origen.** Una petición cuyo `Host` no sea `127.0.0.1:<puerto>` o `localhost:<puerto>` recibe un 403 (contra DNS rebinding). Un POST con un `Origin` ajeno también.
+- **Cuerpo.** Los POST llevan un objeto JSON de hasta 4 MiB (413 si es mayor). Un cuerpo que no sea un objeto o un `Content-Length` no válido dan 400.
+- **Tipos estrictos.** `ok`, `hecho`, `hecha` y `deshacer` tienen que ser `true` o `false` de verdad (ni `"false"` ni `0`); `linea` un entero, y los textos, textos.
+- **Errores.** Siempre un JSON `{"error": "mensaje"}`, nunca una traza:
+
+| Código | Cuándo |
+|---|---|
+| 400 | Falta un campo, el tipo no es el esperado, el dato no es válido o no se puede aplicar (por ejemplo, ya hay una sesión de foco en marcha) |
+| 403 | `Host` u `Origin` no permitidos |
+| 404 | Ruta o página que no existe |
+| 413 | Cuerpo de más de 4 MiB |
+| 501 | La música no se controla desde ahí (fuera del Mac o en la demostración) |
+| 502 | Falló un motor externo (Ollama, Claude, `osascript`) |
+| 503 | El motor está desactivado en la configuración (`ollama.activo`, `claude.activo`) |
+| 504 | El motor tardó demasiado |
+| 500 | Error inesperado |
+
+- **Cabeceras.** Todas las respuestas llevan `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` y `Referrer-Policy: no-referrer`.
+
+### 3.2 Páginas
+
+| Ruta | Sirve |
+|---|---|
+| `/`, `/index.html` y `/madre` | El panel (`index.html`) |
+| `/legado` | El panel anterior (`mother-hq.html`) |
+| `/estado.js` | Un comentario vacío: en modo servidor los datos llegan por la API |
+| `/favicon.ico` | 204 |
+
+### 3.3 Lectura (GET)
+
+| Ruta | Parámetros | Devuelve |
+|---|---|---|
+| `/api/madre` | `forzar` (sin valor) | El modelo de la pantalla principal (§4.1) |
+| `/api/estado` | `forzar` | El modelo del panel anterior (§4.2) |
+| `/api/diagnostico` | | `version`, `python`, `raiz`, `datos`, `bovedas`, `bovedas_sin_encontrar`, `claude`, `claude_activo`, `ollama`, `gmail`, `calendario`, `dashboard_py` y `error_conf` |
+| `/api/trabajo` | | La compilación: `estado` (`libre`, `corriendo`, `hecho`, `error` o `cancelado`), `fuentes`, `inicio`, `fin`, `antes`, `despues`, `salida` y `segundos` mientras corre |
+| `/api/nota` | `archivo` | `archivo`, `texto`, `cortado`, `mtime` y `editable` de una nota `.md` de `wiki/` o `raw/` de la bóveda de conocimiento (hasta 400 000 caracteres) |
+| `/api/raw` | `archivo` | `archivo`, `texto`, `cortado` y `bytes` de una captura de `raw/` (se enseñan los primeros 12 000 caracteres) |
+| `/api/decidir/item` | `id` | Contenido UTF-8 completo (máximo 1 MB) y huella SHA-256 del original para detectar cambios concurrentes |
+| `/api/configuracion` | | `capas` (`comun` y `equipo`), `revisiones` para detectar ediciones concurrentes y el estado booleano de la URL ICS (`ics`); nunca devuelve la URL |
+
+El estado de las bóvedas se guarda en caché 20 segundos; `forzar` lo vuelve a leer.
+
+### 3.4 Cambios (POST)
+
+Los cambios sobre datos propios devuelven `{"ok": true, "madre": …}` con el modelo ya recalculado, más el campo de la tabla. Los que tocan ficheros de las bóvedas devuelven además `"estado": …`, ya releído, para el panel anterior.
+
+| Ruta | Cuerpo | Respuesta (además de `ok` y `madre`) |
+|---|---|---|
+| `/api/foco` | `accion` (`iniciar`, `terminar` o `descartar`) y, al iniciar, `texto`, `area` y `minutos` (todos opcionales: «Sesión libre», `trabajo`, 25) | `sesion`: la sesión en marcha al iniciar; la sesión anotada al terminar (`null` si llevaba menos de 30 s o no había ninguna); `null` al descartar |
+| `/api/habito` | `id` y `hecho` | `habito`, con su `racha`, `hoy` y `mes` |
+| `/api/tarea/nueva` | `texto` y, opcionales, `area` (`personal`), `minutos` (25), `due` y `voz` | `tarea` |
+| `/api/tarea/propia` | `id` y `hecha` | `tarea` |
+| `/api/apunte` | `texto` y, opcional, `area` (`personal`) | `apunte` |
+| `/api/apunte/borrar` | `id` | `borrado`: `true` si existía |
+
+| Ruta | Cuerpo | Respuesta (además de `ok`, `estado` y `madre`) |
+|---|---|---|
+| `/api/tarea` | `archivo`, `linea` y `texto` (la línea tal como la vio el panel) | Marca o desmarca la casilla. Si la nota cambió en el disco, 400 «la nota ha cambiado; recarga el panel» |
+| `/api/decidir` | `id` y `ok`; solo al aprobar una edición, también `texto` y `revision` | `resultado`: `registrado`, `copiado a …` o `actualizado · original conservado en …`. Una edición aprobada se respalda antes de escribirse; en `_para_conocimiento/` se copia el borrador a `raw/inbox/` y se conserva la fuente. Un conflicto de versión devuelve 409; al rechazar nunca se guarda el borrador |
+| `/api/decidir/resumen` | `id`, `texto` y `revision` | `resumen` generado con el Ollama configurado solo si la URL apunta a `localhost` o una dirección loopback. Comprueba que el original siga intacto; 409 si cambió |
+| `/api/nota/guardar` | `archivo`, `texto` y `mtime` (el de `/api/nota`) | `mtime` nuevo. 400 si la nota cambió en el disco o hay una compilación en marcha |
+| `/api/raw/descartar` | `archivo` y, opcional, `deshacer` | Apunta (o quita) la marca de descartada; no toca el fichero |
+
+| Ruta | Cuerpo | Respuesta |
+|---|---|---|
+| `/api/compilar` | `archivos` (lista de rutas de `raw/`; vacía: todo lo que esté por compilar) | `{"ok": true, "trabajo": …}`. Lanza Claude Code en la bóveda de conocimiento; necesita `claude.activo` |
+| `/api/compilar/cancelar` | `{}` | `{"ok": true}`; 400 si no hay nada en marcha |
+| `/api/ollama` | `messages` (lista de `{role, content}`) y, opcional, `model` | `{"text": …}` |
+| `/api/claude` | `prompt` | `{"text": …}` |
+| `/api/configuracion` | `capa` (`comun` o `equipo`), `revision`, `valores` y, opcional, `borrar_ics` | `ok`, `reiniciar` y el editor actualizado; 409 si la capa cambió desde que se leyó |
+| `/api/music` | `cmd` (`play`, `pause`, `next` o `prev`) y, opcional, `lista` | `{"pista": …}`. Solo en el Mac, con la app Música |
+| `/api/apagar` | `{}` | `{"ok": true}` y el servidor se cierra (lo usa `--reiniciar`) |
+| `/mcp` | Mensaje JSON-RPC | Ver el §5. Un GET da 405 |
+
+`/api/foco` no admite `origen` ni `chat` del cliente: el panel no puede hacerse pasar por Telegram.
+
+En **Decidir**, leer y editar no escriben en las bóvedas. Si cambia el borrador, Aprobar/Rechazar se bloquean hasta que **Actualizar resumen** responda; una edición posterior invalida la síntesis. Ollama debe estar configurado en el equipo, y un error conserva el borrador para reintentar. Solo Aprobar aplica la edición; el respaldo oculto `.original.bak` no vuelve a entrar en la cola de propuestas.
+
+## 4. Modelos
+
+### 4.1 `/api/madre`
+
+Todo lo que pinta la pantalla principal, ya con la forma que necesita. Se calcula al vuelo y no escribe nada.
+
+| Clave | Contenido |
+|---|---|
+| `fuente` | `real` o `demo` |
+| `hoy`, `generado` | La fecha de hoy y el momento en que se generó |
+| `areas` | Las seis áreas de `estado.json` |
+| `habitos` | `id`, `n`, `ar`, `racha`, `hoy`, `mes` y, si los tienen, `entreno` y `meta_semana` |
+| `tareas` | Las abiertas y las hechas hoy: `id`, `x`, `p` (de dónde sale), `d` (etiqueta de fecha), `col`, `ar`, `min`, `voz`, `due` y `hecha`. `col` es `v` (vencida), `h` (hoy), `s` (esta semana) o `a` (más adelante o sin fecha). Las de las bóvedas traen `archivo`, `linea` y `texto`; las propias, `propia: true`; las de la factoría, `ro: true` y `est` (no se pueden marcar desde aquí) |
+| `hechas_hoy` | Ids de las tareas hechas hoy |
+| `ahora` | `tarea`, `pendientes` y `motivo`: la siguiente acción (lo vencido, lo más antiguo primero, y después lo de hoy) |
+| `decidir` | Lo que espera tu visto bueno: `id`, `tipo`, `t`, `p`, `o` y `accion` |
+| `bandeja` | Filas `[origen, color, texto, fecha]` de lo último que ha entrado (correo, capturas y propuestas) |
+| `correo` | `ok`, `no_leidos` (el total de sin leer), `motivo`, `triado` y `items` (los últimos, sin cuerpo). El número de sin leer sale de `no_leidos`, no de contar `items` |
+| `conocimiento` | `grupos`, `embudo`, `pendientes`, `ultima`, `boveda`, `trabajo` y `puede_compilar` |
+| `biblia` | Los prompts guardados: `[id, título, texto]` |
+| `notas` | Los apuntes, el más reciente primero |
+| `eventos` | `{aaaa-mm-dd: [[título, hora, área]]}`; la hora es `hh:mm`, `todo el día` o `tarea` |
+| `proyectos` | `id`, `ar`, `n`, `a`, `f`, `w`, `repo`, `b`, `c`, `hace`, `dias`, `sig`, `hitos`, `tareas` y `adr` |
+| `foco` | `hist_hoy`, `activo`, `min_hoy` y `sesiones_hoy`. `activo` suma `restante` (segundos) y nunca lleva `chat` |
+| `puntuacion` | `total` sobre 100, repartido en `tareas` (8 por cada tarea hecha hoy, hasta 40), `foco` (un punto por cada 3 min, hasta 30), `hab` (4 por hábito, hasta 20) y `ent` (10 si hoy hay entreno) |
+| `semana` | `titulo`, `kpis`, `heat` (actividad histórica en las bóvedas, conservada por compatibilidad), `heat_detail` (112 días con contadores de `trabajo`, `personal`, `tareas`, `entrenos` y minutos de `foco`), `scores`, `tareas_prev`, `foco_prev`, `tareas_ant`, `acum` y `resumen` |
+| `stats` | Contadores de `conocimiento` y de la `bandeja`. `hoy` es una aproximación: cuenta las capturas pendientes con fecha de hoy |
+| `fuentes` | `bovedas`, `gmail`, `calendario`, `ollama` y `claude` |
+| `motores` | `[nombre, estado, detalle, color]` de Ollama, Claude, Gmail, el calendario y las bóvedas |
+
+### 4.2 `/api/estado` (panel anterior)
+
+Es lo que lee `/legado` y lo que imprime `--json`: `generado`, `hoy`, `fuentes`, `correo` (con `correos`), `columnas`, `tareas`, `proyectos`, `eventos`, `bandeja`, `decidir`, `conocimiento`, `biblia`, `inicio`, `semana` (con `cerrado`, `atascado` y `aprendido`) e `ia` (`motores`, `pipe`, `flujos` y `ordenes`). Las tareas de la columna `d` son las hechas en los últimos 7 días.
+
+## 5. MCP
+
+`/mcp` implementa MCP sobre HTTP (Streamable HTTP, respuestas JSON y sin sesiones). El servidor se presenta como `madre-cg`. Para añadirlo a Claude Code:
+
+```
+claude mcp add --transport http madre-cg http://127.0.0.1:8770/mcp
+```
+
+| Herramienta | Qué hace |
+|---|---|
+| `tareas_listar` | Tareas abiertas; `columna` opcional: `v`, `p`, `b` o `e` |
+| `proyectos_estado` | Fase, avance, bloqueos y fechas de cada proyecto |
+| `decidir_listar` | La cola de Decidir. Solo lectura |
+| `calendario_hoy` | Los eventos de hoy |
+| `correo_triado` | Correos sin leer: remitente, asunto y fecha, sin el cuerpo |
+| `conocimiento_buscar` | Busca texto en `wiki/` y `raw/` (`consulta` y `limite`, de 1 a 30) |
+| `ollama_preguntar` | Una pregunta al modelo local |
+| `musica_control` | `orden` (`play`, `pause`, `next` o `prev`) y `lista` opcional |
+
+A propósito no hay herramientas para resolver Decidir, crear tareas ni escribir en las bóvedas: una IA no aprueba sus propias acciones. El correo y las capturas de `raw/` son texto externo no fiable, y las descripciones de las herramientas lo avisan.
+
+## 6. Telegram
+
+Opcional y apagado por defecto. El bot pregunta a Telegram («long polling»): no abre ningún puerto. Solo contesta a los chats de `telegram.chat_ids`; un chat desconocido no recibe respuesta y la consola enseña su número para que lo añadas. El token no se escribe nunca en la consola ni en los errores, y tampoco el contenido de los mensajes.
+
+| Mensaje | Respuesta |
+|---|---|
+| `/status` o «Roboti, dime status» | La fecha, la puntuación del día, las tareas vencidas y de hoy, el próximo evento, las decisiones pendientes, los correos sin leer y los proyectos estancados. Solo cifras: ni títulos ni nada del correo |
+| `/ahora` | La siguiente acción y por qué |
+| `/foco [minutos] [texto]` | Empieza una sesión de foco (25 minutos por defecto, de 1 a 240) y avisa en el mismo chat cuando termina. Con otra en marcha, no empieza una segunda |
+| `/foco parar` | Para la sesión y apunta los minutos reales (§2.1) |
+
+Las sesiones que empiezan por aquí llevan `origen: "telegram"` y el `chat` en `estado.json`. Con el bot en marcha el panel no se apaga por inactividad. No lo arranques en dos sitios con el mismo token: Telegram contesta con un 409.

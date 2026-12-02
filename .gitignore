@@ -1,7 +1,17 @@
 # Secretos: nunca subir
 .gmail_clave
+.telegram_token
 .env
 .env.*
+
+# Configuración local (correo, chats de Telegram, rutas): se mezcla sobre mother_hq.json
+mother_hq.local.json
+
+# Datos de uso: se generan al ejecutar
+/datos/
+/decisiones.jsonl
+/estado.js
+/demo/.datos/
 
 # Python
 __pycache__/

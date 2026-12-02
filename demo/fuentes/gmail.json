@@ -1,0 +1,12 @@
+{
+  "ok": true,
+  "no_leidos": 9,
+  "correos": [
+    {"de": "Operaciones · Faro", "asunto": "Columnas del CSV de envíos", "fecha": "{{HOY}}", "hora": "08:42"},
+    {"de": "Facturación", "asunto": "Factura de octubre disponible", "fecha": "{{HOY}}", "hora": "07:15"},
+    {"de": "Biblioteca municipal", "asunto": "Tu préstamo vence en dos días", "fecha": "{{HOY-1}}", "hora": "18:03"},
+    {"de": "Equipo de producto", "asunto": "Agenda de la retrospectiva de fase", "fecha": "{{HOY-1}}", "hora": "12:30"},
+    {"de": "Academia de datos", "asunto": "Nuevo módulo del curso disponible", "fecha": "{{HOY-2}}", "hora": "20:11"},
+    {"de": "Gimnasio", "asunto": "Cambio de horario de las clases del jueves", "fecha": "{{HOY-3}}", "hora": "09:40"}
+  ]
+}

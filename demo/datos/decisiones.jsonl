@@ -1,0 +1,6 @@
+{"accion": "decision", "id": "Hodie-vault/revisar/nombres-de-entorno.md", "aprobado": true, "resultado": "registrado", "cuando": "{{HOY-9}}T09:12:00"}
+{"accion": "decision", "id": "Hodie-vault/_para_conocimiento/checklist-de-despliegue.md", "aprobado": true, "resultado": "copiado a Knowledge-vault/raw/inbox/checklist-de-despliegue.md", "cuando": "{{HOY-8}}T18:40:00"}
+{"accion": "raw_descartado", "archivo": "Knowledge-vault/raw/inbox/nota-duplicada.md", "cuando": "{{HOY-7}}T10:05:00"}
+{"accion": "compilacion", "estado": "hecho", "fuentes": ["Knowledge-vault/raw/inbox/guia-de-compilacion.md", "Knowledge-vault/raw/inbox/notas-sobre-deuda-tecnica.md", "Knowledge-vault/raw/web/ollama-primeros-pasos.md"], "resultado": "9 → 6 por compilar", "cuando": "{{HOY-5}}T08:30:00"}
+{"accion": "casilla", "archivo": "Knowledge-vault/personal/tareas.md", "hecha": true, "texto": "Comprar el regalo de cumpleaños", "cuando": "{{HOY-2}}T19:22:00"}
+{"accion": "nota_editada", "archivo": "Knowledge-vault/wiki/conceptos/deuda-tecnica.md", "cuando": "{{HOY-2}}T21:03:00"}

@@ -1,5 +1,0 @@
-{"accion": "decision", "id": "Hodie-vault/_para_conocimiento/2026-10-26-pwa-offline-first-sin-build.md", "aprobado": true, "resultado": "copiado a Knowledge-vault/raw/inbox/2026-10-26-pwa-offline-first-sin-build.md", "cuando": "2026-11-04T19:06:44"}
-{"accion": "decision", "id": "Hodie-vault/_para_conocimiento/2026-10-26-pwa-offline-first-sin-build.md", "aprobado": true, "resultado": "ya estaba en raw/inbox", "cuando": "2026-11-04T19:06:46"}
-{"accion": "decision", "id": "Hodie-vault/_para_conocimiento/2026-10-26-ia-gratuita-foto-de-comida.md", "aprobado": true, "resultado": "copiado a Knowledge-vault/raw/inbox/2026-10-26-ia-gratuita-foto-de-comida.md", "cuando": "2026-11-04T19:30:52"}
-{"accion": "decision", "id": "Hodie-vault/_para_conocimiento/2026-10-26-ia-gratuita-foto-de-comida.md", "aprobado": true, "resultado": "ya estaba en raw/inbox", "cuando": "2026-11-04T19:30:53"}
-{"accion": "compilacion", "estado": "hecho", "fuentes": ["Knowledge-vault/raw/inbox/2026-10-26-ia-gratuita-foto-de-comida.md", "Knowledge-vault/raw/inbox/2026-10-26-pwa-offline-first-sin-build.md"], "resultado": "2 → 0 por compilar", "cuando": "2026-11-05T00:19:50"}
