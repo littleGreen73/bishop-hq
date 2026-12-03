@@ -11,7 +11,7 @@ import tokenize
 import unittest
 from pathlib import Path
 
-PAQUETE = Path(__file__).resolve().parent.parent / "mother_hq"
+PAQUETE = Path(__file__).resolve().parent.parent / "bishop"
 FICHEROS = sorted(PAQUETE.glob("*.py"))
 
 MODULOS_NUEVOS = {"tomllib", "asyncio.taskgroups", "asyncio.timeouts", "wsgiref.types"}
@@ -99,7 +99,7 @@ def importaciones_no_estandar(src, estandar):
             nombres = [n.module]
         else:
             continue
-        malos.extend("línea %d: %s" % (n.lineno, x) for x in nombres if x.split(".")[0] not in estandar and x.split(".")[0] != "mother_hq")
+        malos.extend("línea %d: %s" % (n.lineno, x) for x in nombres if x.split(".")[0] not in estandar and x.split(".")[0] != "bishop")
     return malos
 
 
@@ -207,7 +207,7 @@ class TestLosDetectores(unittest.TestCase):
 
     def test_importaciones(self):
         estandar = {"os", "json", "re"}
-        self.assertEqual(importaciones_no_estandar("import os, json\nfrom re import sub\nfrom . import md\nfrom mother_hq import md\n", estandar), [])
+        self.assertEqual(importaciones_no_estandar("import os, json\nfrom re import sub\nfrom . import md\nfrom bishop import md\n", estandar), [])
         self.assertEqual(importaciones_no_estandar("import requests\nfrom yaml import safe_load\nimport os.path\n", estandar),
                          ["línea 1: requests", "línea 2: yaml"])
         self.assertEqual(importaciones_no_estandar("def f():\n    import numpy\n", estandar), ["línea 2: numpy"])

@@ -4,8 +4,8 @@ import unittest
 from datetime import date
 from pathlib import Path
 
-from mother_hq import config
-from mother_hq.config import Contexto
+from bishop import config
+from bishop.config import Contexto
 
 from .ayuda import carpeta_temporal, contexto_vacio, escribir
 
@@ -23,8 +23,8 @@ class TestFusionar(unittest.TestCase):
 class TestCargar(unittest.TestCase):
     def test_capas_defecto_publica_local(self):
         d = carpeta_temporal(self)
-        escribir(d, "mother_hq.json", json.dumps({"ollama": {"modelo": "m1"}, "bovedas": ["A"]}))
-        escribir(d, "mother_hq.local.json", json.dumps({"ollama": {"modelo": "m2"}, "gmail": {"usuario": "alguien"}}))
+        escribir(d, "bishop.json", json.dumps({"ollama": {"modelo": "m1"}, "bovedas": ["A"]}))
+        escribir(d, "bishop.local.json", json.dumps({"ollama": {"modelo": "m2"}, "gmail": {"usuario": "alguien"}}))
         c = config.cargar(d)
         self.assertEqual(c["ollama"]["modelo"], "m2")
         self.assertEqual(c["ollama"]["url"], "http://localhost:11434")
@@ -37,17 +37,17 @@ class TestCargar(unittest.TestCase):
 
     def test_json_roto_o_que_no_es_un_objeto(self):
         d = carpeta_temporal(self)
-        escribir(d, "mother_hq.json", "{roto")
+        escribir(d, "bishop.json", "{roto")
         with self.assertRaises(ValueError) as e:
             config.cargar(d)
-        self.assertIn("mother_hq.json", str(e.exception))
-        escribir(d, "mother_hq.json", "[1, 2]")
+        self.assertIn("bishop.json", str(e.exception))
+        escribir(d, "bishop.json", "[1, 2]")
         with self.assertRaises(ValueError):
             config.cargar(d)
 
     def test_acepta_bom(self):
         d = carpeta_temporal(self)
-        (d / "mother_hq.json").write_bytes(b"\xef\xbb\xbf" + json.dumps({"bovedas": ["A"]}).encode("utf-8"))
+        (d / "bishop.json").write_bytes(b"\xef\xbb\xbf" + json.dumps({"bovedas": ["A"]}).encode("utf-8"))
         self.assertEqual(config.cargar(d)["bovedas"], ["A"])
 
 
@@ -99,18 +99,18 @@ class TestContexto(unittest.TestCase):
 
     def test_recargar_conserva_la_configuracion_si_el_json_se_rompe(self):
         d = carpeta_temporal(self)
-        escribir(d, "mother_hq.json", json.dumps({"bovedas": ["A"]}))
+        escribir(d, "bishop.json", json.dumps({"bovedas": ["A"]}))
         ctx = Contexto(d, d / "datos", conf=config.cargar(d), carpeta_conf=d)
         self.assertEqual(ctx.conf["bovedas"], ["A"])
-        escribir(d, "mother_hq.json", json.dumps({"bovedas": ["B"]}))
+        escribir(d, "bishop.json", json.dumps({"bovedas": ["B"]}))
         ctx.recargar()
         self.assertEqual(ctx.conf["bovedas"], ["B"])
         self.assertIsNone(ctx.error_conf)
-        escribir(d, "mother_hq.json", "{roto")
+        escribir(d, "bishop.json", "{roto")
         ctx.recargar()
         self.assertEqual(ctx.conf["bovedas"], ["B"])
-        self.assertIn("mother_hq.json", ctx.error_conf)
-        escribir(d, "mother_hq.json", json.dumps({"bovedas": ["C"]}))
+        self.assertIn("bishop.json", ctx.error_conf)
+        escribir(d, "bishop.json", json.dumps({"bovedas": ["C"]}))
         ctx.recargar()
         self.assertEqual(ctx.conf["bovedas"], ["C"])
         self.assertIsNone(ctx.error_conf)
@@ -130,7 +130,7 @@ class TestContexto(unittest.TestCase):
         base = carpeta_temporal(self)
         aqui = base / "proyecto"
         aqui.mkdir()
-        escribir(aqui, "mother_hq.json", json.dumps({"raiz": "bov", "bovedas": ["A"]}))
+        escribir(aqui, "bishop.json", json.dumps({"raiz": "bov", "bovedas": ["A"]}))
         ctx = config.contexto_desde_entorno(aqui=aqui, entorno={})
         self.assertEqual(ctx.raiz, (aqui / "bov").resolve())
         self.assertEqual(ctx.datos, (aqui / "datos").resolve())
@@ -173,21 +173,21 @@ class TestConfiguracionVersionada(unittest.TestCase):
         return datos
 
     def test_la_configuracion_comun(self):
-        self.assertIn("Mother-hq-vault", self.comprobar(config.FICHERO)["bovedas"])
+        self.assertIn("Bishop-vault", self.comprobar(config.FICHERO)["bovedas"])
 
     def test_el_ejemplo_de_configuracion_local(self):
-        datos = self.comprobar("mother_hq.local.ejemplo.json")
+        datos = self.comprobar("bishop.local.ejemplo.json")
         self.assertTrue(datos["telegram"]["activo"])
         self.assertEqual(config.fusionar(config.CONF_DEF, datos)["claude"]["comando"], "claude")
 
     def test_el_ejemplo_no_se_confunde_con_la_configuracion_local_real(self):
-        self.assertNotEqual("mother_hq.local.ejemplo.json", config.FICHERO_LOCAL)
+        self.assertNotEqual("bishop.local.ejemplo.json", config.FICHERO_LOCAL)
         ignorado = (RAIZ_REPO / ".gitignore").read_text(encoding="utf-8").split()
         self.assertIn(config.FICHERO_LOCAL, ignorado)
-        self.assertNotIn("mother_hq.local.ejemplo.json", ignorado)
+        self.assertNotIn("bishop.local.ejemplo.json", ignorado)
 
     def test_el_ejemplo_no_lleva_secretos_ni_correos_reales(self):
-        texto = (RAIZ_REPO / "mother_hq.local.ejemplo.json").read_text(encoding="utf-8")
+        texto = (RAIZ_REPO / "bishop.local.ejemplo.json").read_text(encoding="utf-8")
         for correo in re.findall(r"[\w.+-]+@[\w-]+\.[\w.-]+", texto):
             self.assertTrue(correo.endswith("@example.com"), correo)
         self.assertNotRegex(texto, r"(?i)clave|password|token")

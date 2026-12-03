@@ -12,12 +12,12 @@ const YA_HAY = 'Ya hay una sesión de foco en marcha. Para la actual antes de em
 const ID_PRIMERA = 'Knowledge-vault/personal/tareas.md:5';
 
 const cuerpos = a => a.servidor.de('/api/foco', 'POST').map(l => l.cuerpo);
-const pedidosModelo = a => a.servidor.de('/api/madre', 'GET').length;
+const pedidosModelo = a => a.servidor.de('/api/panel', 'GET').length;
 const enlaceFoco = a => a.$('#dock .now a[href="#foco"]');
 const relojDock = a => { const e = a.$('#dockfoco'); return e ? e.textContent : null; };
 const botones = (a, clave, zona) => a.$$(`${zona} [data-${clave}]`).map(b => b.dataset[clave]);
 const histServidor = a => a.servidor.actual().foco.hist_hoy;
-const peticionesDatos = a => a.llamadasFetch.filter(l => /\/api\/(foco|habito|tarea|decidir|apunte|ollama|claude|madre)/.test(l.url));
+const peticionesDatos = a => a.llamadasFetch.filter(l => /\/api\/(foco|habito|tarea|decidir|apunte|ollama|claude|panel)/.test(l.url));
 
 /** Abre la vista Foco, elige (si se pide) una duración y pulsa Empezar. */
 async function empezar(a, preset) {
@@ -41,7 +41,7 @@ test('Empezar sin tarea elegida manda {accion, minutos}: la cuenta atrás arranc
   const s = a.servidor.activa();
   assert.deepEqual([s.t, s.ar, s.min, s.origen], ['Sesión libre', 'trabajo', 25, 'panel']);
   assert.equal(relojDock(a), '25:00');
-  assert.equal(a.doc.title, '25:00 · Madre CG');
+  assert.equal(a.doc.title, '25:00 · BISHOP');
   assert.deepEqual(botones(a, 'foco', '#app'), ['terminar', 'descartar']);
   assert.match(a.$('#app .fstage').textContent, /En marcha · sesión 2 de hoy/);
   assert.deepEqual(sinErrores(a), []);
@@ -185,7 +185,7 @@ test('iniciar con la red caída: se revierte, avisa y marca «Sin conexión»', 
   assert.equal(toast(a), ERROR_RED);
   assert.equal(a.leer('CONECTADO'), false);
   assert.equal(etiqueta(a), 'Sin conexión');
-  assert.equal(a.doc.title, 'Madre CG');
+  assert.equal(a.doc.title, 'BISHOP');
   assert.equal(a.servidor.activa(), null);
 });
 
@@ -204,7 +204,7 @@ test('terminar antes de 30 s no apunta nada y lo dice', async () => {
   assert.equal(histServidor(a).length, antes);
   assert.equal(a.servidor.activa(), null);
   assert.equal(a.eval('F.hist.length'), antes);
-  assert.equal(a.doc.title, 'Madre CG');
+  assert.equal(a.doc.title, 'BISHOP');
 });
 
 test('terminar apunta los minutos transcurridos, redondeados al más cercano', async () => {
@@ -250,7 +250,7 @@ test('descartar manda {accion:"descartar"}, no apunta nada y deja el dock en «F
   assert.equal(histServidor(a).length, antes);
   assert.equal(enlaceFoco(a).textContent.trim(), 'Foco');
   assert.equal(enlaceFoco(a).attrs.title, 'Foco (pomodoro)');
-  assert.equal(a.doc.title, 'Madre CG');
+  assert.equal(a.doc.title, 'BISHOP');
   assert.equal(a.$('#ftime').textContent, '25:00');
 });
 

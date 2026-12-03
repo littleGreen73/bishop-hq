@@ -1,4 +1,4 @@
-"""Línea de órdenes de Madre CG: `python -m mother_hq` y sus opciones."""
+"""Línea de órdenes de BISHOP: `python -m bishop` y sus opciones."""
 import argparse
 import json
 import shutil
@@ -12,7 +12,7 @@ from .servidor import servir
 
 
 def analizar(argv=None):
-    p = argparse.ArgumentParser(prog="mother_hq", description="Madre CG: centro de mando personal, en local.")
+    p = argparse.ArgumentParser(prog="bishop", description="BISHOP: centro de mando personal, en local.")
     modo = p.add_argument_group("qué hacer (sin nada: arranca el panel)")
     modo.add_argument("--estatico", action="store_true", help="escribe estado.js para abrir el panel sin servidor")
     modo.add_argument("--resumen", action="store_true", help="imprime el resumen corto del día")
@@ -28,7 +28,7 @@ def analizar(argv=None):
     rutas = p.add_argument_group("rutas")
     rutas.add_argument("--raiz", help="carpeta que contiene las bóvedas")
     rutas.add_argument("--datos", help="carpeta de datos propios (registro de decisiones)")
-    p.add_argument("--version", action="version", version="Madre CG " + __version__)
+    p.add_argument("--version", action="version", version="BISHOP " + __version__)
     return p.parse_args(argv)
 
 
@@ -57,7 +57,7 @@ def _diagnostico(ctx, probar):
 def ejecutar(ctx, a):
     if a.estatico:
         e = estado(ctx)
-        (ctx.aqui / "estado.js").write_text("window.MOTHER_HQ_ESTADO = " + json.dumps(e, ensure_ascii=False) + ";\n", encoding="utf-8")
+        (ctx.aqui / "estado.js").write_text("window.BISHOP_ESTADO = " + json.dumps(e, ensure_ascii=False) + ";\n", encoding="utf-8")
         print("estado.js escrito: %d tareas, %d proyectos, %d por decidir" % (len(e["tareas"]), len(e["proyectos"]), len(e["decidir"])))
         return 0
     if a.resumen:
@@ -82,7 +82,7 @@ def main(argv=None):
         if a.raiz or a.datos:
             print("No puedo arrancar: --demo trae sus propios datos y no se combina con --raiz ni --datos.", file=sys.stderr)
             return 2
-        tmp = tempfile.mkdtemp(prefix="mother-hq-demo-")
+        tmp = tempfile.mkdtemp(prefix="bishop-demo-")
         try:
             return ejecutar(demo.contexto(tmp), a)
         finally:

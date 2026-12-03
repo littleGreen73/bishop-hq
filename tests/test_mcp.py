@@ -3,7 +3,7 @@ import unittest
 from collections import Counter
 from unittest import mock
 
-from mother_hq import __version__, mcp, musica
+from bishop import __version__, mcp, musica
 
 from .ayuda import ApiFalsa, contexto_demo, contexto_vacio, instantanea
 
@@ -45,7 +45,7 @@ class TestProtocolo(unittest.TestCase):
     def test_initialize_describe_el_servidor(self):
         r = mcp.responder(self.ctx, msg("initialize", {"protocolVersion": "2025-06-18"}, id_="abc"))
         self.assertEqual((r["jsonrpc"], r["id"]), ("2.0", "abc"))
-        self.assertEqual(r["result"]["serverInfo"], {"name": "madre-cg", "version": __version__})
+        self.assertEqual(r["result"]["serverInfo"], {"name": "bishop", "version": __version__})
         self.assertEqual(r["result"]["capabilities"], {"tools": {}})
         self.assertTrue(r["result"]["instructions"])
 

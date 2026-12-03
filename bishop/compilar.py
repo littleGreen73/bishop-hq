@@ -11,7 +11,7 @@ PROMPT = """Eres el agente de la bóveda {boveda}. Lee AGENTS.md y aplica la ope
 
 {lista}
 
-Reglas para esta ejecución (vienen del panel Madre CG):
+Reglas para esta ejecución (vienen del panel BISHOP):
 - No muevas, renombres ni edites nada de raw/. Si AGENTS.md dice que clasifiques raw/inbox en subcarpetas, sáltate ese paso.
 - Cada nota que crees o actualices debe citar en `fuentes:` la ruta exacta de arriba (por ejemplo raw/inbox/x.md). Así el panel la da por compilada.
 - Antes de crear una nota, busca si ya existe y actualízala. No dupliques.
@@ -42,10 +42,10 @@ def lanzar(ctx, archivos):
     if not kb.is_dir():
         raise ValueError("no encuentro la bóveda %s" % c["conocimiento"])
     if not k.get("activo"):
-        raise ValueError("El puente de Claude está desactivado en mother_hq.json (claude.activo).")
+        raise ValueError("El puente de Claude está desactivado en bishop.json (claude.activo).")
     cmd = claude_cmd(k)
     if not cmd:
-        raise ValueError("No encuentro el comando claude. Pon la ruta completa en mother_hq.json (claude.comando).")
+        raise ValueError("No encuentro el comando claude. Pon la ruta completa en bishop.json (claude.comando).")
     pend = {x["archivo"] for x in conocimiento.boveda(ctx, kb)["pendientes"]}
     archivos = [a for a in (archivos or sorted(pend)) if a in pend]
     if not archivos:
@@ -79,7 +79,7 @@ def _esperar(ctx, proc, prompt, segundos, kb):
         proc.kill()
         proc.communicate()
         estado_f = "error"
-        salida = "Se pasó de %d min y lo he parado. Sube compilar.segundos en mother_hq.json." % (segundos // 60)
+        salida = "Se pasó de %d min y lo he parado. Sube compilar.segundos en bishop.json." % (segundos // 60)
     except Exception as e:
         estado_f, salida = "error", str(e)
     with ctx.candado_trabajo:

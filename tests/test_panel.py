@@ -1,13 +1,13 @@
-"""madre.modelo(): el JSON que pinta la pantalla principal. Cada regla se comprueba por separado; el conjunto, sobre la demo."""
+"""panel.modelo(): el JSON que pinta la pantalla principal. Cada regla se comprueba por separado; el conjunto, sobre la demo."""
 import copy
 import json
 import os
 import unittest
 from datetime import date, datetime, timedelta
 
-from mother_hq import datos, madre, registro
-from mother_hq import tareas as casillas
-from mother_hq.estado import estado_cache
+from bishop import datos, panel, registro
+from bishop import tareas as casillas
+from bishop.estado import estado_cache
 
 from .ayuda import HOY, Reloj, contexto_demo, contexto_vacio, escribir, instantanea
 
@@ -130,12 +130,12 @@ class TestAreaDeTipo(unittest.TestCase):
                  "Finanzas": "finanzas", "Financiero": "finanzas", "Personal": "personal"}
         for tipo, area in casos.items():
             with self.subTest(tipo=tipo):
-                self.assertEqual(madre.area_de_tipo(tipo), area)
+                self.assertEqual(panel.area_de_tipo(tipo), area)
 
     def test_lo_demas_es_trabajo_y_no_basta_con_que_la_palabra_aparezca_por_dentro(self):
         for tipo in ("proyecto", "", None, "Software", "Recursos humanos", "Discurso"):
             with self.subTest(tipo=tipo):
-                self.assertEqual(madre.area_de_tipo(tipo), "trabajo")
+                self.assertEqual(panel.area_de_tipo(tipo), "trabajo")
 
 
 class TestTareas(unittest.TestCase):
@@ -146,7 +146,7 @@ class TestTareas(unittest.TestCase):
 
     def etiquetas(self, hoy, *fechas):
         ctx = self.libre("".join("- [ ] Tarea %d 📅 %s\n" % (i, f) for i, f in enumerate(fechas)), hoy=hoy)
-        return {t["due"]: (t["col"], t["d"]) for t in madre.modelo(ctx)["tareas"]}
+        return {t["due"]: (t["col"], t["d"]) for t in panel.modelo(ctx)["tareas"]}
 
     def test_columna_y_etiqueta_en_un_miercoles(self):
         self.assertEqual(
@@ -166,12 +166,12 @@ class TestTareas(unittest.TestCase):
     def test_se_ordenan_por_columna_y_dia(self):
         ctx = self.libre("- [ ] Cinco 📅 2026-12-15\n- [ ] Tres 📅 2026-11-06\n- [ ] Uno 📅 2026-10-30\n"
                          "- [ ] Cuatro 📅 2026-11-09\n- [ ] Dos 📅 2026-11-04\n")
-        t = madre.modelo(ctx)["tareas"]
+        t = panel.modelo(ctx)["tareas"]
         self.assertEqual([(x["x"], x["col"]) for x in t], [("Uno", "v"), ("Dos", "h"), ("Tres", "s"), ("Cuatro", "a"), ("Cinco", "a")])
 
     def test_la_tarjeta_de_una_casilla(self):
         ctx = self.libre("# Tareas\n\n- [ ] Enviar informe #trabajo #voz 📅 2026-11-04\n")
-        t, = madre.modelo(ctx)["tareas"]
+        t, = panel.modelo(ctx)["tareas"]
         self.assertEqual(t, {
             "id": "Libre-vault/tareas.md:2", "x": "Enviar informe", "p": "Tareas", "d": "hoy", "col": "h", "ar": "trabajo", "min": 25,
             "voz": True, "due": "2026-11-04", "hecha": False, "archivo": "Libre-vault/tareas.md", "linea": 2,
@@ -186,7 +186,7 @@ class TestTareas(unittest.TestCase):
         escribir(libre, "salud/diario.md", "- [ ] En su carpeta 📅 2026-11-04\n- [ ] La etiqueta manda #estudio 📅 2026-11-04\n")
         escribir(faro, "notas.md", "- [ ] Del proyecto 📅 2026-11-04\n")
         escribir(faro, "salud/rutina.md", "- [ ] Carpeta dentro del proyecto 📅 2026-11-04\n")
-        t = {x["x"]: x for x in madre.modelo(ctx)["tareas"] if not x.get("ro")}
+        t = {x["x"]: x for x in panel.modelo(ctx)["tareas"] if not x.get("ro")}
         self.assertEqual({x: (v["ar"], v["p"]) for x, v in t.items()}, {
             "Sin etiqueta": ("personal", "Tareas"), "Con alias": ("cliente", "Tareas"), "Con mayúsculas": ("salud", "Tareas"),
             "Por voz": ("personal", "Tareas"), "Etiqueta rara": ("personal", "Tareas"), "En su carpeta": ("salud", "Salud"),
@@ -197,32 +197,32 @@ class TestTareas(unittest.TestCase):
     def test_lo_hecho_hoy_se_queda_y_lo_anterior_se_va(self):
         ctx = self.libre("- [x] Hecha hoy 📅 2026-11-03 ✅ 2026-11-04\n- [x] Hecha ayer 📅 2026-11-04 ✅ 2026-11-03\n"
                          "- [x] Hecha sin sello 📅 2026-11-04\n- [ ] Pendiente 📅 2026-11-04\n")
-        m = madre.modelo(ctx)
+        m = panel.modelo(ctx)
         self.assertEqual([(t["x"], t["col"], t["hecha"]) for t in m["tareas"]], [("Hecha hoy", "v", True), ("Pendiente", "h", False)])
         self.assertEqual(m["hechas_hoy"], [m["tareas"][0]["id"]])
 
     def test_marcar_una_casilla_la_deja_hecha_hoy(self):
         ctx = self.libre("- [ ] Llamar 📅 2026-11-04\n")
-        t = madre.modelo(ctx)["tareas"][0]
+        t = panel.modelo(ctx)["tareas"][0]
         casillas.alternar(ctx, t["archivo"], t["linea"], t["texto"])
-        m = madre.modelo(ctx, forzar=True)
+        m = panel.modelo(ctx, forzar=True)
         self.assertEqual((m["hechas_hoy"], m["tareas"][0]["hecha"], m["puntuacion"]["tareas"]), ([t["id"]], True, 8))
 
     def test_las_tareas_propias_entran_con_su_forma(self):
         ctx = contexto_vacio(self)
-        propios(ctx, tareas=[propia(1, "Escribir el informe", p="Roboti", ar="trabajo", min=40, due=iso(0), voz=True),
+        propios(ctx, tareas=[propia(1, "Escribir el informe", p="BISHOP", ar="trabajo", min=40, due=iso(0), voz=True),
                              propia(2, "Sin día")])
-        t = {x["id"]: x for x in madre.modelo(ctx)["tareas"]}
-        self.assertEqual(t["u-1"], {"id": "u-1", "x": "Escribir el informe", "p": "Roboti", "d": "hoy", "col": "h", "ar": "trabajo",
+        t = {x["id"]: x for x in panel.modelo(ctx)["tareas"]}
+        self.assertEqual(t["u-1"], {"id": "u-1", "x": "Escribir el informe", "p": "BISHOP", "d": "hoy", "col": "h", "ar": "trabajo",
                                     "min": 40, "voz": True, "due": iso(0), "hecha": False, "propia": True})
-        self.assertEqual(t["u-2"], {"id": "u-2", "x": "Sin día", "p": "Madre CG", "d": "—", "col": "a", "ar": "personal", "min": 25,
+        self.assertEqual(t["u-2"], {"id": "u-2", "x": "Sin día", "p": "BISHOP", "d": "—", "col": "a", "ar": "personal", "min": 25,
                                     "voz": False, "due": "", "hecha": False, "propia": True})
 
     def test_las_propias_hechas_siguen_la_misma_regla_que_las_casillas(self):
         ctx = contexto_vacio(self)
         propios(ctx, tareas=[propia(1, "Hoy", hecha=True, hecha_en=iso(0)), propia(2, "Ayer", hecha=True, hecha_en=iso(-1)),
                              propia(3, "Sin día", hecha=True)])
-        m = madre.modelo(ctx)
+        m = panel.modelo(ctx)
         self.assertEqual([t["x"] for t in m["tareas"]], ["Hoy"])
         self.assertEqual(m["hechas_hoy"], ["u-1"])
 
@@ -231,7 +231,7 @@ class TestTareas(unittest.TestCase):
         proyecto(ctx)
         escribir(ctx.raiz / "Libre-vault", "tareas.md", "- [ ] Casilla de hoy 📅 2026-11-04\n")
         propios(ctx, tareas=[propia(1, "Propia sin día"), propia(2, "Propia de hoy", due=iso(0))])
-        t = madre.modelo(ctx)["tareas"]
+        t = panel.modelo(ctx)["tareas"]
         self.assertEqual([x["x"] for x in t[:3]], ["Casilla de hoy", "Propia de hoy", "Propia sin día"])
         self.assertTrue(all(x.get("ro") for x in t[3:]))
         self.assertEqual(len(t), 3 + 6)
@@ -239,7 +239,7 @@ class TestTareas(unittest.TestCase):
     def test_las_tareas_de_la_factoria_van_de_solo_lectura_y_con_su_estado(self):
         ctx = contexto_vacio(self)
         proyecto(ctx)
-        filas = madre.modelo(ctx)["tareas"]
+        filas = panel.modelo(ctx)["tareas"]
         self.assertEqual([(t["id"], t["x"], t["est"], t["d"]) for t in filas], [
             ("Proy-vault/factoria/tasks/blocked/T-003-tres.md#T-003", "Tercera tarea", "bloqueada", "bloqueada"),
             ("Proy-vault/factoria/tasks/pending/T-001-uno.md#T-001", "Primera tarea", "pendiente", "T-001"),
@@ -257,11 +257,11 @@ class TestTareas(unittest.TestCase):
     def test_lo_hecho_de_la_factoria_no_sale_en_la_lista(self):
         ctx = contexto_vacio(self)
         proyecto(ctx)
-        self.assertNotIn("Cuarta tarea", [t["x"] for t in madre.modelo(ctx)["tareas"]])
-        self.assertNotIn("Cerrar el sprint", [t["x"] for t in madre.modelo(ctx)["tareas"]])
+        self.assertNotIn("Cuarta tarea", [t["x"] for t in panel.modelo(ctx)["tareas"]])
+        self.assertNotIn("Cerrar el sprint", [t["x"] for t in panel.modelo(ctx)["tareas"]])
 
     def test_los_ids_no_se_repiten_ni_con_dos_proyectos_iguales(self):
-        m = madre.modelo(contexto_demo(self))
+        m = panel.modelo(contexto_demo(self))
         ids = [t["id"] for t in m["tareas"]]
         self.assertEqual(len(ids), len(set(ids)))
         self.assertTrue(any(i.endswith("#Tú~2") for i in ids))
@@ -278,32 +278,32 @@ class TestAhora(unittest.TestCase):
     def test_primero_lo_vencido_y_lo_mas_antiguo_antes(self):
         ctx = self.contexto("- [ ] Vencida ayer 📅 2026-11-03\n- [ ] Vencida vieja 📅 2026-10-30\n- [ ] Para hoy 📅 2026-11-04\n",
                             [propia(1, "Propia de hoy", due=iso(0))])
-        m = madre.modelo(ctx)
+        m = panel.modelo(ctx)
         a = m["ahora"]
         self.assertEqual((a["tarea"]["x"], a["pendientes"]), ("Vencida vieja", 4))
         self.assertEqual(a["motivo"], "Está vencida desde el 30 oct. Quitártela ahora libera el resto del día.")
         self.assertIn(a["tarea"]["id"], [t["id"] for t in m["tareas"]])
 
     def test_sin_vencidas_toca_lo_de_hoy(self):
-        a = madre.modelo(self.contexto("- [ ] Para hoy 📅 2026-11-04\n- [ ] Para el viernes 📅 2026-11-06\n"))["ahora"]
+        a = panel.modelo(self.contexto("- [ ] Para hoy 📅 2026-11-04\n- [ ] Para el viernes 📅 2026-11-06\n"))["ahora"]
         self.assertEqual((a["tarea"]["x"], a["pendientes"]), ("Para hoy", 1))
         self.assertEqual(a["motivo"], "Es para hoy y es lo siguiente de tu plan.")
 
     def test_marcar_la_primera_pasa_a_la_siguiente(self):
         ctx = self.contexto("- [ ] Vencida vieja 📅 2026-10-30\n- [ ] Vencida ayer 📅 2026-11-03\n")
-        t = madre.modelo(ctx)["tareas"][0]
+        t = panel.modelo(ctx)["tareas"][0]
         casillas.alternar(ctx, t["archivo"], t["linea"], t["texto"])
-        a = madre.modelo(ctx, forzar=True)["ahora"]
+        a = panel.modelo(ctx, forzar=True)["ahora"]
         self.assertEqual((a["tarea"]["x"], a["pendientes"]), ("Vencida ayer", 1))
 
     def test_las_propias_tambien_cuentan_y_al_marcarlas_dejan_de_tocar(self):
         ctx = self.contexto("", [propia(1, "Propia de hoy", due=iso(0))])
-        self.assertEqual(madre.modelo(ctx)["ahora"]["tarea"]["id"], "u-1")
+        self.assertEqual(panel.modelo(ctx)["ahora"]["tarea"]["id"], "u-1")
         datos.tarea_hecha(ctx, "u-1", True)
-        self.assertIsNone(madre.modelo(ctx)["ahora"]["tarea"])
+        self.assertIsNone(panel.modelo(ctx)["ahora"]["tarea"])
 
     def test_sin_nada_pendiente_lo_dice(self):
-        self.assertEqual(madre.modelo(contexto_vacio(self))["ahora"], {
+        self.assertEqual(panel.modelo(contexto_vacio(self))["ahora"], {
             "tarea": None, "pendientes": 0,
             "motivo": "Nada pendiente para hoy. Buen momento para avanzar en la factoría o revisar Decidir."})
 
@@ -311,28 +311,28 @@ class TestAhora(unittest.TestCase):
         ctx = contexto_vacio(self, bovedas=("Proy-vault", "Libre-vault"))
         proyecto(ctx)
         escribir(ctx.raiz / "Libre-vault", "tareas.md", "- [ ] Para el viernes 📅 2026-11-06\n")
-        self.assertEqual(madre.modelo(ctx)["ahora"]["pendientes"], 0)
+        self.assertEqual(panel.modelo(ctx)["ahora"]["pendientes"], 0)
 
     def test_la_tarea_de_ahora_es_una_copia(self):
-        m = madre.modelo(self.contexto("- [ ] Para hoy 📅 2026-11-04\n"))
+        m = panel.modelo(self.contexto("- [ ] Para hoy 📅 2026-11-04\n"))
         m["ahora"]["tarea"]["x"] = "cambiada"
         self.assertEqual(m["tareas"][0]["x"], "Para hoy")
 
     def test_en_la_demo_toca_lo_mas_antiguo_que_esta_vencido(self):
-        a = madre.modelo(contexto_demo(self))["ahora"]
+        a = panel.modelo(contexto_demo(self))["ahora"]
         self.assertEqual((a["tarea"]["x"], a["tarea"]["col"], a["pendientes"]), ("Renovar el carné de la biblioteca", "v", 4))
         self.assertEqual(a["motivo"], "Está vencida desde el 30 oct. Quitártela ahora libera el resto del día.")
 
 
 class TestHabitos(unittest.TestCase):
     def test_los_habitos_de_la_demo_traen_racha_hoy_y_mes(self):
-        h = madre.modelo(contexto_demo(self))["habitos"]
+        h = panel.modelo(contexto_demo(self))["habitos"]
         self.assertEqual([(x["id"], x["racha"], x["hoy"], x["mes"]) for x in h],
                          [(1, 2, False, 16), (2, 5, False, 10), (3, 1, False, 6), (4, 4, True, 4), (5, 2, False, 5), (6, 0, False, 4)])
         self.assertEqual([x["ar"] for x in h], ["salud", "salud", "estudio", "trabajo", "personal", "cliente"])
 
     def test_solo_el_de_entreno_lleva_la_marca_y_su_meta(self):
-        h = madre.modelo(contexto_demo(self))["habitos"]
+        h = panel.modelo(contexto_demo(self))["habitos"]
         self.assertEqual([x["id"] for x in h if x.get("entreno")], [1])
         self.assertEqual(sorted(h[0]), ["ar", "entreno", "hoy", "id", "mes", "meta_semana", "n", "racha"])
         self.assertEqual(h[0]["meta_semana"], 4)
@@ -341,18 +341,18 @@ class TestHabitos(unittest.TestCase):
     def test_marcar_un_habito_se_ve_al_instante(self):
         ctx = contexto_demo(self)
         datos.habito_marcar(ctx, 1, True)
-        h = madre.modelo(ctx)["habitos"][0]
+        h = panel.modelo(ctx)["habitos"][0]
         self.assertEqual((h["hoy"], h["racha"], h["mes"]), (True, 3, 17))
 
     def test_sin_fichero_propio_salen_los_seis_por_defecto(self):
-        h = madre.modelo(contexto_vacio(self))["habitos"]
+        h = panel.modelo(contexto_vacio(self))["habitos"]
         self.assertEqual([(x["id"], x["n"], x["ar"]) for x in h], list(datos.HABITOS_DEF))
         self.assertEqual([(x["racha"], x["hoy"], x["mes"]) for x in h], [(0, False, 0)] * 6)
 
 
 class TestFoco(unittest.TestCase):
     def test_la_demo_trae_la_sesion_de_hoy(self):
-        self.assertEqual(madre.modelo(contexto_demo(self))["foco"], {
+        self.assertEqual(panel.modelo(contexto_demo(self))["foco"], {
             "hist_hoy": [{"t": "Planificar el día", "ar": "trabajo", "min": 25, "h": "07:45"}], "activo": None,
             "min_hoy": 25, "sesiones_hoy": 1})
 
@@ -360,13 +360,13 @@ class TestFoco(unittest.TestCase):
         ctx = contexto_demo(self)
         reloj = Reloj(ctx)
         datos.foco_iniciar(ctx, "Escribir informe", "trabajo", 25)
-        f = madre.modelo(ctx)["foco"]
+        f = panel.modelo(ctx)["foco"]
         self.assertEqual((f["activo"]["t"], f["activo"]["min"], f["activo"]["restante"]), ("Escribir informe", 25, 1500))
         self.assertEqual((f["min_hoy"], f["sesiones_hoy"]), (25, 1))
         reloj.avanzar(minutes=10)
-        self.assertEqual(madre.modelo(ctx)["foco"]["activo"]["restante"], 900)
+        self.assertEqual(panel.modelo(ctx)["foco"]["activo"]["restante"], 900)
         reloj.avanzar(minutes=16)
-        f = madre.modelo(ctx)["foco"]
+        f = panel.modelo(ctx)["foco"]
         self.assertIsNone(f["activo"])
         self.assertEqual([(s["t"], s["h"]) for s in f["hist_hoy"]], [("Planificar el día", "07:45"), ("Escribir informe", "10:25")])
         self.assertEqual((f["min_hoy"], f["sesiones_hoy"]), (50, 2))
@@ -377,7 +377,7 @@ class TestFoco(unittest.TestCase):
         propios(ctx, foco={"hist": [], "activo": {"t": "Leer", "ar": "estudio", "min": 25, "ini": iso(0) + "T08:00:00",
                                                   "fin": iso(0) + "T08:25:00"}})
         antes = instantanea(ctx.datos)
-        f = madre.modelo(ctx)["foco"]
+        f = panel.modelo(ctx)["foco"]
         self.assertEqual((f["activo"], f["hist_hoy"]), (None, [{"t": "Leer", "ar": "estudio", "min": 25, "h": "08:25"}]))
         self.assertEqual(instantanea(ctx.datos), antes)
 
@@ -385,7 +385,7 @@ class TestFoco(unittest.TestCase):
         ctx = contexto_demo(self)
         Reloj(ctx)
         datos.foco_iniciar(ctx, "Desde el móvil", minutos=25, origen="telegram", chat=4242)
-        activo = madre.modelo(ctx)["foco"]["activo"]
+        activo = panel.modelo(ctx)["foco"]["activo"]
         self.assertEqual((activo["t"], activo["origen"], activo["restante"]), ("Desde el móvil", "telegram", 1500))
         self.assertNotIn("chat", activo)
         self.assertEqual(datos.cargar(ctx)["foco"]["activo"]["chat"], 4242)
@@ -393,18 +393,18 @@ class TestFoco(unittest.TestCase):
     def test_solo_cuenta_lo_de_hoy(self):
         ctx = contexto_vacio(self)
         propios(ctx, foco={"hist": [sesion(iso(-1), 60), sesion(iso(0), 20, "08:00")], "activo": None})
-        f = madre.modelo(ctx)["foco"]
+        f = panel.modelo(ctx)["foco"]
         self.assertEqual((f["min_hoy"], f["sesiones_hoy"], [s["h"] for s in f["hist_hoy"]]), (20, 1, ["08:00"]))
 
 
 class TestPuntuacion(unittest.TestCase):
     def test_la_de_la_demo(self):
-        self.assertEqual(madre.modelo(contexto_demo(self))["puntuacion"], {"total": 20, "tareas": 8, "foco": 8, "hab": 4, "ent": 0})
+        self.assertEqual(panel.modelo(contexto_demo(self))["puntuacion"], {"total": 20, "tareas": 8, "foco": 8, "hab": 4, "ent": 0})
 
     def test_marcar_el_entreno_suma_el_habito_y_los_diez_del_entreno(self):
         ctx = contexto_demo(self)
         datos.habito_marcar(ctx, 1, True)
-        self.assertEqual(madre.modelo(ctx)["puntuacion"], {"total": 34, "tareas": 8, "foco": 8, "hab": 8, "ent": 10})
+        self.assertEqual(panel.modelo(ctx)["puntuacion"], {"total": 34, "tareas": 8, "foco": 8, "hab": 8, "ent": 10})
 
     def test_cada_parte_tiene_su_tope(self):
         ctx = contexto_vacio(self)
@@ -412,19 +412,19 @@ class TestPuntuacion(unittest.TestCase):
                 foco={"hist": [sesion(iso(0), 120), sesion(iso(0), 60)], "activo": None})
         for i in range(1, 7):
             datos.habito_marcar(ctx, i, True)
-        self.assertEqual(madre.modelo(ctx)["puntuacion"], {"total": 100, "tareas": 40, "foco": 30, "hab": 20, "ent": 10})
+        self.assertEqual(panel.modelo(ctx)["puntuacion"], {"total": 100, "tareas": 40, "foco": 30, "hab": 20, "ent": 10})
 
     def test_el_foco_suma_un_punto_por_cada_tres_minutos_redondeando(self):
         for minutos, puntos in ((1, 0), (2, 1), (4, 1), (5, 2), (8, 3), (90, 30)):
             with self.subTest(minutos=minutos):
                 ctx = contexto_vacio(self)
                 propios(ctx, foco={"hist": [sesion(iso(0), minutos)], "activo": None})
-                self.assertEqual(madre.modelo(ctx)["puntuacion"]["foco"], puntos)
+                self.assertEqual(panel.modelo(ctx)["puntuacion"]["foco"], puntos)
 
     def test_el_entreno_solo_cuenta_si_es_el_habito_marcado_como_tal(self):
         ctx = contexto_vacio(self)
         datos.habito_marcar(ctx, 2, True)
-        self.assertEqual(madre.modelo(ctx)["puntuacion"], {"total": 4, "tareas": 0, "foco": 0, "hab": 4, "ent": 0})
+        self.assertEqual(panel.modelo(ctx)["puntuacion"], {"total": 4, "tareas": 0, "foco": 0, "hab": 4, "ent": 0})
 
 
 SEMANA_TAREAS = [
@@ -451,7 +451,7 @@ class TestSemana(unittest.TestCase):
         return ctx
 
     def semana(self, ctx):
-        return madre.modelo(ctx)["semana"]
+        return panel.modelo(ctx)["semana"]
 
     def test_los_dias_cerrados_traen_lo_previsto_lo_hecho_y_la_puntuacion(self):
         s = self.semana(self.historia())
@@ -546,7 +546,7 @@ class TestEventos(unittest.TestCase):
                                   propia(2, "Propia hecha", due=iso(2), hecha=True, hecha_en=iso(0)), propia(3, "Propia sin día")])
 
     def test_cada_evento_lleva_el_area_de_lo_que_sea(self):
-        self.assertEqual(madre.modelo(self.ctx)["eventos"], {
+        self.assertEqual(panel.modelo(self.ctx)["eventos"], {
             "2026-10-04": [["Proyecto Faro · fin de Fase 1: MVP", "todo el día", "cliente"]],
             "2026-11-05": [["Reunión con Ana", "09:30", "personal"]],
             "2026-11-06": [["Revisión médica", "tarea", "salud"], ["Propia con día", "tarea", "trabajo"]],
@@ -557,11 +557,11 @@ class TestEventos(unittest.TestCase):
     def test_el_area_de_una_fase_es_la_del_tipo_de_su_proyecto(self):
         with_tipo = STATUS.replace("**Tipo:** Cliente", "**Tipo:** Salud")
         escribir(self.ctx.raiz / "Proy-vault", "00_STATUS_CLIENTE.md", with_tipo)
-        ev = madre.modelo(self.ctx, forzar=True)["eventos"]
+        ev = panel.modelo(self.ctx, forzar=True)["eventos"]
         self.assertEqual(ev["2026-11-24"][1], ["Proyecto Faro · fin de Fase 2: Integraciones", "todo el día", "salud"])
 
     def test_en_la_demo_todas_las_areas_existen(self):
-        ev = madre.modelo(contexto_demo(self))["eventos"]
+        ev = panel.modelo(contexto_demo(self))["eventos"]
         self.assertEqual(len(ev), 19)
         self.assertTrue(all(ar in datos.AREAS for lista in ev.values() for _, _, ar in lista))
         self.assertEqual([x for x in ev["2026-11-04"] if x[1] == "tarea"],
@@ -570,14 +570,14 @@ class TestEventos(unittest.TestCase):
 
 class TestProyectos(unittest.TestCase):
     def test_los_proyectos_de_la_demo(self):
-        p = madre.modelo(contexto_demo(self))["proyectos"]
+        p = panel.modelo(contexto_demo(self))["proyectos"]
         self.assertEqual([(x["n"], x["id"], x["a"], x["ar"], x["hace"], x["dias"], x["sig"], x["w"]) for x in p], [
             ("Proyecto Faro", "Hodie-vault", "Cliente", "cliente", "ayer", 1, "Integración con el ERP del cliente", 60),
             ("Software Factory", "Software-Factory-vault", "proyecto", "trabajo", "hace 2 días", 2, "", 0),
             ("Proyecto Ámbar", "Criba-vault", "Personal", "personal", "hace 9 días", 9, "T-003 Pantalla de búsqueda rápida", 35)])
 
     def test_un_proyecto_lleva_exactamente_lo_que_pinta_la_pantalla(self):
-        p = madre.modelo(contexto_demo(self))["proyectos"][0]
+        p = panel.modelo(contexto_demo(self))["proyectos"][0]
         self.assertEqual(sorted(p), ["a", "adr", "ar", "b", "c", "dias", "f", "hace", "hitos", "id", "n", "repo", "sig", "tareas", "w"])
         self.assertEqual([h[1] for h in p["hitos"]], ["hecho", "ahora", "próximo"])
         self.assertEqual(p["repo"], "github.com/ejemplo/faro")
@@ -586,51 +586,51 @@ class TestProyectos(unittest.TestCase):
         ctx = contexto_vacio(self)
         b = proyecto(ctx)
         escribir(b, "factoria/BITACORA.md", "# Bitácora\n\n## [2026-11-04] - Hoy se cierra\n")
-        p, = madre.modelo(ctx)["proyectos"]
+        p, = panel.modelo(ctx)["proyectos"]
         self.assertEqual((p["hace"], p["dias"], p["c"]), ("hoy", 0, "Hoy se cierra"))
 
     def test_un_proyecto_sin_tocar_cuenta_los_dias(self):
         ctx = contexto_vacio(self)
         b = proyecto(ctx)
         escribir(b, "00_STATUS_CLIENTE.md", STATUS.replace("2026-11-03", "2026-10-25"))
-        p, = madre.modelo(ctx)["proyectos"]
+        p, = panel.modelo(ctx)["proyectos"]
         self.assertEqual((p["hace"], p["dias"]), ("hace 10 días", 10))
 
     def test_lo_siguiente_es_la_primera_tarea_abierta(self):
         ctx = contexto_vacio(self)
         proyecto(ctx)
-        p, = madre.modelo(ctx)["proyectos"]
+        p, = panel.modelo(ctx)["proyectos"]
         self.assertTrue(p["tareas"])
         self.assertEqual(p["sig"], p["tareas"][0])
 
     def test_sin_ninguna_fecha_no_se_inventa_nada(self):
         base = {"id": "x-vault", "n": "X", "a": "proyecto", "f": "", "w": 0, "repo": "—", "b": "x-vault", "c": "", "hace": "",
                 "bitacora": [], "tareas": [], "hitos": [], "adr": []}
-        p, = madre._proyectos({"proyectos": [base]}, HOY)
+        p, = panel._proyectos({"proyectos": [base]}, HOY)
         self.assertEqual((p["hace"], p["dias"], p["sig"], p["ar"]), ("sin fecha", 0, "", "trabajo"))
 
     def test_estancado_son_siete_dias_sin_tocar_salvo_que_este_en_pausa(self):
         for fase, dias, esperado in (("Fase 1", 6, False), ("Fase 1", 7, True), ("Fase 1", 30, True), ("", 9, True),
                                      ("Pausado", 30, False), ("Pausado", 0, False), ("Fase 1", 0, False)):
             with self.subTest(fase=fase, dias=dias):
-                self.assertIs(madre.estancado({"f": fase, "dias": dias}), esperado)
-        self.assertEqual(madre.DIAS_ESTANCADO, 7)
+                self.assertIs(panel.estancado({"f": fase, "dias": dias}), esperado)
+        self.assertEqual(panel.DIAS_ESTANCADO, 7)
 
     def test_en_la_demo_solo_Ambar_esta_estancado(self):
-        p = madre.modelo(contexto_demo(self))["proyectos"]
-        self.assertEqual([x["n"] for x in p if madre.estancado(x)], ["Proyecto Ámbar"])
+        p = panel.modelo(contexto_demo(self))["proyectos"]
+        self.assertEqual([x["n"] for x in p if panel.estancado(x)], ["Proyecto Ámbar"])
 
 
 class TestCorreo(unittest.TestCase):
     def test_sin_configurar_no_hay_correo_y_dice_por_que(self):
-        self.assertEqual(madre.modelo(contexto_vacio(self))["correo"],
+        self.assertEqual(panel.modelo(contexto_vacio(self))["correo"],
                          {"ok": False, "no_leidos": 0, "motivo": "sin configurar", "triado": False, "items": []})
 
     def test_cada_correo_lleva_la_forma_de_la_bandeja_de_entrada(self):
         ctx = contexto_vacio(self)
         f = escribir(ctx.raiz.parent, "correos.json", json.dumps(CORREOS))
         ctx.conf["gmail"] = {"activo": True, "archivo": str(f)}
-        c = madre.modelo(ctx)["correo"]
+        c = panel.modelo(ctx)["correo"]
         self.assertEqual((c["ok"], c["no_leidos"], c["triado"]), (True, 5, False))
         self.assertEqual([m["id"] for m in c["items"]], [1, 2, 3, 4, 5])
         self.assertEqual(c["items"][0], {"id": 1, "m": "v", "de": "Hoy con hora", "as": "A", "r": "", "h": "08:15", "hist": "", "b": ""})
@@ -639,12 +639,12 @@ class TestCorreo(unittest.TestCase):
     def test_un_fichero_roto_explica_el_motivo(self):
         ctx = contexto_vacio(self)
         ctx.conf["gmail"] = {"activo": True, "archivo": str(ctx.raiz.parent / "no-existe.json")}
-        c = madre.modelo(ctx)["correo"]
+        c = panel.modelo(ctx)["correo"]
         self.assertEqual((c["ok"], c["items"]), (False, []))
         self.assertIn("no-existe.json", c["motivo"])
 
     def test_en_la_demo_los_de_hoy_traen_su_hora_y_los_de_antes_su_dia(self):
-        c = madre.modelo(contexto_demo(self))["correo"]
+        c = panel.modelo(contexto_demo(self))["correo"]
         self.assertEqual((c["ok"], c["no_leidos"], len(c["items"])), (True, 9, 6))
         self.assertEqual([m["h"] for m in c["items"]], ["08:42", "07:15", "ayer", "ayer", "2 nov", "1 nov"])
 
@@ -655,14 +655,14 @@ class TestStats(unittest.TestCase):
         conocimiento(self.ctx)
 
     def test_el_embudo_pasa_a_las_cifras_de_la_pantalla(self):
-        s = madre.modelo(self.ctx)["stats"]
+        s = panel.modelo(self.ctx)["stats"]
         self.assertEqual(s["conocimiento"], {"captado": 3, "revisado": 1, "util": 1, "wiki": 3, "descartado": 0, "hoy": 1,
                                              "pendientes": 2, "prompts": 0, "repos": 0})
         self.assertEqual(s["bandeja"], {"captados": 3, "utiles": 1, "por_revisar": 2, "descartados": 0})
 
     def test_lo_descartado_sale_de_los_pendientes_y_no_cuenta_como_util(self):
         registro.apuntar(self.ctx, accion="raw_descartado", archivo="Kb-vault/raw/inbox/idea.md")
-        s = madre.modelo(self.ctx, forzar=True)["stats"]
+        s = panel.modelo(self.ctx, forzar=True)["stats"]
         self.assertEqual(s["conocimiento"], {"captado": 3, "revisado": 2, "util": 1, "wiki": 3, "descartado": 1, "hoy": 0,
                                              "pendientes": 1, "prompts": 0, "repos": 0})
         self.assertEqual(s["bandeja"], {"captados": 3, "utiles": 1, "por_revisar": 1, "descartados": 1})
@@ -670,10 +670,10 @@ class TestStats(unittest.TestCase):
     def test_descartar_dos_veces_lo_mismo_cuenta_una(self):
         for _ in range(2):
             registro.apuntar(self.ctx, accion="raw_descartado", archivo="Kb-vault/raw/inbox/idea.md")
-        self.assertEqual(madre.modelo(self.ctx, forzar=True)["stats"]["conocimiento"]["descartado"], 1)
+        self.assertEqual(panel.modelo(self.ctx, forzar=True)["stats"]["conocimiento"]["descartado"], 1)
 
     def test_las_cifras_de_la_demo(self):
-        s = madre.modelo(contexto_demo(self))["stats"]
+        s = panel.modelo(contexto_demo(self))["stats"]
         self.assertEqual(s["conocimiento"], {"captado": 17, "revisado": 11, "util": 10, "wiki": 9, "descartado": 1, "hoy": 0,
                                              "pendientes": 6, "prompts": 5, "repos": 2})
         self.assertEqual(s["bandeja"], {"captados": 17, "utiles": 10, "por_revisar": 6, "descartados": 1})
@@ -685,7 +685,7 @@ class TestNotas(unittest.TestCase):
         propios(ctx, notas=[{"id": "n1", "t": "Primera", "c": "2026-11-01T09:00", "ar": "trabajo"},
                             {"id": "n2", "t": "Tercera", "c": "2026-11-03T18:20", "ar": "salud"},
                             {"id": "n3", "t": "Segunda", "c": "2026-11-02T08:00"}])
-        n = madre.modelo(ctx)["notas"]
+        n = panel.modelo(ctx)["notas"]
         self.assertEqual([(x["id"], x["ar"]) for x in n], [("n2", "salud"), ("n3", "personal"), ("n1", "trabajo")])
         self.assertEqual(n[0], {"id": "n2", "t": "Tercera", "ar": "salud", "c": "2026-11-03T18:20"})
 
@@ -695,10 +695,10 @@ class TestNotas(unittest.TestCase):
         datos.nota_nueva(ctx, "Primera idea", "estudio")
         reloj.avanzar(minutes=5)
         datos.nota_nueva(ctx, "Segunda idea")
-        self.assertEqual([(n["t"], n["ar"]) for n in madre.modelo(ctx)["notas"]], [("Segunda idea", "personal"), ("Primera idea", "estudio")])
+        self.assertEqual([(n["t"], n["ar"]) for n in panel.modelo(ctx)["notas"]], [("Segunda idea", "personal"), ("Primera idea", "estudio")])
 
     def test_las_de_la_demo(self):
-        n = madre.modelo(contexto_demo(self))["notas"]
+        n = panel.modelo(contexto_demo(self))["notas"]
         self.assertEqual([x["id"] for x in n], ["ndemo05", "ndemo03", "ndemo04", "ndemo02", "ndemo01", "ndemo06"])
 
 
@@ -707,32 +707,32 @@ class TestCache(unittest.TestCase):
         ctx = contexto_vacio(self, bovedas=("Libre-vault",))
         tareas = ctx.raiz / "Libre-vault"
         escribir(tareas, "tareas.md", "- [ ] Una 📅 2026-11-04\n")
-        self.assertEqual([t["x"] for t in madre.modelo(ctx)["tareas"]], ["Una"])
+        self.assertEqual([t["x"] for t in panel.modelo(ctx)["tareas"]], ["Una"])
         escribir(tareas, "tareas.md", "- [ ] Una 📅 2026-11-04\n- [ ] Otra 📅 2026-11-04\n")
         datos.tarea_nueva(ctx, "Propia")
-        self.assertEqual([t["x"] for t in madre.modelo(ctx)["tareas"]], ["Una", "Propia"])
-        self.assertEqual([t["x"] for t in madre.modelo(ctx, forzar=True)["tareas"]], ["Una", "Otra", "Propia"])
+        self.assertEqual([t["x"] for t in panel.modelo(ctx)["tareas"]], ["Una", "Propia"])
+        self.assertEqual([t["x"] for t in panel.modelo(ctx, forzar=True)["tareas"]], ["Una", "Otra", "Propia"])
 
 
 class TestNoMuta(unittest.TestCase):
     def test_romper_el_modelo_no_rompe_la_cache_de_estado(self):
         ctx = contexto_demo(self)
         antes = copy.deepcopy(estado_cache(ctx))
-        vaciar(madre.modelo(ctx))
+        vaciar(panel.modelo(ctx))
         self.assertEqual(estado_cache(ctx), antes)
 
     def test_dos_llamadas_dan_lo_mismo(self):
         ctx = contexto_demo(self)
         Reloj(ctx)
-        self.assertEqual(madre.modelo(ctx), madre.modelo(ctx))
+        self.assertEqual(panel.modelo(ctx), panel.modelo(ctx))
 
 
 class TestSinEscribir(unittest.TestCase):
     def test_leer_en_la_demo_no_toca_ningun_fichero(self):
         ctx = contexto_demo(self)
         antes = instantanea(ctx.raiz, ctx.datos, ctx.aqui)
-        madre.modelo(ctx)
-        madre.modelo(ctx, forzar=True)
+        panel.modelo(ctx)
+        panel.modelo(ctx, forzar=True)
         self.assertEqual(instantanea(ctx.raiz, ctx.datos, ctx.aqui), antes)
 
     def test_sin_fichero_propio_leer_no_lo_crea(self):
@@ -740,7 +740,7 @@ class TestSinEscribir(unittest.TestCase):
         proyecto(ctx)
         conocimiento(ctx)
         antes = instantanea(ctx.raiz)
-        madre.modelo(ctx)
+        panel.modelo(ctx)
         self.assertEqual(instantanea(ctx.raiz), antes)
         self.assertFalse(ctx.datos.exists())
 
@@ -749,7 +749,7 @@ class TestModeloVacio(unittest.TestCase):
     def setUp(self):
         self.ctx = contexto_vacio(self)
         Reloj(self.ctx)
-        self.m = madre.modelo(self.ctx)
+        self.m = panel.modelo(self.ctx)
 
     def test_tiene_exactamente_las_claves_del_contrato(self):
         self.assertEqual(sorted(self.m), CLAVES)
@@ -778,7 +778,7 @@ class TestModeloDeLaDemo(unittest.TestCase):
     def setUp(self):
         self.ctx = contexto_demo(self)
         Reloj(self.ctx)
-        self.m = madre.modelo(self.ctx)
+        self.m = panel.modelo(self.ctx)
 
     def test_tiene_exactamente_las_claves_del_contrato(self):
         self.assertEqual(sorted(self.m), CLAVES)

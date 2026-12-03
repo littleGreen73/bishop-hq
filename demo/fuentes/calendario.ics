@@ -1,59 +1,59 @@
 BEGIN:VCALENDAR
 VERSION:2.0
-PRODID:-//Mother HQ//Calendario de ejemplo//ES
+PRODID:-//BISHOP//Calendario de ejemplo//ES
 BEGIN:VEVENT
-UID:demo-001@mother-hq.invalid
+UID:demo-001@bishop.invalid
 DTSTART:{{ICS:HOY}}T100000
 SUMMARY:Seguimiento semanal · Proyecto Faro
 END:VEVENT
 BEGIN:VEVENT
-UID:demo-002@mother-hq.invalid
+UID:demo-002@bishop.invalid
 DTSTART:{{ICS:HOY}}T173000
 SUMMARY:Entrenamiento de fuerza
 END:VEVENT
 BEGIN:VEVENT
-UID:demo-003@mother-hq.invalid
+UID:demo-003@bishop.invalid
 DTSTART;TZID=Europe/Madrid:{{ICS:HOY+1}}T093000
 SUMMARY:Dentista
 END:VEVENT
 BEGIN:VEVENT
-UID:demo-004@mother-hq.invalid
+UID:demo-004@bishop.invalid
 DTSTART;VALUE=DATE:{{ICS:HOY+2}}
 SUMMARY:Entrega de la memoria del curso
 END:VEVENT
 BEGIN:VEVENT
-UID:demo-005@mother-hq.invalid
+UID:demo-005@bishop.invalid
 DTSTART:{{ICS:HOY+3}}T130000
 SUMMARY:Comida con el equipo\, sala reservada
 END:VEVENT
 BEGIN:VEVENT
-UID:demo-006@mother-hq.invalid
+UID:demo-006@bishop.invalid
 DTSTART:{{ICS:HOY+5}}T180000
 SUMMARY:Clase de inglés
 END:VEVENT
 BEGIN:VEVENT
-UID:demo-007@mother-hq.invalid
+UID:demo-007@bishop.invalid
 DTSTART:{{ICS:HOY+9}}T110000
 SUMMARY:Planificación del mes
   y revisión de suscripciones
 END:VEVENT
 BEGIN:VEVENT
-UID:demo-008@mother-hq.invalid
+UID:demo-008@bishop.invalid
 DTSTART;VALUE=DATE:{{ICS:HOY+14}}
 SUMMARY:Cumpleaños familiar
 END:VEVENT
 BEGIN:VEVENT
-UID:demo-009@mother-hq.invalid
+UID:demo-009@bishop.invalid
 DTSTART:{{ICS:HOY-2}}T090000
 SUMMARY:Retrospectiva de fase · Faro
 END:VEVENT
 BEGIN:VEVENT
-UID:demo-010@mother-hq.invalid
+UID:demo-010@bishop.invalid
 DTSTART:{{ICS:HOY+90}}T100000
 SUMMARY:Evento fuera de rango (no debe salir)
 END:VEVENT
 BEGIN:VEVENT
-UID:demo-011@mother-hq.invalid
+UID:demo-011@bishop.invalid
 DTSTART:{{ICS:HOY-30}}T100000
 SUMMARY:Evento antiguo (no debe salir)
 END:VEVENT

@@ -18,7 +18,7 @@ import zlib
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-MARCA = ".mother-hq-demo"
+MARCA = ".bishop-demo"
 ORIGEN = Path(__file__).resolve().parent.parent / "demo"
 EXTENSIONES = {".md", ".json", ".jsonl", ".ics", ".txt"}
 DIAS_POR_DEFECTO = 84          # ficheros sin fecha en el manifiesto: reparto estable en 12 semanas
@@ -72,7 +72,7 @@ def materializar(destino, hoy=None, origen=None):
             else:
                 hijo.unlink()
     destino.mkdir(parents=True, exist_ok=True)
-    (destino / MARCA).write_bytes("Carpeta generada por mother_hq.demo. Se puede borrar.\n".encode("utf-8"))
+    (destino / MARCA).write_bytes("Carpeta generada por bishop.demo. Se puede borrar.\n".encode("utf-8"))
     manifiesto = leer_manifiesto(origen)
     for p in sorted(origen.rglob("*")):
         if p.is_dir():

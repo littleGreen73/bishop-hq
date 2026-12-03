@@ -46,10 +46,10 @@ def claude_listo(ctx):
 def preguntar_claude(ctx, prompt):
     k = ctx.conf["claude"]
     if not k.get("activo"):
-        raise MotorApagado("El puente de Claude está desactivado en mother_hq.json (claude.activo).")
+        raise MotorApagado("El puente de Claude está desactivado en bishop.json (claude.activo).")
     cmd = claude_cmd(k)
     if not cmd:
-        raise MotorApagado("No encuentro el comando claude. Pon la ruta completa en mother_hq.json (claude.comando).")
+        raise MotorApagado("No encuentro el comando claude. Pon la ruta completa en bishop.json (claude.comando).")
     if not isinstance(prompt, str) or not prompt.strip():
         raise ValueError("falta el texto de la pregunta")
     r = subprocess.run(cmd + ["-p"], input=prompt, cwd=str(ctx.raiz / k.get("carpeta", "")), capture_output=True,
@@ -78,7 +78,7 @@ def ollama_ok(ctx):
 def preguntar_ollama(ctx, mensajes, modelo=None):
     o = ctx.conf["ollama"]
     if not o.get("activo", True):
-        raise MotorApagado("Ollama está desactivado en mother_hq.json (ollama.activo).")
+        raise MotorApagado("Ollama está desactivado en bishop.json (ollama.activo).")
     if not isinstance(mensajes, list) or not mensajes or not all(isinstance(m, dict) for m in mensajes):
         raise ValueError("messages debe ser una lista de mensajes {role, content}")
     if modelo is not None and not isinstance(modelo, str):

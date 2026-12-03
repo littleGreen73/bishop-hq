@@ -43,7 +43,7 @@ def _h_musica(ctx, a):
 
 
 HERRAMIENTAS = {
-    "tareas_listar": ("Tareas abiertas de Madre CG. Columnas: v (vencidas o de hoy), p (pendientes), b (bloqueadas), e (en espera).",
+    "tareas_listar": ("Tareas abiertas de BISHOP. Columnas: v (vencidas o de hoy), p (pendientes), b (bloqueadas), e (en espera).",
                       _esquema({"columna": {"type": "string", "enum": ["v", "p", "b", "e"]}}), _h_tareas),
     "proyectos_estado": ("Estado de cada proyecto: fase, avance, bloqueos y fechas.", _esquema(),
                          lambda ctx, a: estado_cache(ctx)["proyectos"]),
@@ -79,8 +79,8 @@ def responder(ctx, m):
     if metodo == "initialize":
         pedida = params.get("protocolVersion")
         res = {"protocolVersion": pedida if pedida in VERSIONES else VERSIONES[0], "capabilities": {"tools": {}},
-               "serverInfo": {"name": "madre-cg", "version": __version__},
-               "instructions": "Consulta el estado de Madre CG. Nada se aprueba ni se envía desde aquí: lo decide el usuario en el panel."}
+               "serverInfo": {"name": "bishop", "version": __version__},
+               "instructions": "Consulta el estado de BISHOP. Nada se aprueba ni se envía desde aquí: lo decide el usuario en el panel."}
     elif metodo == "ping":
         res = {}
     elif metodo == "tools/list":

@@ -23,12 +23,12 @@
      "dias": ["{{HOY-12}}", "{{HOY-9}}", "{{HOY-5}}", "{{HOY-2}}"]}
   ],
   "tareas": [
-    {"id": "u-demo-01", "x": "Preparar la reunión de seguimiento", "p": "Madre CG", "ar": "trabajo", "min": 30, "due": "{{HOY}}", "hecha": false, "hecha_en": "", "voz": false, "creada": "{{HOY-1}}"},
-    {"id": "u-demo-02", "x": "Llamar a la gestoría", "p": "Madre CG", "ar": "personal", "min": 15, "due": "{{HOY+1}}", "hecha": false, "hecha_en": "", "voz": true, "creada": "{{HOY}}"},
-    {"id": "u-demo-03", "x": "Mandar el presupuesto a Faro", "p": "Madre CG", "ar": "cliente", "min": 45, "due": "{{HOY-1}}", "hecha": true, "hecha_en": "{{HOY-1}}", "voz": false, "creada": "{{HOY-3}}"},
-    {"id": "u-demo-04", "x": "Repasar los apuntes del curso", "p": "Madre CG", "ar": "estudio", "min": 40, "due": "", "hecha": false, "hecha_en": "", "voz": false, "creada": "{{HOY-5}}"},
-    {"id": "u-demo-05", "x": "Reservar la revisión del coche", "p": "Madre CG", "ar": "personal", "min": 10, "due": "{{HOY+3}}", "hecha": false, "hecha_en": "", "voz": false, "creada": "{{HOY-2}}"},
-    {"id": "u-demo-06", "x": "Pagar la cuota del curso", "p": "Madre CG", "ar": "estudio", "min": 10, "due": "{{HOY}}", "hecha": true, "hecha_en": "{{HOY}}", "voz": false, "creada": "{{HOY-2}}"}
+    {"id": "u-demo-01", "x": "Preparar la reunión de seguimiento", "p": "BISHOP", "ar": "trabajo", "min": 30, "due": "{{HOY}}", "hecha": false, "hecha_en": "", "voz": false, "creada": "{{HOY-1}}"},
+    {"id": "u-demo-02", "x": "Llamar a la gestoría", "p": "BISHOP", "ar": "personal", "min": 15, "due": "{{HOY+1}}", "hecha": false, "hecha_en": "", "voz": true, "creada": "{{HOY}}"},
+    {"id": "u-demo-03", "x": "Mandar el presupuesto a Faro", "p": "BISHOP", "ar": "cliente", "min": 45, "due": "{{HOY-1}}", "hecha": true, "hecha_en": "{{HOY-1}}", "voz": false, "creada": "{{HOY-3}}"},
+    {"id": "u-demo-04", "x": "Repasar los apuntes del curso", "p": "BISHOP", "ar": "estudio", "min": 40, "due": "", "hecha": false, "hecha_en": "", "voz": false, "creada": "{{HOY-5}}"},
+    {"id": "u-demo-05", "x": "Reservar la revisión del coche", "p": "BISHOP", "ar": "personal", "min": 10, "due": "{{HOY+3}}", "hecha": false, "hecha_en": "", "voz": false, "creada": "{{HOY-2}}"},
+    {"id": "u-demo-06", "x": "Pagar la cuota del curso", "p": "BISHOP", "ar": "estudio", "min": 10, "due": "{{HOY}}", "hecha": true, "hecha_en": "{{HOY}}", "voz": false, "creada": "{{HOY-2}}"}
   ],
   "foco": {
     "hist": [

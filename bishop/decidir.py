@@ -116,7 +116,7 @@ def _respaldo(p, original, huella):
 
 
 def _escribir_atomico(p, datos):
-    temporal = p.with_name(".mother-hq-%s.tmp" % p.name)
+    temporal = p.with_name(".bishop-%s.tmp" % p.name)
     try:
         with temporal.open("xb") as f:
             f.write(datos)

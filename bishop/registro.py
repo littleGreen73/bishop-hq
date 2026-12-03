@@ -49,7 +49,7 @@ def quitar_marcas(ctx, archivo):
                 quitadas += 1
                 continue
             lineas.append(l)
-        tmp = ruta.with_name(".mother-hq-" + ruta.name + ".tmp")
+        tmp = ruta.with_name(".bishop-" + ruta.name + ".tmp")
         tmp.write_bytes(("\n".join(lineas) + ("\n" if lineas else "")).encode("utf-8"))
         os.replace(str(tmp), str(ruta))
     return quitadas

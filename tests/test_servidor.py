@@ -5,8 +5,8 @@ import threading
 import unittest
 from unittest import mock
 
-from mother_hq import __version__, datos, ia, musica, registro, servidor
-from mother_hq.servidor import ErrorHTTP, MAX_CUERPO, STUB_ESTADO, _codigo
+from bishop import __version__, datos, ia, musica, registro, servidor
+from bishop.servidor import ErrorHTTP, MAX_CUERPO, STUB_ESTADO, _codigo
 
 from .ayuda import TAREAS_DEMO, ApiFalsa, Reloj, ServidorPrueba, contexto_demo, escribir, esperar, instantanea, programa_falso
 
@@ -23,7 +23,7 @@ PARA_CONOCIMIENTO = "Hodie-vault/_para_conocimiento/patron-de-reintentos.md"
 def arrancar(test, paginas=True):
     ctx = contexto_demo(test)
     if paginas:
-        escribir(ctx.aqui, "mother-hq.html", PAGINA_LEGADO)
+        escribir(ctx.aqui, "bishop-legado.html", PAGINA_LEGADO)
         escribir(ctx.aqui, "index.html", PAGINA_NUEVA)
     return ServidorPrueba(test, ctx)
 
@@ -42,8 +42,8 @@ class Base(unittest.TestCase):
 
 class TestPaginas(Base):
     def test_rutas_de_las_paginas(self):
-        for ruta, pagina in (("/", PAGINA_NUEVA), ("/index.html", PAGINA_NUEVA), ("/madre", PAGINA_NUEVA),
-                             ("/madre?desde=prueba", PAGINA_NUEVA), ("/legado", PAGINA_LEGADO),
+        for ruta, pagina in (("/", PAGINA_NUEVA), ("/index.html", PAGINA_NUEVA), ("/panel", PAGINA_NUEVA),
+                             ("/panel?desde=prueba", PAGINA_NUEVA), ("/legado", PAGINA_LEGADO),
                              ("/legado?desde=prueba", PAGINA_LEGADO)):
             with self.subTest(ruta=ruta):
                 r = self.s.get(ruta)
@@ -52,7 +52,7 @@ class TestPaginas(Base):
 
     def test_falta_el_fichero_de_la_pagina(self):
         s = arrancar(self, paginas=False)
-        for ruta, falta in (("/", "index.html"), ("/madre", "index.html"), ("/legado", "mother-hq.html")):
+        for ruta, falta in (("/", "index.html"), ("/panel", "index.html"), ("/legado", "bishop-legado.html")):
             with self.subTest(ruta=ruta):
                 r = s.get(ruta)
                 self.assertEqual((r.codigo, r.json()), (404, {"error": "no encuentro " + falta}))
@@ -66,22 +66,22 @@ class TestPaginas(Base):
         self.assertEqual((r.codigo, r.cab("Content-Type"), r.cuerpo), (200, "text/javascript", STUB_ESTADO))
 
     def test_rutas_desconocidas(self):
-        for ruta in ("/nada", "/api/nada", "/api", "/mother_hq.json", "/.gmail_clave", "/datos/decisiones.jsonl",
-                     "/estado.json", "/tests/ayuda.py", "/..%2f..%2fmother_hq.json"):
+        for ruta in ("/nada", "/api/nada", "/api", "/bishop.json", "/.gmail_clave", "/datos/decisiones.jsonl",
+                     "/estado.json", "/tests/ayuda.py", "/..%2f..%2fbishop.json"):
             with self.subTest(ruta=ruta):
                 r = self.s.get(ruta)
                 self.assertEqual((r.codigo, r.json()), (404, {"error": "no encontrado"}))
 
     def test_no_sirve_ficheros_de_la_carpeta_de_codigo(self):
         escribir(self.ctx.aqui, "secreto.txt", "no debe salir")
-        escribir(self.ctx.aqui, "mother_hq.json", "{}")
-        for ruta in ("/secreto.txt", "/mother_hq.json"):
+        escribir(self.ctx.aqui, "bishop.json", "{}")
+        for ruta in ("/secreto.txt", "/bishop.json"):
             with self.subTest(ruta=ruta):
                 self.assertEqual(self.s.get(ruta).codigo, 404)
 
     def test_cabeceras_de_seguridad_en_todas_las_respuestas(self):
-        peticiones = (("GET", "/"), ("GET", "/madre"), ("GET", "/legado"), ("GET", "/favicon.ico"), ("GET", "/estado.js"),
-                      ("GET", "/nada"), ("GET", "/api/estado"), ("GET", "/api/madre"), ("GET", "/api/nota"), ("GET", "/mcp"),
+        peticiones = (("GET", "/"), ("GET", "/panel"), ("GET", "/legado"), ("GET", "/favicon.ico"), ("GET", "/estado.js"),
+                      ("GET", "/nada"), ("GET", "/api/estado"), ("GET", "/api/panel"), ("GET", "/api/nota"), ("GET", "/mcp"),
                       ("POST", "/api/nada"), ("POST", "/api/tarea"), ("POST", "/api/foco"), ("POST", "/mcp"))
         for metodo, ruta in peticiones:
             with self.subTest(peticion="%s %s" % (metodo, ruta)):
@@ -103,7 +103,7 @@ class TestPaginas(Base):
 
     def test_la_respuesta_no_dice_la_version_de_python(self):
         servidor_ = self.s.get("/").cab("Server")
-        self.assertTrue(servidor_.startswith("MotherHQ/" + __version__))
+        self.assertTrue(servidor_.startswith("Bishop/" + __version__))
         self.assertNotIn("Python", servidor_)
 
     def test_solo_escucha_en_localhost(self):
@@ -157,11 +157,11 @@ class TestEditorConfiguracion(Base):
     def setUp(self):
         super().setUp()
         self.ctx.carpeta_conf = self.ctx.aqui
-        escribir(self.ctx.aqui, "mother_hq.json", json.dumps({
+        escribir(self.ctx.aqui, "bishop.json", json.dumps({
             "bovedas": ["Vault común"],
             "calendario": {"ics": "https://private.example/calendar.ics"},
         }))
-        escribir(self.ctx.aqui, "mother_hq.local.json", json.dumps({
+        escribir(self.ctx.aqui, "bishop.local.json", json.dumps({
             "ollama": {"modelo": "qwen-local"},
             "gmail": {"usuario": "persona@example.com"},
         }))
@@ -177,7 +177,7 @@ class TestEditorConfiguracion(Base):
         self.assertEqual(j["capas"]["equipo"]["calendario"]["ics"], "")
         self.assertEqual(j["ics"], {"comun": True, "equipo": False, "efectivo": True})
         self.assertNotIn("private.example", r.cuerpo.decode("utf-8"))
-        self.assertNotIn("mother_hq.local.json", r.cuerpo.decode("utf-8"))
+        self.assertNotIn("bishop.local.json", r.cuerpo.decode("utf-8"))
 
     def test_post_actualiza_solo_la_capa_local_y_preserva_valores_secretos_vacios(self):
         estado = self.s.get("/api/configuracion").json()
@@ -191,8 +191,8 @@ class TestEditorConfiguracion(Base):
             "borrar_ics": False,
         })
         self.assertEqual(r.codigo, 200, r.json())
-        local = json.loads((self.ctx.aqui / "mother_hq.local.json").read_text(encoding="utf-8"))
-        comun = json.loads((self.ctx.aqui / "mother_hq.json").read_text(encoding="utf-8"))
+        local = json.loads((self.ctx.aqui / "bishop.local.json").read_text(encoding="utf-8"))
+        comun = json.loads((self.ctx.aqui / "bishop.json").read_text(encoding="utf-8"))
         self.assertEqual(local["ollama"], {"modelo": "modelo-nuevo"})
         self.assertEqual(local["gmail"], {"usuario": "persona@example.com", "max": 25})
         self.assertNotIn("calendario", local)
@@ -211,7 +211,7 @@ class TestEditorConfiguracion(Base):
         })
         self.assertEqual(r.codigo, 200, r.json())
         self.assertTrue(r.json()["reiniciar"])
-        comun = json.loads((self.ctx.aqui / "mother_hq.json").read_text(encoding="utf-8"))
+        comun = json.loads((self.ctx.aqui / "bishop.json").read_text(encoding="utf-8"))
         self.assertEqual(comun["puerto"], 8780)
         self.assertEqual(comun["ollama"]["modelo"], "qwen-compartido")
         self.assertEqual(self.ctx.conf["ollama"]["modelo"], "qwen-local",
@@ -219,7 +219,7 @@ class TestEditorConfiguracion(Base):
 
     def test_post_rechaza_edicion_concurrente_y_campos_no_permitidos(self):
         estado = self.s.get("/api/configuracion").json()
-        escribir(self.ctx.aqui, "mother_hq.local.json", '{"ollama":{"modelo":"otra-edicion"}}')
+        escribir(self.ctx.aqui, "bishop.local.json", '{"ollama":{"modelo":"otra-edicion"}}')
         stale = self.s.post("/api/configuracion", {
             "capa": "equipo", "revision": estado["revisiones"]["equipo"],
             "valores": {"ollama": {"modelo": "pisar"}}, "borrar_ics": False,
@@ -240,7 +240,7 @@ class TestEditorConfiguracion(Base):
             "valores": {"calendario": {"ics": ""}}, "borrar_ics": True,
         })
         self.assertEqual(r.codigo, 200, r.json())
-        self.assertNotIn("ics", json.loads((self.ctx.aqui / "mother_hq.json").read_text(encoding="utf-8")).get("calendario", {}))
+        self.assertNotIn("ics", json.loads((self.ctx.aqui / "bishop.json").read_text(encoding="utf-8")).get("calendario", {}))
         self.assertFalse(r.json()["editor"]["ics"]["efectivo"])
 
     def test_post_valida_tipos_y_valores_del_esquema(self):
@@ -253,7 +253,7 @@ class TestEditorConfiguracion(Base):
                     "valores": valores, "borrar_ics": False,
                 })
                 self.assertEqual(r.codigo, 400)
-        self.assertEqual(json.loads((self.ctx.aqui / "mother_hq.local.json").read_text(encoding="utf-8"))["ollama"]["modelo"], "qwen-local")
+        self.assertEqual(json.loads((self.ctx.aqui / "bishop.local.json").read_text(encoding="utf-8"))["ollama"]["modelo"], "qwen-local")
 
     def test_configuracion_rechaza_origenes_ajenos(self):
         r = self.s.post("/api/configuracion", {
@@ -309,7 +309,7 @@ class TestCuerpos(Base):
 
     def test_las_rutas_get_no_aceptan_post_ni_al_reves(self):
         self.assertEqual(self.s.post("/api/estado").codigo, 404)
-        self.assertEqual(self.s.post("/api/madre").codigo, 404)
+        self.assertEqual(self.s.post("/api/panel").codigo, 404)
         self.assertEqual(self.s.get("/api/tarea").codigo, 404)
         self.assertEqual(self.s.get("/api/foco").codigo, 404)
         self.assertEqual(self.s.post("/").codigo, 404)
@@ -343,7 +343,7 @@ class TestMcpPorHttp(Base):
     def test_ping_e_initialize(self):
         self.assertEqual(self.rpc("ping").json(), {"jsonrpc": "2.0", "id": 1, "result": {}})
         r = self.rpc("initialize", {"protocolVersion": "2025-06-18"}).json()
-        self.assertEqual((r["result"]["protocolVersion"], r["result"]["serverInfo"]["name"]), ("2025-06-18", "madre-cg"))
+        self.assertEqual((r["result"]["protocolVersion"], r["result"]["serverInfo"]["name"]), ("2025-06-18", "bishop"))
 
     def test_las_notificaciones_dan_202_sin_cuerpo(self):
         r = self.s.post("/mcp", {"jsonrpc": "2.0", "method": "notifications/initialized"})
@@ -403,23 +403,23 @@ class TestApiLectura(Base):
         self.assertEqual((d["version"], d["gmail"], d["calendario"]), (__version__, "ok", "ok"))
         self.assertEqual(d["bovedas_sin_encontrar"], [])
 
-    def test_madre(self):
-        m = self.s.get("/api/madre").json()
+    def test_panel(self):
+        m = self.s.get("/api/panel").json()
         self.assertEqual((m["fuente"], m["hoy"]), ("demo", "2026-11-04"))
         self.assertEqual(m["ahora"]["tarea"]["x"], "Renovar el carné de la biblioteca")
         self.assertEqual([h["n"] for h in m["habitos"]][:2], ["Entreno", "Macros apuntadas"])
         self.assertEqual([p["n"] for p in m["proyectos"]], ["Proyecto Faro", "Software Factory", "Proyecto Ámbar"])
 
-    def test_madre_forzar_recalcula(self):
-        with mock.patch.object(servidor.madre, "modelo", return_value={"x": 1}) as m:
-            for ruta, forzado in (("/api/madre", False), ("/api/madre?forzar", True), ("/api/madre?forzar=1", True),
-                                  ("/api/madre?forzar=", True), ("/api/madre?otro=1", False)):
+    def test_panel_forzar_recalcula(self):
+        with mock.patch.object(servidor.panel, "modelo", return_value={"x": 1}) as m:
+            for ruta, forzado in (("/api/panel", False), ("/api/panel?forzar", True), ("/api/panel?forzar=1", True),
+                                  ("/api/panel?forzar=", True), ("/api/panel?otro=1", False)):
                 with self.subTest(ruta=ruta):
                     self.assertEqual(self.s.get(ruta).json(), {"x": 1})
                     self.assertEqual(m.call_args[0][1], forzado)
 
-    def test_madre_y_estado_cuentan_lo_mismo(self):
-        m, e = self.s.get("/api/madre").json(), self.s.get("/api/estado").json()
+    def test_panel_y_estado_cuentan_lo_mismo(self):
+        m, e = self.s.get("/api/panel").json(), self.s.get("/api/estado").json()
         self.assertEqual((m["hoy"], m["bandeja"], m["decidir"], m["biblia"]), (e["hoy"], e["bandeja"], e["decidir"], e["biblia"]))
         self.assertEqual(len(m["proyectos"]), len(e["proyectos"]))
 
@@ -458,8 +458,8 @@ class TestApiLectura(Base):
 
     def test_leer_no_modifica_nada(self):
         antes = instantanea(self.ctx.raiz, self.ctx.datos, self.ctx.aqui)
-        for ruta in ("/api/estado", "/api/estado?forzar", "/api/madre", "/api/madre?forzar", "/api/diagnostico", "/api/trabajo",
-                     "/api/nota?archivo=" + NOTA, "/api/raw?archivo=" + RAW, "/", "/madre", "/legado", "/estado.js"):
+        for ruta in ("/api/estado", "/api/estado?forzar", "/api/panel", "/api/panel?forzar", "/api/diagnostico", "/api/trabajo",
+                     "/api/nota?archivo=" + NOTA, "/api/raw?archivo=" + RAW, "/", "/panel", "/legado", "/estado.js"):
             self.assertEqual(self.s.get(ruta).codigo, 200)
         self.assertEqual(instantanea(self.ctx.raiz, self.ctx.datos, self.ctx.aqui), antes)
 
@@ -479,7 +479,7 @@ class TestApiTareas(Base):
         linea = (self.ctx.raiz / t["archivo"]).read_text(encoding="utf-8").split("\n")[t["linea"]]
         self.assertIn("- [x] Pagar el seguro del coche", linea)
         self.assertIn("✅ 2026-11-04", linea)
-        self.assertIn(t["id"], j["madre"]["hechas_hoy"])           # el panel nuevo recibe lo mismo, ya recalculado
+        self.assertIn(t["id"], j["panel"]["hechas_hoy"])           # el panel nuevo recibe lo mismo, ya recalculado
 
     def test_repetir_la_peticion_con_el_texto_viejo_falla(self):
         t = self.vencida()
@@ -529,7 +529,7 @@ class TestApiDecidir(Base):
         self.assertEqual((r.codigo, j["ok"], j["resultado"]), (200, True, "registrado"))
         self.assertNotIn(REVISAR, [d["id"] for d in j["estado"]["decidir"]])
         self.assertEqual(len(j["estado"]["decidir"]), 5)
-        self.assertEqual([d["id"] for d in j["madre"]["decidir"]], [d["id"] for d in j["estado"]["decidir"]])
+        self.assertEqual([d["id"] for d in j["panel"]["decidir"]], [d["id"] for d in j["estado"]["decidir"]])
         nuevo = self.registro()[antes:]
         self.assertEqual([(x["id"], x["aprobado"], x["resultado"]) for x in nuevo], [(REVISAR, True, "registrado")])
 
@@ -538,7 +538,7 @@ class TestApiDecidir(Base):
         j = r.json()
         self.assertEqual((r.codigo, j["id"], j["texto"].splitlines()[0]), (200, REVISAR, "# Criterio de aceptación del informe semanal"))
         self.assertEqual(len(j["revision"]), 64)
-        with mock.patch("mother_hq.decidir.ia.preguntar_ollama", return_value="Resumen actualizado") as ollama:
+        with mock.patch("bishop.decidir.ia.preguntar_ollama", return_value="Resumen actualizado") as ollama:
             r = self.s.post("/api/decidir/resumen", {"id": REVISAR, "texto": j["texto"] + "\nAñadido.\n",
                                                       "revision": j["revision"]})
         self.assertEqual((r.codigo, r.json()["resumen"]), (200, "Resumen actualizado"))
@@ -667,15 +667,15 @@ class TestApiNotas(Base):
 
 
 class TestApiPropia(Base):
-    """Lo que Madre CG guarda por su cuenta (foco, hábitos, tareas propias y apuntes): datos/estado.json."""
+    """Lo que BISHOP guarda por su cuenta (foco, hábitos, tareas propias y apuntes): datos/estado.json."""
 
     def setUp(self):
         super().setUp()
         self.reloj = Reloj(self.ctx)
         self.archivo = self.ctx.datos / "estado.json"
 
-    def madre(self):
-        return self.s.get("/api/madre").json()
+    def panel(self):
+        return self.s.get("/api/panel").json()
 
     def foco(self, **cuerpo):
         return self.s.post("/api/foco", cuerpo)
@@ -683,43 +683,43 @@ class TestApiPropia(Base):
     def test_las_respuestas_traen_lo_hecho_y_la_pantalla_al_dia(self):
         r = self.s.post("/api/apunte", {"texto": "Algo"})
         j = r.json()
-        self.assertEqual((r.codigo, j["ok"], sorted(j)), (200, True, ["apunte", "madre", "ok"]))
-        self.assertEqual(sorted(j["madre"]), sorted(self.madre()))
+        self.assertEqual((r.codigo, j["ok"], sorted(j)), (200, True, ["apunte", "ok", "panel"]))
+        self.assertEqual(sorted(j["panel"]), sorted(self.panel()))
 
     def test_iniciar_y_terminar_una_sesion_de_foco(self):
         r = self.foco(accion="iniciar", texto="  Escribir   la guía ", area="estudio", minutos=30)
         j = r.json()
         self.assertEqual((r.codigo, j["ok"]), (200, True))
         self.assertEqual((j["sesion"]["t"], j["sesion"]["ar"], j["sesion"]["min"]), ("Escribir la guía", "estudio", 30))
-        activo = j["madre"]["foco"]["activo"]
+        activo = j["panel"]["foco"]["activo"]
         self.assertEqual((activo["t"], activo["restante"]), ("Escribir la guía", 1800))
         self.reloj.avanzar(minutes=10)
-        self.assertEqual(self.madre()["foco"]["activo"]["restante"], 1200)
+        self.assertEqual(self.panel()["foco"]["activo"]["restante"], 1200)
         j = self.foco(accion="terminar").json()
-        f = j["madre"]["foco"]
+        f = j["panel"]["foco"]
         self.assertEqual((f["activo"], f["min_hoy"], f["sesiones_hoy"]), (None, 35, 2))
         self.assertEqual(f["hist_hoy"][-1], {"t": "Escribir la guía", "ar": "estudio", "min": 10, "h": "10:10"})
         self.assertEqual((j["sesion"]["t"], j["sesion"]["min"], j["sesion"]["h"]), ("Escribir la guía", 10, "10:10"))
-        self.assertEqual(j["madre"]["puntuacion"]["foco"], 12)
+        self.assertEqual(j["panel"]["puntuacion"]["foco"], 12)
 
     def test_terminar_antes_de_medio_minuto_no_apunta_nada(self):
         self.foco(accion="iniciar", texto="Probar", minutos=25)
         self.reloj.avanzar(seconds=20)
         j = self.foco(accion="terminar").json()
-        f = j["madre"]["foco"]
+        f = j["panel"]["foco"]
         self.assertEqual((j["sesion"], f["activo"], f["sesiones_hoy"], f["min_hoy"]), (None, None, 1, 25))
 
     def test_la_pantalla_ve_de_donde_viene_la_sesion_pero_no_el_chat(self):
         datos.foco_iniciar(self.ctx, "Desde el móvil", minutos=25, origen="telegram", chat=4242)
-        activo = self.madre()["foco"]["activo"]
+        activo = self.panel()["foco"]["activo"]
         self.assertEqual((activo["t"], activo["origen"], activo["restante"]), ("Desde el móvil", "telegram", 1500))
         self.assertNotIn("chat", activo)
-        self.assertNotIn("4242", self.s.get("/api/madre").cuerpo.decode("utf-8"))
+        self.assertNotIn("4242", self.s.get("/api/panel").cuerpo.decode("utf-8"))
 
     def test_una_sesion_que_se_acaba_sola_pasa_al_historial(self):
         self.foco(accion="iniciar", texto="Leer", minutos=20)
         self.reloj.avanzar(minutes=25)
-        f = self.madre()["foco"]
+        f = self.panel()["foco"]
         self.assertEqual((f["activo"], f["sesiones_hoy"], f["min_hoy"]), (None, 2, 45))
         self.assertEqual(f["hist_hoy"][-1], {"t": "Leer", "ar": "trabajo", "min": 20, "h": "10:20"})
 
@@ -727,7 +727,7 @@ class TestApiPropia(Base):
         self.foco(accion="iniciar", texto="Probar", minutos=25)
         self.reloj.avanzar(minutes=5)
         j = self.foco(accion="descartar").json()
-        f = j["madre"]["foco"]
+        f = j["panel"]["foco"]
         self.assertEqual((j["sesion"], f["activo"], f["sesiones_hoy"], f["min_hoy"]), (None, None, 1, 25))
 
     def test_terminar_sin_nada_en_marcha_no_hace_nada(self):
@@ -742,7 +742,7 @@ class TestApiPropia(Base):
         r = self.foco(accion="iniciar", texto="Segunda")
         self.assertEqual((r.codigo, r.json()),
                          (400, {"error": "Ya hay una sesión de foco en marcha. Para la actual antes de empezar otra."}))
-        self.assertEqual(self.madre()["foco"]["activo"]["t"], "Primera")
+        self.assertEqual(self.panel()["foco"]["activo"]["t"], "Primera")
 
     def test_sin_mas_datos_la_sesion_es_libre_de_25_minutos(self):
         s = self.foco(accion="iniciar").json()["sesion"]
@@ -766,13 +766,13 @@ class TestApiPropia(Base):
     def test_marcar_y_desmarcar_un_habito(self):
         j = self.s.post("/api/habito", {"id": 1, "hecho": True}).json()
         self.assertTrue(j["habito"]["hoy"])
-        h = next(x for x in j["madre"]["habitos"] if x["id"] == 1)
+        h = next(x for x in j["panel"]["habitos"] if x["id"] == 1)
         self.assertEqual((h["hoy"], h["racha"], h["mes"]), (True, 3, 17))
-        self.assertEqual(j["madre"]["puntuacion"], {"total": 34, "tareas": 8, "foco": 8, "hab": 8, "ent": 10})
+        self.assertEqual(j["panel"]["puntuacion"], {"total": 34, "tareas": 8, "foco": 8, "hab": 8, "ent": 10})
         j = self.s.post("/api/habito", {"id": 1, "hecho": False}).json()
-        h = next(x for x in j["madre"]["habitos"] if x["id"] == 1)
+        h = next(x for x in j["panel"]["habitos"] if x["id"] == 1)
         self.assertEqual((h["hoy"], h["racha"], h["mes"]), (False, 2, 16))
-        self.assertEqual(j["madre"]["puntuacion"]["total"], 20)
+        self.assertEqual(j["panel"]["puntuacion"]["total"], 20)
 
     def test_el_identificador_del_habito_puede_ser_un_texto_y_repetirlo_no_escribe(self):
         self.s.post("/api/habito", {"id": 1, "hecho": True})
@@ -800,23 +800,23 @@ class TestApiPropia(Base):
         t = j["tarea"]
         self.assertEqual((r.codigo, j["ok"]), (200, True))
         self.assertEqual((t["x"], t["ar"], t["min"], t["due"], t["hecha"]), ("Llamar a la gestoría", "finanzas", 15, "2026-11-04", False))
-        fila = next(x for x in j["madre"]["tareas"] if x["id"] == t["id"])
+        fila = next(x for x in j["panel"]["tareas"] if x["id"] == t["id"])
         self.assertEqual((fila["col"], fila["d"], fila["ar"], fila["min"], fila["propia"], fila["hecha"]),
                          ("h", "hoy", "finanzas", 15, True, False))
         j = self.s.post("/api/tarea/propia", {"id": t["id"], "hecha": True}).json()
         self.assertTrue(j["tarea"]["hecha"])
-        self.assertIn(t["id"], j["madre"]["hechas_hoy"])
-        self.assertEqual(j["madre"]["puntuacion"]["tareas"], 16)
+        self.assertIn(t["id"], j["panel"]["hechas_hoy"])
+        self.assertEqual(j["panel"]["puntuacion"]["tareas"], 16)
         j = self.s.post("/api/tarea/propia", {"id": t["id"], "hecha": False}).json()
-        self.assertNotIn(t["id"], j["madre"]["hechas_hoy"])
-        self.assertEqual(j["madre"]["puntuacion"]["tareas"], 8)
+        self.assertNotIn(t["id"], j["panel"]["hechas_hoy"])
+        self.assertEqual(j["panel"]["puntuacion"]["tareas"], 8)
 
     def test_una_tarea_sin_mas_datos_es_personal_de_25_minutos_y_sin_fecha(self):
         t = self.s.post("/api/tarea/nueva", {"texto": "Algo"}).json()["tarea"]
-        self.assertEqual((t["ar"], t["min"], t["due"], t["voz"], t["p"]), ("personal", 25, "", False, "Madre CG"))
+        self.assertEqual((t["ar"], t["min"], t["due"], t["voz"], t["p"]), ("personal", 25, "", False, "BISHOP"))
         j = self.s.post("/api/tarea/nueva", {"texto": "Dictada", "voz": True}).json()
         self.assertTrue(j["tarea"]["voz"])
-        self.assertTrue(next(x for x in j["madre"]["tareas"] if x["id"] == j["tarea"]["id"])["voz"])
+        self.assertTrue(next(x for x in j["panel"]["tareas"] if x["id"] == j["tarea"]["id"])["voz"])
 
     def test_tarea_nueva_con_datos_no_validos(self):
         antes = instantanea(self.ctx.datos)
@@ -849,9 +849,9 @@ class TestApiPropia(Base):
         j = self.s.post("/api/apunte", {"texto": " Idea   para el mapa ", "area": "estudio"}).json()
         n = j["apunte"]
         self.assertEqual((n["t"], n["ar"], n["c"]), ("Idea para el mapa", "estudio", "2026-11-04T11:00"))
-        self.assertEqual(([x["id"] for x in j["madre"]["notas"]][0], len(j["madre"]["notas"])), (n["id"], 7))
+        self.assertEqual(([x["id"] for x in j["panel"]["notas"]][0], len(j["panel"]["notas"])), (n["id"], 7))
         j = self.s.post("/api/apunte/borrar", {"id": n["id"]}).json()
-        self.assertEqual((j["borrado"], len(j["madre"]["notas"])), (True, 6))
+        self.assertEqual((j["borrado"], len(j["panel"]["notas"])), (True, 6))
         j = self.s.post("/api/apunte/borrar", {"id": n["id"]}).json()
         self.assertEqual((j["ok"], j["borrado"]), (True, False))
 
@@ -888,7 +888,7 @@ class TestApiPropia(Base):
             h.start()
         for h in hilos:
             h.join(30)
-        notas = self.madre()["notas"]
+        notas = self.panel()["notas"]
         self.assertEqual(sorted(n["t"] for n in notas if n["t"].startswith("Apunte ")), textos)
         self.assertEqual(len({n["id"] for n in notas}), 6 + 12)
 

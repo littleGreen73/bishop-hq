@@ -84,18 +84,18 @@ test('ACCENTS no contiene Azul, Turquesa ni Lila', () => {
 });
 
 test('no aparecen los nombres antiguos del producto', () => {
-  const prohibidos = [['roboti', '_cg'], ['roboti', '-cg'], ['Roboti', ' CG'], ['ROBOTI', '_'], ['.roboti', '-']].map(p => p.join(''));
+  const prohibidos = [['bishop', '_cg'], ['bishop', '-cg'], ['BISHOP', ' CG'], ['BISHOP', '_'], ['.bishop', '-']].map(p => p.join(''));
   for (const p of prohibidos) assert.equal(INDEX.includes(p), false, `aparece «${p}»`);
 });
 
-test('los comentarios citan mother_hq y no el módulo antiguo', () => {
-  assert.match(INDEX, /mother_hq/);
-  assert.equal(INDEX.includes(['roboti', '_cg', '.py'].join('')), false);
+test('los comentarios citan bishop y no el módulo antiguo', () => {
+  assert.match(INDEX, /bishop/);
+  assert.equal(INDEX.includes(['bishop', '_cg', '.py'].join('')), false);
 });
 
-test('el nombre visible es Madre CG y el asistente se sigue llamando Roboti', () => {
-  assert.match(INDEX, /<title>Madre CG/);
-  assert.match(INDEX, /Eres Roboti/);
+test('el nombre visible es BISHOP y el asistente se sigue llamando BISHOP', () => {
+  assert.match(INDEX, /<title>BISHOP/);
+  assert.match(INDEX, /Eres BISHOP/);
 });
 
 /* ---------- Red ---------- */
@@ -126,7 +126,7 @@ test('solo hay dos fetch (peticion y la música) y toda ruta es /api/… del mis
   const a = cargarApp();
   const c = a.eval('CONFIG');
   for (const k of ['modeloApi', 'ollamaBridge', 'claudeBridge', 'musicBridge']) assert.match(c[k], /^\/api\/[\w/-]+$/, k);
-  assert.equal(c.ollama, undefined, 'la llamada directa a Ollama la hace mother_hq: /api/ollama');
+  assert.equal(c.ollama, undefined, 'la llamada directa a Ollama la hace bishop: /api/ollama');
   assert.equal(c.mcp, '/mcp', 'solo se documenta: ningún fetch lo usa');
   assert.equal(llamadas.some(x => /CONFIG\.mcp/.test(x)), false);
   const rutas = [...SCRIPT.matchAll(/\b(?:escribir|peticion)\(\s*(?:'(?:GET|POST)'\s*,\s*)?([^,)]+)/g)].map(m => m[1].trim()).filter(r => !/^(ruta|metodo)$/.test(r));

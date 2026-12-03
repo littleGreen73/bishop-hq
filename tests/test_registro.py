@@ -1,7 +1,7 @@
 import threading
 import unittest
 
-from mother_hq import registro
+from bishop import registro
 
 from .ayuda import contexto_vacio, escribir
 

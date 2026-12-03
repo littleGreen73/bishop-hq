@@ -1,7 +1,7 @@
 import unittest
 from datetime import date
 
-from mother_hq import proyectos
+from bishop import proyectos
 
 from .ayuda import contexto_vacio, escribir
 

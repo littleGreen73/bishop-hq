@@ -1,4 +1,4 @@
-"""Servidor HTTP local de Madre CG: sirve el panel, su API y el servidor MCP. Solo escucha en 127.0.0.1."""
+"""Servidor HTTP local de BISHOP: sirve el panel, su API y el servidor MCP. Solo escucha en 127.0.0.1."""
 import json
 import os
 import socket
@@ -11,13 +11,13 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import __version__, compilar, config, conocimiento, datos, decidir, ia, madre, mcp, musica, tareas
+from . import __version__, compilar, config, conocimiento, datos, decidir, ia, panel, mcp, musica, tareas
 from .config import HOST, PUERTO
 from .estado import diagnostico, estado_cache
 
 MAX_CUERPO = 4 * 1024 * 1024
 MINUTOS_INACTIVO = 60
-PAGINAS = {"/": "index.html", "/index.html": "index.html", "/madre": "index.html", "/legado": "mother-hq.html"}
+PAGINAS = {"/": "index.html", "/index.html": "index.html", "/panel": "index.html", "/legado": "bishop-legado.html"}
 CABECERAS = (("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff"),
              ("X-Frame-Options", "DENY"), ("Referrer-Policy", "no-referrer"))
 STUB_ESTADO = b"/* en modo servidor los datos llegan por /api/estado */\n"
@@ -100,8 +100,8 @@ def _g_estado(ctx, q):
     return estado_cache(ctx, "forzar" in q)
 
 
-def _g_madre(ctx, q):
-    return madre.modelo(ctx, "forzar" in q)
+def _g_panel(ctx, q):
+    return panel.modelo(ctx, "forzar" in q)
 
 
 def _g_configuracion(ctx, q):
@@ -125,12 +125,12 @@ def _p_configuracion(ctx, d):
 
 def _propio(ctx, **extra):
     """Respuesta de las rutas que cambian datos propios: las bóvedas siguen igual, así que basta la caché de estado()."""
-    return dict(extra, ok=True, madre=madre.modelo(ctx))
+    return dict(extra, ok=True, panel=panel.modelo(ctx))
 
 
 def _de_las_bovedas(ctx, **extra):
     """Respuesta de las rutas que cambian ficheros de las bóvedas: se vuelven a leer y salen las dos vistas (panel antiguo y nuevo)."""
-    return dict(extra, ok=True, estado=estado_cache(ctx, True), madre=madre.modelo(ctx))
+    return dict(extra, ok=True, estado=estado_cache(ctx, True), panel=panel.modelo(ctx))
 
 
 def _p_tarea(ctx, d):
@@ -219,7 +219,7 @@ def _p_claude(ctx, d):
 
 
 GETS = {"/api/diagnostico": _g_diagnostico, "/api/trabajo": _g_trabajo, "/api/nota": _g_nota,
-        "/api/raw": _g_raw, "/api/estado": _g_estado, "/api/madre": _g_madre,
+        "/api/raw": _g_raw, "/api/estado": _g_estado, "/api/panel": _g_panel,
         "/api/decidir/item": _g_decidir_item,
         "/api/configuracion": _g_configuracion}
 POSTS = {"/api/tarea": _p_tarea, "/api/decidir": _p_decidir, "/api/compilar": _p_compilar,
@@ -232,7 +232,7 @@ POSTS = {"/api/tarea": _p_tarea, "/api/decidir": _p_decidir, "/api/compilar": _p
 
 
 class Panel(BaseHTTPRequestHandler):
-    server_version = "MotherHQ/" + __version__
+    server_version = "Bishop/" + __version__
     sys_version = ""
     timeout = 30            # un cliente que se queda a medias no se queda con el hilo para siempre
 
@@ -414,7 +414,7 @@ def servir(ctx, abrir=True, reiniciar=False, siempre=False, puerto=None, servici
     try:
         srv = Servidor((HOST, puerto), ctx)
     except OSError:                          # ya está en marcha: solo abre la página
-        print("El puerto %d ya está en uso (¿Madre CG ya está en marcha?)." % puerto)
+        print("El puerto %d ya está en uso (¿BISHOP ya está en marcha?)." % puerto)
         if abrir:
             webbrowser.open(url)
         return 0
@@ -433,7 +433,7 @@ def servir(ctx, abrir=True, reiniciar=False, siempre=False, puerto=None, servici
 
     if not (siempre or activo):
         threading.Thread(target=vigia, daemon=True).start()
-    print("Madre CG en %s  (Ctrl+C para parar)" % url)
+    print("BISHOP en %s  (Ctrl+C para parar)" % url)
     if abrir:
         threading.Timer(0.8, lambda: webbrowser.open(url)).start()
     try:

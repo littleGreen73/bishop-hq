@@ -10,8 +10,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from mother_hq import __version__, cli, config, demo
-from mother_hq import estado as modulo_estado
+from bishop import __version__, cli, config, demo
+from bishop import estado as modulo_estado
 
 from .ayuda import TAREAS_DEMO, carpeta_temporal, contexto_demo, escribir
 
@@ -76,12 +76,12 @@ class TestAnalizar(unittest.TestCase):
 
     def test_version(self):
         codigo, sal, _ = salir(cli.analizar, ["--version"])
-        self.assertEqual((codigo, sal.strip()), (0, "Madre CG " + __version__))
+        self.assertEqual((codigo, sal.strip()), (0, "BISHOP " + __version__))
 
     def test_la_ayuda_documenta_todas_las_opciones(self):
         codigo, sal, _ = salir(cli.analizar, ["--help"])
         self.assertEqual(codigo, 0)
-        self.assertIn("mother_hq", sal)
+        self.assertIn("bishop", sal)
         for opcion in OPCIONES:
             self.assertIn(opcion, sal)
 
@@ -103,7 +103,7 @@ class TestEjecutar(Parches):
     def test_resumen(self):
         r, sal, err = self.ejecutar("--resumen")
         self.assertEqual((r, err), (0, ""))
-        self.assertTrue(sal.startswith("🤖 Roboti · Madre CG · "))
+        self.assertTrue(sal.startswith("🤖 BISHOP · BISHOP · "))
         for trozo in ("📁 Proyecto Faro", "📁 Proyecto Ámbar", "✅ Vencidas 3 · pendientes 9 · bloqueadas 1",
                       "✋ Por decidir: 6", "🧠 Por compilar en conocimiento: 6"):
             self.assertIn(trozo, sal)
@@ -121,7 +121,7 @@ class TestEjecutar(Parches):
         r, sal, _ = self.ejecutar("--estatico")
         self.assertEqual((r, sal.strip()), (0, "estado.js escrito: %d tareas, 3 proyectos, 6 por decidir" % TAREAS_DEMO))
         texto = (self.ctx.aqui / "estado.js").read_text(encoding="utf-8")
-        prefijo, sufijo = "window.MOTHER_HQ_ESTADO = ", ";\n"
+        prefijo, sufijo = "window.BISHOP_ESTADO = ", ";\n"
         self.assertTrue(texto.startswith(prefijo) and texto.endswith(sufijo))
         e = json.loads(texto[len(prefijo):-len(sufijo)])
         self.assertEqual((e["hoy"], len(e["tareas"])), ("2026-11-04", TAREAS_DEMO))
@@ -130,7 +130,7 @@ class TestEjecutar(Parches):
 
     def test_precedencia_entre_acciones(self):
         casos = ((("--estatico", "--resumen", "--diagnostico", "--json"), "estado.js escrito"),
-                 (("--resumen", "--diagnostico", "--json"), "🤖 Roboti"),
+                 (("--resumen", "--diagnostico", "--json"), "🤖 BISHOP"),
                  (("--diagnostico", "--json"), "Versión:"),
                  (("--json", "--no-abrir"), "{"))
         for argv, comienzo in casos:
@@ -206,13 +206,13 @@ class TestEjecutar(Parches):
         self.assertIn("Telegram: no se activa en la demostración", sal.splitlines())
 
     def test_diagnostico_fuentes_y_configuracion_con_problemas(self):
-        self.ctx.error_conf = "mother_hq.json no es un JSON válido: x"
+        self.ctx.error_conf = "bishop.json no es un JSON válido: x"
         with mock.patch.object(modulo_estado, "gmail", return_value={"motivo": "falta la clave"}), \
                 mock.patch.object(modulo_estado, "calendario", return_value={"motivo": "sin calendario"}):
             _, sal, _ = self.ejecutar("--diagnostico")
         lineas = sal.splitlines()
         for esperada in ("Gmail: falta la clave", "Calendario: sin calendario",
-                         "Configuración: mother_hq.json no es un JSON válido: x"):
+                         "Configuración: bishop.json no es un JSON válido: x"):
             self.assertIn(esperada, lineas)
 
     def test_probar_pregunta_a_claude_solo_si_esta_listo(self):
@@ -249,7 +249,7 @@ class TestMain(Parches):
         """El código vive en una carpeta temporal y ni la configuración ni el entorno de la máquina real cuentan."""
         base = {"ollama": {"activo": False}}
         base.update(conf or {})
-        escribir(self.aqui, "mother_hq.json", json.dumps(base))
+        escribir(self.aqui, "bishop.json", json.dumps(base))
         self.parchear(mock.patch.object(config, "AQUI", self.aqui))
         self.parchear(mock.patch.dict(os.environ, entorno))
         for clave in (config.ENV_RAIZ, config.ENV_DATOS):
@@ -277,7 +277,7 @@ class TestMain(Parches):
         self.assertEqual((r, err), (0, ""))
         self.assertIn("Proyecto Faro", sal)
         self.assertEqual(len(creadas), 1)
-        self.assertTrue(creadas[0].name.startswith("mother-hq-demo-"))
+        self.assertTrue(creadas[0].name.startswith("bishop-demo-"))
         self.assertFalse(creadas[0].exists())
 
     def test_demo_borra_la_carpeta_aunque_la_accion_falle(self):
@@ -312,14 +312,14 @@ class TestMain(Parches):
         r, sal, _ = correr(cli.main, ["--demo", "--estatico"])
         self.assertEqual(r, 0)
         self.assertTrue(sal.startswith("estado.js escrito: "))
-        self.assertIn("window.MOTHER_HQ_ESTADO = ", (self.aqui / "estado.js").read_text(encoding="utf-8"))
+        self.assertIn("window.BISHOP_ESTADO = ", (self.aqui / "estado.js").read_text(encoding="utf-8"))
 
     def test_demo_no_lee_la_configuracion_de_la_maquina(self):
-        escribir(self.aqui, "mother_hq.json", "{no es json")
+        escribir(self.aqui, "bishop.json", "{no es json")
         self.parchear(mock.patch.object(config, "AQUI", self.aqui))
         r, sal, err = correr(cli.main, ["--demo", "--resumen"])
         self.assertEqual((r, err), (0, ""))
-        self.assertTrue(sal.startswith("🤖 Roboti"))
+        self.assertTrue(sal.startswith("🤖 BISHOP"))
 
     def test_demo_no_se_combina_con_rutas_propias(self):
         creadas = []
@@ -351,7 +351,7 @@ class TestMain(Parches):
     def test_rutas_por_entorno_y_las_opciones_ganan(self):
         raiz, datos = self.bovedas_demo()
         otra = carpeta_temporal(self)
-        self.aislar({"bovedas": BOVEDAS_DEMO}, MOTHER_HQ_RAIZ=str(raiz), MOTHER_HQ_DATOS=str(datos))
+        self.aislar({"bovedas": BOVEDAS_DEMO}, BISHOP_RAIZ=str(raiz), BISHOP_DATOS=str(datos))
         _, sal, _ = correr(cli.main, ["--diagnostico"])
         self.assertIn("Raíz de las bóvedas: %s" % raiz, sal.splitlines())
         self.assertIn("Datos propios: %s" % datos, sal.splitlines())
@@ -375,10 +375,10 @@ class TestMain(Parches):
         self.assertEqual((nuevos / config.REGISTRO).read_bytes(), antiguo.read_bytes())
 
     def test_configuracion_rota_no_arranca(self):
-        for contenido, mensaje in (("{no es json", "mother_hq.json no es un JSON válido"),
-                                   ("[]", "mother_hq.json debe contener un objeto JSON")):
+        for contenido, mensaje in (("{no es json", "bishop.json no es un JSON válido"),
+                                   ("[]", "bishop.json debe contener un objeto JSON")):
             with self.subTest(contenido=contenido):
-                escribir(self.aqui, "mother_hq.json", contenido)
+                escribir(self.aqui, "bishop.json", contenido)
                 with mock.patch.object(config, "AQUI", self.aqui):
                     r, sal, err = correr(cli.main, ["--resumen"])
                 self.assertEqual((r, sal), (2, ""))
@@ -387,7 +387,7 @@ class TestMain(Parches):
 
     def test_sin_accion_arranca_el_servidor_con_el_contexto_real(self):
         raiz, datos = self.bovedas_demo()
-        self.aislar({"bovedas": BOVEDAS_DEMO}, MOTHER_HQ_RAIZ=str(raiz), MOTHER_HQ_DATOS=str(datos))
+        self.aislar({"bovedas": BOVEDAS_DEMO}, BISHOP_RAIZ=str(raiz), BISHOP_DATOS=str(datos))
         r, _, _ = correr(cli.main, ["--no-abrir", "--siempre"])
         self.assertEqual(r, 0)
         (ctx,), kw = self.servir.call_args
@@ -396,21 +396,21 @@ class TestMain(Parches):
 
 
 class TestComoPrograma(unittest.TestCase):
-    """`python -m mother_hq`, tal como lo usan los lanzadores."""
+    """`python -m bishop`, tal como lo usan los lanzadores."""
 
     def correr(self, *argv):
         env = dict(os.environ, PYTHONIOENCODING="utf-8")
-        p = subprocess.run([sys.executable, "-m", "mother_hq"] + list(argv), cwd=str(RAIZ_REPO), env=env,
+        p = subprocess.run([sys.executable, "-m", "bishop"] + list(argv), cwd=str(RAIZ_REPO), env=env,
                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120)
         return p.returncode, p.stdout.decode("utf-8").replace("\r\n", "\n"), p.stderr.decode("utf-8").replace("\r\n", "\n")
 
     def test_version(self):
-        self.assertEqual(self.correr("--version")[:2], (0, "Madre CG %s\n" % __version__))
+        self.assertEqual(self.correr("--version")[:2], (0, "BISHOP %s\n" % __version__))
 
     def test_resumen_de_la_demo(self):
         codigo, sal, err = self.correr("--demo", "--resumen")
         self.assertEqual((codigo, err), (0, ""))
-        self.assertTrue(sal.startswith("🤖 Roboti · Madre CG · "))
+        self.assertTrue(sal.startswith("🤖 BISHOP · BISHOP · "))
         self.assertIn("📁 Proyecto Faro", sal)
 
     def test_json_de_la_demo(self):

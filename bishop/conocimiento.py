@@ -106,7 +106,7 @@ def guardar_nota(ctx, archivo, texto, mtime):
     cuerpo = data.encode("utf-8")
     if antes.startswith(b"\xef\xbb\xbf"):
         cuerpo = b"\xef\xbb\xbf" + cuerpo
-    tmp = p.with_name(".mother-hq-" + p.name + ".tmp")
+    tmp = p.with_name(".bishop-" + p.name + ".tmp")
     try:
         tmp.write_bytes(cuerpo)
         os.replace(str(tmp), str(p))

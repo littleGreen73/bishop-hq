@@ -7,7 +7,7 @@ const AREAS_ID = ['trabajo', 'cliente', 'salud', 'estudio', 'personal', 'finanza
 const AREAS_NOMBRE = ['Trabajo', 'Clientes', 'Salud', 'Estudio', 'Personal', 'Finanzas'];
 const AHORA_ISO = '2026-11-04T10:30';
 
-const guardadas = a => JSON.parse(a.almacen.leer('madre-notas'));
+const guardadas = a => JSON.parse(a.almacen.leer('bishop-notas'));
 const ids = a => a.eval('D.notas.map(n=>n.id)');
 const idsLista = a => a.$$('#nlist article.nota').map(x => x.dataset.nid);
 
@@ -47,7 +47,7 @@ test('D.notas trae entre 6 y 8 notas de ejemplo con la forma {id, t, ar, c}', ()
   }
   assert.equal(new Set(notas.map(n => n.id)).size, notas.length, 'ids únicos');
   assert.ok(new Set(notas.map(n => n.ar)).size >= 5, 'cubren varias áreas');
-  assert.equal(a.almacen.leer('madre-notas'), null, 'cargar los ejemplos no escribe en el almacenamiento');
+  assert.equal(a.almacen.leer('bishop-notas'), null, 'cargar los ejemplos no escribe en el almacenamiento');
 });
 
 test('los datos de ejemplo de las notas viven en D, junto al resto de valores falsos', () => {
@@ -56,9 +56,9 @@ test('los datos de ejemplo de las notas viven en D, junto al resto de valores fa
   const notas = fuente.indexOf('notas: [', bloque);
   const av = fuente.indexOf('let AV = [');
   assert.ok(bloque > 0 && notas > bloque && notas < av, 'D.notas está dentro de const D');
-  assert.equal((fuente.match(/localStorage\.setItem\('madre-notas'/g) || []).length, 1, 'una sola escritura');
-  assert.equal((fuente.match(/localStorage\.getItem\('madre-notas'/g) || []).length, 1, 'una sola lectura');
-  assert.match(fuente, /function guardarNotas\(cambio\)\{[^\n]*\n\s*if\(sinServidor\(\)\)\{\s*try\{\s*localStorage\.setItem\('madre-notas'/);
+  assert.equal((fuente.match(/localStorage\.setItem\('bishop-notas'/g) || []).length, 1, 'una sola escritura');
+  assert.equal((fuente.match(/localStorage\.getItem\('bishop-notas'/g) || []).length, 1, 'una sola lectura');
+  assert.match(fuente, /function guardarNotas\(cambio\)\{[^\n]*\n\s*if\(sinServidor\(\)\)\{\s*try\{\s*localStorage\.setItem\('bishop-notas'/);
 });
 
 /* ---------- Carga desde el almacenamiento ---------- */
@@ -72,7 +72,7 @@ test('al arrancar se cargan las notas guardadas y se sanean las entradas inváli
     null,
     'texto suelto'
   ];
-  const a = cargarApp({ almacen: { 'madre-notas': JSON.stringify(guardado) } });
+  const a = cargarApp({ almacen: { 'bishop-notas': JSON.stringify(guardado) } });
   const notas = a.eval('D.notas');
   assert.deepEqual(notas.map(n => n.id), ['a1', 'a2', 'a3']);
   assert.deepEqual(notas[0], { id: 'a1', t: 'Nota buena', ar: 'salud', c: '2026-11-03T09:05' });
@@ -83,9 +83,9 @@ test('al arrancar se cargan las notas guardadas y se sanean las entradas inváli
 });
 
 test('un almacenamiento con JSON roto o sin notas conserva los ejemplos; una lista vacía se respeta', () => {
-  assert.equal(cargarApp({ almacen: { 'madre-notas': '{no es json' } }).eval('D.notas.length'), 8);
-  assert.equal(cargarApp({ almacen: { 'madre-notas': '"hola"' } }).eval('D.notas.length'), 8);
-  const vacia = cargarApp({ almacen: { 'madre-notas': '[]' } });
+  assert.equal(cargarApp({ almacen: { 'bishop-notas': '{no es json' } }).eval('D.notas.length'), 8);
+  assert.equal(cargarApp({ almacen: { 'bishop-notas': '"hola"' } }).eval('D.notas.length'), 8);
+  const vacia = cargarApp({ almacen: { 'bishop-notas': '[]' } });
   assert.equal(vacia.eval('D.notas.length'), 0);
   vacia.ir('notas');
   assert.match(vacia.$('#nlist').textContent, /Aún no hay notas/);
@@ -120,7 +120,7 @@ test('toda la persistencia pasa por guardarNotas()', () => {
   a.escribir('#qn', 'Captura desde el mapa');
   a.click('[data-act="qnmapa"]');
   assert.equal(a.leer('__g'), 4);
-  assert.equal(a.almacen.leer('madre-notas'), null, 'sin guardarNotas no se escribe nada en el almacenamiento');
+  assert.equal(a.almacen.leer('bishop-notas'), null, 'sin guardarNotas no se escribe nada en el almacenamiento');
 });
 
 /* ---------- Alta de nota ---------- */
@@ -206,7 +206,7 @@ test('un texto vacío o en blanco no crea nota, avisa y no escribe en el almacen
   a.click('[data-act="guardarnota"]');
   assert.equal(a.eval('D.notas.length'), 8);
   assert.match(a.$('#toast').textContent, /Escribe algo/);
-  assert.equal(a.almacen.leer('madre-notas'), null);
+  assert.equal(a.almacen.leer('bishop-notas'), null);
   a.ir('inicio');
   a.click('#tab-notas');
   a.escribir('#qn', '   ');
@@ -384,7 +384,7 @@ test('un id, un área o una fecha hostiles guardados no inyectan atributos ni el
     { id: 'x2', t: 'Fecha hostil', ar: 'estudio', c: '2026-11-04T09:00" onmouseover="alert(1)' },
     { id: 'x3', t: 'Área hostil', ar: '"><script>alert(1)</script>', c: '2026-11-04T09:00' }
   ];
-  const a = cargarApp({ almacen: { 'madre-notas': JSON.stringify(hostiles) } });
+  const a = cargarApp({ almacen: { 'bishop-notas': JSON.stringify(hostiles) } });
   for (const vista of ['inicio', 'notas', 'mapa']) {
     a.ir(vista);
     if (vista === 'inicio') a.click('#tab-notas');
@@ -429,7 +429,7 @@ test('borrar una nota que no existe no hace nada', () => {
   const a = cargarApp();
   a.eval("borrarNota('no-existe')");
   assert.equal(a.eval('D.notas.length'), 8);
-  assert.equal(a.almacen.leer('madre-notas'), null);
+  assert.equal(a.almacen.leer('bishop-notas'), null);
 });
 
 test('borrar todas las notas deja estados vacíos legibles en la lista, la tarjeta y el mapa', () => {
@@ -437,7 +437,7 @@ test('borrar todas las notas deja estados vacíos legibles en la lista, la tarje
   a.ir('notas');
   for (const id of ids(a)) a.click(`[data-nborrar="${id}"]`);
   assert.equal(a.eval('D.notas.length'), 0);
-  assert.equal(a.almacen.leer('madre-notas'), '[]');
+  assert.equal(a.almacen.leer('bishop-notas'), '[]');
   assert.match(a.$('#nlist').textContent, /Aún no hay notas/);
   assert.match(a.$('.top .rt').textContent, /0 notas/);
   a.ir('mapa');

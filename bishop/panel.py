@@ -1,4 +1,4 @@
-"""La pantalla principal de Madre CG: junta lo que se lee de las bóvedas (estado) con lo propio (datos).
+"""La pantalla principal de BISHOP: junta lo que se lee de las bóvedas (estado) con lo propio (datos).
 
 modelo() devuelve el JSON que pinta index.html. Leer no escribe nada y no toca la caché de estado().
 """

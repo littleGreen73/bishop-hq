@@ -13,8 +13,8 @@ from datetime import datetime, timedelta
 from types import SimpleNamespace
 from unittest import mock
 
-import mother_hq.estado as modulo
-from mother_hq import __version__, decidir, registro
+import bishop.estado as modulo
+from bishop import __version__, decidir, registro
 
 from .ayuda import HOY, contexto_demo, contexto_vacio, escribir, instantanea
 
@@ -702,7 +702,7 @@ class TestResumen(unittest.TestCase):
 
     def test_texto_pensado_para_telegram(self):
         self.assertEqual(modulo.resumen(self.E), "\n".join([
-            "🤖 Roboti · Madre CG · 2026-11-04 09:30",
+            "🤖 BISHOP · BISHOP · 2026-11-04 09:30",
             "📁 Faro: Fase 2 (60 %) · fin en 72 días",
             "📁 Libre: —",
             "✅ Vencidas 2 · pendientes 1 · bloqueadas 1",
@@ -717,7 +717,7 @@ class TestResumen(unittest.TestCase):
     def test_el_resumen_de_la_demo(self):
         e = modulo.estado(contexto_demo(self))
         lineas = modulo.resumen(e).split("\n")
-        self.assertTrue(lineas[0].startswith("🤖 Roboti · Madre CG · " + e["generado"][:10]))
+        self.assertTrue(lineas[0].startswith("🤖 BISHOP · BISHOP · " + e["generado"][:10]))
         self.assertEqual(sum(l.startswith("📁 ") for l in lineas), 3)
         self.assertEqual(lineas[-3:], ["✅ Vencidas 3 · pendientes 9 · bloqueadas 1", "✋ Por decidir: 6",
                                        "🧠 Por compilar en conocimiento: 6"])
@@ -756,8 +756,8 @@ class TestDiagnostico(unittest.TestCase):
         self.assertIs(modulo.diagnostico(self.ctx)["dashboard_py"], True)
 
     def test_error_de_configuracion(self):
-        self.ctx.error_conf = "mother_hq.json no es un JSON válido: x"
-        self.assertEqual(modulo.diagnostico(self.ctx)["error_conf"], "mother_hq.json no es un JSON válido: x")
+        self.ctx.error_conf = "bishop.json no es un JSON válido: x"
+        self.assertEqual(modulo.diagnostico(self.ctx)["error_conf"], "bishop.json no es un JSON válido: x")
 
     def test_fuentes_conectadas(self):
         base = self.ctx.raiz.parent

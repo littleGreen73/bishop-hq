@@ -1,26 +1,26 @@
-# Madre CG
+# BISHOP
 
 Tu centro de mando personal, en local. Lee tus bóvedas de Markdown (Obsidian), tu correo y tu calendario; guarda aparte lo suyo (hábitos, tareas sueltas, apuntes, sesiones de foco) y te lo enseña en un panel oscuro. Si quieres, también contesta por Telegram y se deja consultar desde Claude Code (MCP).
 
-Solo usa Python 3.9 o posterior y su biblioteca estándar: no hay nada que instalar. «Roboti» es el nombre del asistente dentro del panel; el programa se llama Madre CG y el paquete, `mother_hq`.
+Solo usa Python 3.9 o posterior y su biblioteca estándar: no hay nada que instalar. BISHOP es a la vez el panel y el asistente; el paquete de Python se llama `bishop`.
 
 ## Probarlo en un minuto
 
 ```
-python -m mother_hq --demo
+python -m bishop --demo
 ```
 
 Abre http://127.0.0.1:8770 con datos de ejemplo en una carpeta temporal: no lee ni escribe nada tuyo. Se para con Ctrl+C.
 
 ## Usarlo con tus bóvedas
 
-1. Crea `mother_hq.local.json` (es solo tuyo y no se sube a git) con la carpeta que contiene tus bóvedas:
+1. Crea `bishop.local.json` (es solo tuyo y no se sube a git) con la carpeta que contiene tus bóvedas:
    ```json
    { "raiz": "C:/ruta/a/tus/bovedas" }
    ```
-   `mother_hq.local.ejemplo.json` enseña todas las opciones de Gmail, Calendar, Claude y Telegram; copia solo las que uses. Si el repositorio está dentro de la carpeta de las bóvedas, no hace falta `raiz`.
-2. Arráncalo con `python -m mother_hq` o con doble clic en `Abrir Mother HQ.bat` (Windows) o `abrir-mother-hq.command` (Mac). Los dos reinician el servidor si ya estaba en marcha.
-3. Si algo no aparece, `python -m mother_hq --diagnostico` dice qué bóvedas encuentra y qué fuentes están activas.
+   `bishop.local.ejemplo.json` enseña todas las opciones de Gmail, Calendar, Claude y Telegram; copia solo las que uses. Si el repositorio está dentro de la carpeta de las bóvedas, no hace falta `raiz`.
+2. Arráncalo con `python -m bishop` o con doble clic en `Abrir BISHOP.bat` (Windows) o `abrir-bishop.command` (Mac). Los dos reinician el servidor si ya estaba en marcha.
+3. Si algo no aparece, `python -m bishop --diagnostico` dice qué bóvedas encuentra y qué fuentes están activas.
 
 La guía completa, con Gmail, Calendar, Claude, Syncthing y el arranque automático en el Mac Mini, está en [GUIA-PILOTO.md](GUIA-PILOTO.md).
 
@@ -31,11 +31,11 @@ La guía completa, con Gmail, Calendar, Claude, Syncthing y el arranque automát
 - **Lo propio de la app**: hábitos, tareas sueltas, apuntes y sesiones de foco, en `datos/estado.json`.
 - **Telegram** (opcional): `/status`, `/ahora` y `/foco` desde el móvil.
 - **MCP** para Claude Code: consulta tareas, proyectos, Decidir, calendario, correo y conocimiento. Es de solo lectura (salvo la música y Ollama).
-- **El panel anterior**, que sigue en http://127.0.0.1:8770/legado (`mother-hq.html`).
+- **El panel anterior**, que sigue en http://127.0.0.1:8770/legado (`bishop-legado.html`).
 
 ## Opciones
 
-`python -m mother_hq [opciones]`
+`python -m bishop [opciones]`
 
 | Opción | Qué hace |
 |---|---|
@@ -45,7 +45,7 @@ La guía completa, con Gmail, Calendar, Claude, Syncthing y el arranque automát
 | `--probar` | Con `--diagnostico`, hace una pregunta real a Claude |
 | `--resumen` | Imprime el resumen corto del día (proyectos, tareas, Decidir y conocimiento) |
 | `--json` | Imprime el estado completo en JSON |
-| `--estatico` | Escribe `estado.js` para abrir `mother-hq.html` sin servidor (solo lectura) |
+| `--estatico` | Escribe `estado.js` para abrir `bishop-legado.html` sin servidor (solo lectura) |
 | `--puerto N` | Usa otro puerto (por defecto el 8770; el 8765 lo usa `dashboard.py`) |
 | `--no-abrir` | No abre el navegador |
 | `--reiniciar` | Cierra el servidor que esté en marcha y arranca de nuevo |
@@ -56,22 +56,22 @@ La guía completa, con Gmail, Calendar, Claude, Syncthing y el arranque automát
 
 ## Configuración y datos
 
-La configuración se mezcla por capas: valores por defecto, luego `mother_hq.json` (común, va en git) y luego `mother_hq.local.json` (tuya). Los dos ficheros se leen en cada petición, así que casi todo se aplica sin reiniciar; solo hay que reiniciar si cambias `raiz`, `puerto` o `telegram.activo`.
+La configuración se mezcla por capas: valores por defecto, luego `bishop.json` (común, va en git) y luego `bishop.local.json` (tuya). Los dos ficheros se leen en cada petición, así que casi todo se aplica sin reiniciar; solo hay que reiniciar si cambias `raiz`, `puerto` o `telegram.activo`.
 
 El panel permite editar ambas capas desde **Configuración → Aplicación**. La capa local prevalece sobre la común; el editor conserva campos que no cambies, avisa si detecta una edición concurrente y no muestra la URL privada del calendario. Las credenciales de Gmail y el token de Telegram se siguen gestionando por sus ficheros o variables de entorno. La paleta de color se gestiona por separado en **Configuración → Acentos**.
 
 | Qué | Cómo se elige |
 |---|---|
-| Carpeta de las bóvedas | `--raiz`, la variable `MOTHER_HQ_RAIZ`, la clave `raiz` o, si no, la carpeta que contiene a la del programa |
-| Carpeta de datos propios | `--datos`, la variable `MOTHER_HQ_DATOS` o `datos/` junto al programa |
-| Clave de aplicación de Gmail | La variable `MOTHER_HQ_GMAIL_CLAVE` o el fichero `.gmail_clave` |
-| Token del bot de Telegram | La variable `MOTHER_HQ_TELEGRAM_TOKEN` o el fichero `.telegram_token` |
+| Carpeta de las bóvedas | `--raiz`, la variable `BISHOP_RAIZ`, la clave `raiz` o, si no, la carpeta que contiene a la del programa |
+| Carpeta de datos propios | `--datos`, la variable `BISHOP_DATOS` o `datos/` junto al programa |
+| Clave de aplicación de Gmail | La variable `BISHOP_GMAIL_CLAVE` o el fichero `.gmail_clave` |
+| Token del bot de Telegram | La variable `BISHOP_TELEGRAM_TOKEN` o el fichero `.telegram_token` |
 
 En `datos/` viven `estado.json` (con su copia `.bak`) y `decisiones.jsonl`. Si `estado.json` se rompe, el programa lo aparta con su nombre y fecha, no borra nada y recupera la última copia buena. Todas las claves, el formato de los ficheros y la API están en [docs/ESQUEMA.md](docs/ESQUEMA.md).
 
 ## Telegram
 
-Es opcional y viene apagado. Para activarlo: crea un bot con @BotFather, guarda su token en `.telegram_token`, pon `"telegram": {"activo": true, "chat_ids": [...]}` en `mother_hq.local.json` y reinicia. Solo contestan los chats de `chat_ids`; el primer mensaje de un desconocido muestra su número en la consola para que lo añadas. Pasos y avisos en el apartado 10 de [GUIA-PILOTO.md](GUIA-PILOTO.md).
+Es opcional y viene apagado. Para activarlo: crea un bot con @BotFather, guarda su token en `.telegram_token`, pon `"telegram": {"activo": true, "chat_ids": [...]}` en `bishop.local.json` y reinicia. Solo contestan los chats de `chat_ids`; el primer mensaje de un desconocido muestra su número en la consola para que lo añadas. Pasos y avisos en el apartado 10 de [GUIA-PILOTO.md](GUIA-PILOTO.md).
 
 ## Pruebas
 
@@ -84,10 +84,10 @@ Ejecuta todo, incluidas las pruebas de la interfaz si Node.js está instalado. P
 ## Estructura
 
 ```
-mother_hq/        el programa (paquete de Python): CLI, servidor, datos, Telegram, MCP…
+bishop/        el programa (paquete de Python): CLI, servidor, datos, Telegram, MCP…
 index.html        el panel
-mother-hq.html    el panel anterior (/legado)
-mother_hq.json    configuración común
+bishop-legado.html    el panel anterior (/legado)
+bishop.json    configuración común
 demo/             bóvedas, correo y datos de ejemplo para --demo y las pruebas
 tests/            pruebas (unittest) y tests/ui (node:test)
 docs/             ESQUEMA.md y MIGRACION.md
@@ -104,7 +104,7 @@ datos/            lo que guarda la app (se crea sola; fuera de git)
 ## Privacidad y seguridad
 
 - El servidor solo escucha en `127.0.0.1`, comprueba `Host` y `Origin` (contra DNS rebinding) y no admite cuerpos de más de 4 MiB.
-- Las claves, el token, `mother_hq.local.json`, `datos/` y `estado.js` están en `.gitignore`.
+- Las claves, el token, `bishop.local.json`, `datos/` y `estado.js` están en `.gitignore`.
 - En tus bóvedas solo escribe lo que tú pides: marcar una casilla con 📅, aprobar una propuesta, guardar una nota del wiki o compilar. Todo queda apuntado en `decisiones.jsonl`.
 - El MCP no puede resolver Decidir, crear tareas ni escribir en las bóvedas: una IA no aprueba sus propias acciones.
 - El correo se lee en modo solo lectura y no se marca nada como leído.

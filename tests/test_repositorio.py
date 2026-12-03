@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from mother_hq import cli, config, mcp, servidor
+from bishop import cli, config, mcp, servidor
 
 from .ayuda import NOMBRES_ANTIGUOS
 
@@ -22,9 +22,9 @@ PERMITIDOS = ("docs/MIGRACION.md",)
 # No viajan con el código: datos de uso, configuración privada y secretos (estos ni se abren).
 CARPETAS_AJENAS = (".git", "__pycache__", "node_modules", ".venv", "venv")
 RUTAS_AJENAS = ("datos", "demo/.datos")
-FICHEROS_AJENOS = ("mother_hq.local.json", "decisiones.jsonl", "estado.js", ".gmail_clave", ".telegram_token", ".env")
+FICHEROS_AJENOS = ("bishop.local.json", "decisiones.jsonl", "estado.js", ".gmail_clave", ".telegram_token", ".env")
 MAX_BYTES = 2 * 1024 * 1024
-MARCADOR_RUTA = "RUTA_A_MOTHER_HQ"
+MARCADOR_RUTA = "RUTA_A_BISHOP"
 RE_ENLACE = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 RE_FILA_CONFIG = re.compile(r"^\| `([a-z_]+(?:\.[a-z_]+)?)` \| `([^`]*)` \|", re.M)
 RE_FILA_HERRAMIENTA = re.compile(r"^\| `([a-z_]+)` \|", re.M)
@@ -77,17 +77,17 @@ def apartado(texto, numero):
 
 
 class TestNombresDeAntes(unittest.TestCase):
-    """Tras la mudanza a Mother HQ no queda nada con el nombre anterior, salvo la guía de migración."""
+    """Tras la mudanza a BISHOP no queda nada con el nombre anterior, salvo la guía de migración."""
 
     @classmethod
     def setUpClass(cls):
         cls.rutas = ficheros_del_repositorio()
 
     def test_se_revisa_todo_el_repositorio(self):
-        for esperada in ("README.md", "docs/MIGRACION.md", "docs/ESQUEMA.md", "index.html", "mother_hq/cli.py",
+        for esperada in ("README.md", "docs/MIGRACION.md", "docs/ESQUEMA.md", "index.html", "bishop/cli.py",
                          "tests/ayuda.py", "demo/manifiesto.json"):
             self.assertIn(esperada, self.rutas)
-        for ajena in ("mother_hq.local.json", "decisiones.jsonl", ".gmail_clave", ".telegram_token"):
+        for ajena in ("bishop.local.json", "decisiones.jsonl", ".gmail_clave", ".telegram_token"):
             self.assertNotIn(ajena, self.rutas)
         self.assertFalse([r for r in self.rutas if r.startswith(("datos/", ".git/", "demo/.datos/"))])
 
@@ -95,7 +95,8 @@ class TestNombresDeAntes(unittest.TestCase):
         for ruta in self.rutas:
             plano = ruta.lower().replace("-", "_").replace(" ", "_")
             with self.subTest(ruta):
-                self.assertNotIn(NOMBRES_ANTIGUOS[0], plano)
+                for antiguo in NOMBRES_ANTIGUOS:
+                    self.assertNotIn(antiguo.lower().replace("-", "_").replace(" ", "_"), plano)
 
     def test_ningun_texto_usa_los_nombres_de_antes(self):
         for ruta in self.rutas:
@@ -109,7 +110,7 @@ class TestNombresDeAntes(unittest.TestCase):
 
     def test_la_guia_de_migracion_si_cuenta_lo_de_antes(self):
         texto = (RAIZ / PERMITIDOS[0]).read_text(encoding="utf-8")
-        for antiguo in NOMBRES_ANTIGUOS[:3]:
+        for antiguo in NOMBRES_ANTIGUOS:
             self.assertIn(antiguo, texto)
 
 
@@ -118,7 +119,7 @@ class TestGit(unittest.TestCase):
 
     def test_gitignore_cubre_los_secretos_y_los_datos_de_uso(self):
         ignorado = lineas(".gitignore")
-        for esperada in (".gmail_clave", ".telegram_token", ".env", "mother_hq.local.json", "/datos/", "/demo/.datos/",
+        for esperada in (".gmail_clave", ".telegram_token", ".env", "bishop.local.json", "/datos/", "/demo/.datos/",
                          "/estado.js", "/decisiones.jsonl"):
             self.assertIn(esperada, ignorado)
 
@@ -128,7 +129,7 @@ class TestGit(unittest.TestCase):
             self.assertIn(esperada, fijados)
 
     def test_git_no_sigue_ningun_secreto_ni_dato_de_uso(self):
-        r = git("ls-files", "--", ".gmail_clave", ".telegram_token", ".env", "mother_hq.local.json", "datos",
+        r = git("ls-files", "--", ".gmail_clave", ".telegram_token", ".env", "bishop.local.json", "datos",
                 "decisiones.jsonl", "estado.js")
         if r is None:
             self.skipTest("sin git o sin repositorio")
@@ -136,7 +137,7 @@ class TestGit(unittest.TestCase):
         self.assertEqual(r.stdout.split(), [])
 
     def test_el_command_se_guarda_con_permiso_de_ejecucion(self):
-        r = git("ls-files", "-s", "--", "abrir-mother-hq.command")
+        r = git("ls-files", "-s", "--", "abrir-bishop.command")
         if r is None:
             self.skipTest("sin git o sin repositorio")
         self.assertEqual(r.returncode, 0, r.stderr)
@@ -144,7 +145,7 @@ class TestGit(unittest.TestCase):
 
 
 class TestLanzadores(unittest.TestCase):
-    """Los lanzadores arrancan el paquete `mother_hq` con opciones que la línea de órdenes entiende."""
+    """Los lanzadores arrancan el paquete `bishop` con opciones que la línea de órdenes entiende."""
 
     def entiende(self, palabras):
         err = io.StringIO()
@@ -155,12 +156,12 @@ class TestLanzadores(unittest.TestCase):
                 self.fail("la línea de órdenes no entiende %r: %s" % (palabras, err.getvalue().strip()))
 
     def argumentos_tras_el_modulo(self, texto):
-        m = re.search(r"-m mother_hq(.*)", texto)
-        self.assertIsNotNone(m, "el lanzador no arranca «-m mother_hq»")
+        m = re.search(r"-m bishop(.*)", texto)
+        self.assertIsNotNone(m, "el lanzador no arranca «-m bishop»")
         return m.group(1).split()
 
     def test_el_bat_reinicia_el_paquete_con_saltos_de_windows(self):
-        datos = (RAIZ / "Abrir Mother HQ.bat").read_bytes()
+        datos = (RAIZ / "Abrir BISHOP.bat").read_bytes()
         texto = datos.decode("ascii")
         self.assertIsNone(re.search(r"(?<!\r)\n", texto), "todos los saltos deben ser CRLF")
         self.assertIn("8770", texto)
@@ -169,7 +170,7 @@ class TestLanzadores(unittest.TestCase):
         self.assertTrue(a.reiniciar)
 
     def test_el_command_del_mac_lleva_shebang_y_saltos_de_unix(self):
-        datos = (RAIZ / "abrir-mother-hq.command").read_bytes()
+        datos = (RAIZ / "abrir-bishop.command").read_bytes()
         self.assertTrue(datos.startswith(b"#!/bin/bash\n"))
         self.assertNotIn(b"\r", datos)
         texto = datos.decode("utf-8")
@@ -180,11 +181,11 @@ class TestLanzadores(unittest.TestCase):
         self.assertTrue(a.reiniciar)
 
     def test_el_plist_arranca_el_servidor_en_segundo_plano(self):
-        with open(str(RAIZ / "madre-cg.plist"), "rb") as f:
+        with open(str(RAIZ / "bishop.plist"), "rb") as f:
             datos = plistlib.load(f)
-        self.assertEqual(datos["Label"], "com.madre-cg.servidor")
+        self.assertEqual(datos["Label"], "com.bishop.servidor")
         argumentos = datos["ProgramArguments"]
-        self.assertEqual(argumentos[:4], ["/usr/bin/python3", "-u", "-m", "mother_hq"])
+        self.assertEqual(argumentos[:4], ["/usr/bin/python3", "-u", "-m", "bishop"])
         a = self.entiende(argumentos[4:])
         self.assertTrue(a.siempre)
         self.assertTrue(a.no_abrir)
@@ -233,8 +234,8 @@ class TestDocumentacion(unittest.TestCase):
     def test_la_guia_explica_como_instalar_el_plist(self):
         guia = (RAIZ / "GUIA-PILOTO.md").read_text(encoding="utf-8")
         self.assertIn(MARCADOR_RUTA, guia)
-        self.assertIn("madre-cg.plist", guia)
-        self.assertIn("chmod +x abrir-mother-hq.command", guia)
+        self.assertIn("bishop.plist", guia)
+        self.assertIn("chmod +x abrir-bishop.command", guia)
 
 
 class TestEsquema(unittest.TestCase):
