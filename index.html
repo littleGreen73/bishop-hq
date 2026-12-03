@@ -509,6 +509,21 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line2);border-
 .kcard{display:flex;justify-content:space-between;align-items:center;padding:14px 18px}
 .kgrid{padding:22px;gap:28px}.kgrid h2{font-size:20px;font-weight:650}
 .klist{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:12px}.klist .kt{font-weight:500}
+.kgrid.gn{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto;align-content:start;align-items:start;gap:10px;padding:14px;overflow:auto}
+.kg{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--card2);min-width:0}
+.kgh{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border:0;background:transparent;color:inherit;text-align:left;border-radius:14px}
+.kgh:hover{background:var(--card)}
+.kgh h2{margin:0;font-size:17px;flex:1;min-width:0;overflow-wrap:anywhere}
+.kgh .cnt{font-size:12.5px;opacity:.8}.kgh .fl{transition:transform .15s}.kgh[aria-expanded=true] .fl{transform:rotate(90deg)}
+.kgl{list-style:none;margin:0;padding:0 6px 8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:2px 12px}
+.kit{display:block;width:100%;text-align:left;padding:8px 10px;border:0;border-radius:10px;background:transparent;color:inherit}
+.kit:hover,.kit:focus-visible{background:var(--card)}
+.kit .kt{font-weight:500;display:block;overflow-wrap:anywhere}
+.kbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.lector{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.62)}
+.lector>.card{width:min(940px,100%);max-height:88vh;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.lector .dec-document{max-height:none;flex:1;min-height:120px}
+.segd{align-self:flex-start;width:max-content}
 .declist{padding-right:4px}.declist>.card{flex:none}
 .dec .eb{display:flex;gap:7px;align-items:center;color:var(--c)}.dec .eb::before{content:"";width:6px;height:6px;border-radius:2px;background:var(--c)}
 .dtx{display:flex;flex-direction:column;gap:3px;min-width:0}
@@ -1726,6 +1741,53 @@ V.correo = () => {
     ${open&&!x.b&&k==='v'?`<div class="acts r"><button class="btn sm" data-mailact="tarea" data-id="${i}">Crear tarea</button>${real?'':`<button class="btn sm" data-mailact="leido" data-id="${i}">Marcar leído</button>`}</div>`:''}</div>` }).join('') || '<span class="muted sm">Vacío</span>'}</div>
    ${k==='a'&&it.length&&!real?`<button class="btn mta" data-mailact="archivartodo">Archivar todo</button>`:''}</div>` }).join('')}</section>` : '');
 };
+const LECTOR = {abierto:false, titulo:'', ruta:'', texto:'', cargando:false, error:'', cortado:false, sol:0};
+const RESUELTAS = {cargando:false, lista:null, error:''};
+function lectorHTML(){
+  if(!LECTOR.abierto) return '';
+  const cuerpo = LECTOR.cargando ? '<span class="muted" role="status">Abriendo…</span>'
+    : LECTOR.error ? `<span class="config-alert error" role="alert">${esc(LECTOR.error)}</span>`
+    : `<pre class="dec-document">${esc(LECTOR.texto)}</pre>${LECTOR.cortado?'<span class="muted sm">Texto cortado: abre el fichero completo en la bóveda.</span>':''}`;
+  return `<div class="lector" data-lector-fondo role="dialog" aria-modal="true" aria-label="${esc(LECTOR.titulo)}"><div class="card"><div class="mrow"><h2>${esc(LECTOR.titulo)}</h2><button class="btn sm" data-lector-cerrar>Cerrar</button></div><div class="mono muted sm">${esc(LECTOR.ruta)} · solo lectura</div>${cuerpo}</div></div>`;
+}
+async function abrirLector(titulo, ruta, tipo){
+  const sol=++LECTOR.sol;
+  Object.assign(LECTOR,{abierto:true, titulo:txt(titulo)||ruta, ruta, texto:'', cargando:true, error:'', cortado:false});
+  render(); const b=document.querySelector('[data-lector-cerrar]'); if(b) b.focus();
+  const r=tipo==='nota' ? await peticion('GET','/api/nota?archivo='+encodeURIComponent(ruta)) : await peticion('GET','/api/decidir/item?id='+encodeURIComponent(ruta));
+  if(sol!==LECTOR.sol||!LECTOR.abierto) return;
+  LECTOR.cargando=false;
+  if(r.ok&&r.j&&typeof r.j.texto==='string'){ LECTOR.texto=r.j.texto; LECTOR.cortado=!!r.j.cortado } else LECTOR.error=r.error||'No se pudo abrir el documento.';
+  render();
+}
+function cerrarLector(){ LECTOR.abierto=false; LECTOR.sol++; render() }
+async function cargarResueltas(){
+  RESUELTAS.cargando=true; RESUELTAS.error=''; render();
+  const r=await peticion('GET','/api/decidir/resueltas');
+  RESUELTAS.cargando=false;
+  if(r.ok&&r.j&&Array.isArray(r.j.resueltas)) RESUELTAS.lista=r.j.resueltas.map(x=>({id:txt(x.id), t:txt(x.t), aprobado:!!x.aprobado, resultado:txt(x.resultado), cuando:txt(x.cuando), tipo:txt(x.tipo), existe:!!x.existe}));
+  else RESUELTAS.error=r.error||'No se pudo leer el historial de decisiones.';
+  render();
+}
+function gruposReales(grupos, modo){
+  if(!S.kAbiertos) S.kAbiertos=new Set();
+  return grupos.map((g,i)=>{
+    const abierto = modo!=='Todo' || (S.kTocado ? S.kAbiertos.has(g.t) : i===0);
+    return `<div class="kg"><button class="kgh" data-kgrp="${esc(g.t)}" aria-expanded="${abierto}"><span class="fl muted" aria-hidden="true">▸</span><h2>${esc(g.t)}</h2><span class="mono muted cnt">${g.items.length} · ${esc(g.b)}</span></button>
+     ${abierto?`<ul class="kgl">${g.items.map(i=>`<li><button class="kit" data-kleer="${esc(i[4])}" data-ktit="${esc(i[0])}"><span class="kt">${esc(i[0])}</span><span class="muted sm2">${esc(i[1])} · ${esc(diaMes(i[2]))}</span>${i[3]?' <span class="tag ok">wiki</span>':''}</button></li>`).join('')}</ul>`:''}</div>`;
+  }).join('');
+}
+const segDecidir = (cur, n) => `<div class="seg segd" role="group" aria-label="Vista de Decidir">${[['Por decidir',D.decidir.length],['Resueltas',n]].map(([t,c])=>`<button data-f="DV" data-v="${t}" aria-pressed="${t===cur}">${t}${c!==''?` <span class="muted">${c}</span>`:''}</button>`).join('')}</div>`;
+function vistaResueltas(){
+  const R=RESUELTAS, n=R.lista?R.lista.length:'';
+  return cabecera('Decidir','Decisiones ya tomadas') +
+  `<div class="vh"><div><h1>Resueltas</h1><div class="muted h1-sub">Lo que aprobaste o rechazaste, con su resultado. Puedes releer cada documento.</div></div><span class="big bigac">${n===''?'…':n}</span></div>` +
+  segDecidir('Resueltas', n) +
+  `<section class="col grow sc declist">${R.cargando ? '<div class="card muted" role="status">Cargando…</div>' : R.error ? `<div class="card"><span class="config-alert error" role="alert">${esc(R.error)}</span></div>`
+   : (R.lista||[]).map(r=>`<article class="card dec" style="--c:${r.aprobado?'var(--ok)':'var(--bad)'}"><div class="dec-main"><span class="eb">${r.aprobado?'Aprobada':'Rechazada'} · ${esc(r.tipo)}</span>
+     <span class="dtx"><b>${esc(r.t)}</b><span class="muted sm2">${esc(r.resultado||'registrado')}</span><span class="mono muted sm">${esc(r.cuando.replace('T',' '))} · ${esc(r.id)}</span></span>
+     <span class="acts"><button class="btn sm" data-dleer="${esc(r.id)}" data-ktit="${esc(r.t)}"${r.existe?'':' disabled title="El fichero ya no está en la bóveda"'}>Leer</button></span></div></article>`).join('') || '<div class="card muted">Todavía no has resuelto ninguna propuesta.</div>'}</section>` + lectorHTML();
+}
 const diaMes = f => { const m=/^\d{4}-(\d{2})-(\d{2})/.exec(txt(f)); return m ? `${m[2]}/${m[1]}` : txt(f) };
 V.conocimiento = () => {
   const real=!sinServidor(), K=CONOCIMIENTO_STATS, X=CONOC_EXTRA||{};
@@ -1738,12 +1800,12 @@ V.conocimiento = () => {
   const grupos = D.conocimiento.map(g=>({...g, items:g.items.filter(pasa)})).filter(g=>!real||g.items.length);
   return cabecera('Conocimiento', real ? (X.ultima ? 'Última compilación: '+diaMes(X.ultima) : 'Sin compilaciones todavía') : 'Última pasada de Ollama: hoy 03:00') +
   `<h1 class="vhid">Conocimiento</h1><section class="grid4">${kpis.map(([l,v,d])=>`<div class="card kcard"><div><div class="eb">${esc(l)}</div><div class="big">${esc(v)}</div><div class="muted sm2">${esc(d)}</div></div><span class="muted" aria-hidden="true">→</span></div>`).join('')}</section>` +
-  pills(filtros, modo, 'K') +
-  `<section class="card grid2 grow kgrid${real?' gn':''}"${real?` style="--n:${Math.min(2,Math.max(1,grupos.length))}"`:''}>${grupos.map(g=>`<div class="col sc fillh"><div class="mrow"><h2>${esc(g.t)}</h2><span class="mono muted sm">${esc(g.b)}</span></div>
-   <ol class="klist">${g.items.map(i=>`<li><span class="kt">${esc(i[0])}</span><br><span class="muted sm2">${esc(i[1])} · ${esc(diaMes(i[2]))}</span>${i[3]?` <span class="tag ok">${real?'wiki':'útil'}</span>`:''}</li>`).join('')}</ol></div>`).join('') || '<span class="muted">No hay notas que mostrar.</span>'}</section>
+  (real ? `<div class="kbar">${pills(filtros, modo, 'K')}<span class="acts"><button class="btn sm" data-kgrp="*abrir">Desplegar todo</button><button class="btn sm" data-kgrp="*cerrar">Plegar todo</button></span></div>` : pills(filtros, modo, 'K')) +
+  `<section class="card grid2 grow kgrid${real?' gn':''}"${real?` style="--n:${Math.min(2,Math.max(1,grupos.length))}"`:''}>${(real ? gruposReales(grupos,modo) : grupos.map(g=>`<div class="col sc fillh"><div class="mrow"><h2>${esc(g.t)}</h2><span class="mono muted sm">${esc(g.b)}</span></div>
+   <ol class="klist">${g.items.map(i=>`<li><span class="kt">${esc(i[0])}</span><br><span class="muted sm2">${esc(i[1])} · ${esc(diaMes(i[2]))}</span>${i[3]?` <span class="tag ok">${real?'wiki':'útil'}</span>`:''}</li>`).join('')}</ol></div>`).join('')) || '<span class="muted">No hay notas que mostrar.</span>'}</section>
   <section class="card cta">${real
-    ? (n=>`<span><b>${K.pendientes} por compilar</b> <span class="muted">${K.pendientes?`en raw/ de ${esc(X.boveda||'la bóveda de conocimiento')}`:'· todo lo captado está en el wiki'}${n?` · ${n} ${n===1?'propuesta espera':'propuestas esperan'} en Decidir`:''}</span></span><span class="acts"><button class="btn pri" data-act="revisar">${n?'Ver propuestas en Decidir':'Abrir Decidir'}</button></span>`)(D.decidir.filter(d=>d.tipo==='Wiki').length)
-    : `<span><b>${K.pendientes} notas útiles</b> <span class="muted">esperan que decidas si pasan al wiki</span></span><span class="acts"><button class="btn" data-act="revisar">Revisar una a una</button><button class="btn pri" data-act="compilar">Compilar al wiki</button></span>`}</section>`;
+    ? (n=>`<span><b>${K.pendientes} por compilar</b> <span class="muted">${K.pendientes?`en raw/ de ${esc(X.boveda||'la bóveda de conocimiento')}`:'· todo lo captado está en el wiki'}${n?` · ${n} ${n===1?'propuesta espera':'propuestas esperan'} en Decidir`:''}</span></span><span class="acts"><button class="btn" data-act="resueltas">Ver resueltas</button><button class="btn pri" data-act="revisar">${n?'Ver propuestas en Decidir':'Abrir Decidir'}</button></span>`)(D.decidir.filter(d=>d.tipo==='Wiki').length)
+    : `<span><b>${K.pendientes} notas útiles</b> <span class="muted">esperan que decidas si pasan al wiki</span></span><span class="acts"><button class="btn" data-act="revisar">Revisar una a una</button><button class="btn pri" data-act="compilar">Compilar al wiki</button></span>`}</section>` + lectorHTML();
 };
 function bloqueRevisionDecidir(d, estado){
   if(!estado || !estado.abierta) return '';
@@ -1772,8 +1834,10 @@ V.decidir = () => {
   const filtro=tipos.includes(S.filtroD)?S.filtroD:'Todo';
   const cnt=n=>D.decidir.filter(d=>n==='Todo'||d.tipo===n).length;
   const it=D.decidir.filter(d=>filtro==='Todo'||d.tipo===filtro);
+  if(real && S.filtroDV==='Resueltas') return vistaResueltas();
   return cabecera('Decidir','Cola de validación') +
   `<div class="vh"><div><h1>Te toca decidir</h1><div class="muted h1-sub">BISHOP no hace nada de esto sin tu visto bueno.</div></div><span class="big bigac">${D.decidir.length}</span></div>` +
+  (real ? segDecidir('Por decidir', RESUELTAS.lista?RESUELTAS.lista.length:'') : '') +
   pills(tipos.map(n=>[n,cnt(n)]), filtro, 'D') +
   `<section class="col grow sc declist">${it.map(d=>{ const i=esc(d.id), t=esc(d.t), ed=DECISION_EDICIONES.get(d.id), modificado=!!ed&&ed.texto!==ed.original, resumenActual=!!ed&&!!ed.resumen&&ed.resumenPara===ed.texto, bloqueado=modificado&&!resumenActual;
     return `<article class="card dec" data-decision-card="${i}" style="--c:${colorTipo(d)}">
@@ -1781,7 +1845,7 @@ V.decidir = () => {
       <span class="dtx"><b>${t}</b><span class="muted sm2">BISHOP propone: ${esc(d.p)}</span><span class="mono muted sm">${esc(d.o)}</span></span>
       <span class="acts"><button class="btn sm" data-dec-abrir="${i}" aria-expanded="${!!(ed&&ed.abierta)}">${ed&&ed.abierta?'Cerrar lectura':'Leer y editar'}</button>
        <button class="btn" data-dec="${i}" data-ok="0" aria-label="Rechazar: ${t}"${bloqueado?' disabled':''}>Rechazar</button><button class="btn pri" data-dec="${i}" data-ok="1" aria-label="Aprobar: ${t}"${bloqueado?' disabled':''}>Aprobar</button></span>
-     </div>${bloqueRevisionDecidir(d,ed)}</article>` }).join('') || '<div class="card muted">Todo decidido. Buen trabajo.</div>'}</section>`;
+     </div>${bloqueRevisionDecidir(d,ed)}</article>` }).join('') || '<div class="card muted">Todo decidido. Buen trabajo.</div>'}</section>` + lectorHTML();
 };
 const colorSeguro = c => /^(var\(--[a-z0-9-]+\)|#[0-9a-fA-F]{3,8})$/.test(txt(c)) ? txt(c) : 'var(--mu)';      // el servidor manda colores: solo se aceptan variables CSS o hex
 function iaReal(){
@@ -2514,6 +2578,7 @@ function nuevaTarea(){ ir('tareas'); const t=$('#tn'); if(t) t.focus() }      //
 /* ====== Render y eventos ====== */
 let ACTUAL = (()=>{ try{ const v=(location.hash||'').slice(1); return V[v]?v:'inicio' }catch(e){ return 'inicio' } })();
 function ir(v){
+  LECTOR.abierto=false; LECTOR.sol++;
   if(!V[v]) v='inicio';
   if(v!=='notas'&&v!=='mapa') S.nota=null;
   ACTUAL=v;
@@ -2550,14 +2615,21 @@ document.addEventListener('click',e=>{ const a=e.target.closest('a[href^="#"]');
 document.addEventListener('click',e=>{
   if(e.target.closest('#ovnow')) return;
   const nodo=e.target.closest('[data-mnodo]'); if(nodo){ mapaNodo(nodo); return }
+  if(e.target.matches&&e.target.matches('[data-lector-fondo]')){ cerrarLector(); return }
   const b=e.target.closest('button,[data-task]'); if(!b) return;
   const d=b.dataset;
-  if(d.decAbrir){ abrirRevisionDecidir(d.decAbrir) }
+  if(d.lectorCerrar!==undefined){ cerrarLector() }
+  else if(d.kleer){ abrirLector(d.ktit, d.kleer, 'nota') }
+  else if(d.dleer){ abrirLector(d.ktit, d.dleer, 'decision') }
+  else if(d.kgrp){ if(!S.kTocado){ S.kTocado=true; S.kAbiertos=new Set((D.conocimiento||[]).slice(0,1).map(g=>g.t)) }
+    if(d.kgrp==='*abrir') (D.conocimiento||[]).forEach(g=>S.kAbiertos.add(g.t)); else if(d.kgrp==='*cerrar') S.kAbiertos.clear(); else S.kAbiertos.has(d.kgrp)?S.kAbiertos.delete(d.kgrp):S.kAbiertos.add(d.kgrp);
+    render() }
+  else if(d.decAbrir){ abrirRevisionDecidir(d.decAbrir) }
   else if(d.decEditar){ const estado=DECISION_EDICIONES.get(d.decEditar); if(estado){ estado.editando=true; render(); const t=[...document.querySelectorAll('[data-dec-editor]')].find(x=>x.dataset.decEditor===d.decEditar); if(t){t.focus();if(typeof t.setSelectionRange==='function')t.setSelectionRange(t.value.length,t.value.length)} } }
   else if(d.decVer){ const estado=DECISION_EDICIONES.get(d.decVer); if(estado){ const ed=[...document.querySelectorAll('[data-dec-editor]')].find(x=>x.dataset.decEditor===d.decVer); if(ed) estado.texto=ed.value; estado.editando=false; render() } }
   else if(d.decDescartar){ descartarEdicionDecidir(d.decDescartar) }
   else if(d.decResumir){ actualizarResumenDecidir(d.decResumir) }
-  else if(d.f){ S['filtro'+d.f]=d.v; render() }
+  else if(d.f){ S['filtro'+d.f]=d.v; render(); if(d.f==='DV'&&d.v==='Resueltas') cargarResueltas() }
   else if(d.dia){ S.dia=+d.dia; render() }
   else if(d.hub){ S.hub=d.hub; render() }
   else if(d.hubact){ const a=d.hubact;
@@ -2621,7 +2693,8 @@ document.addEventListener('click',e=>{
   else if(d.act==='compilar') sinServidor() ? toast('Datos de ejemplo: no se compila nada al wiki') : aunNo();
   else if(d.act==='guardarnota') capturarNota();
   else if(d.act==='qnmapa') capturaRapida();
-  else if(d.act==='revisar'){ S.filtroD=D.decidir.some(x=>x.tipo==='Wiki')?'Wiki':'Todo'; ir('decidir') }
+  else if(d.act==='resueltas'){ S.filtroDV='Resueltas'; ir('decidir'); cargarResueltas() }
+  else if(d.act==='revisar'){ S.filtroDV='Por decidir'; S.filtroD=D.decidir.some(x=>x.tipo==='Wiki')?'Wiki':'Todo'; ir('decidir') }
 });
 document.addEventListener('change',e=>{
   const t=e.target, d=t.dataset||{};
@@ -2654,6 +2727,7 @@ function enviarPrompt(){ const p=$('#p'), t=p?p.value.trim():''; if(t){ p.value=
 document.addEventListener('submit',e=>{ e.preventDefault(); if(e.target&&e.target.id==='ntform') enviarTarea(); else if(e.target&&e.target.id==='acform') agregarAcento(); else if(e.target&&e.target.id==='config-form') guardarConfigEditor(); else enviarPrompt() });
 document.addEventListener('keydown',e=>{
   const el=e.target, tecla=e.key;
+  if(tecla==='Escape'&&LECTOR.abierto){ e.preventDefault(); cerrarLector(); return }
   if(el.id==='p'&&tecla==='Enter'&&!e.shiftKey){ e.preventDefault(); enviarPrompt(); return }
   if(el.id==='qn'&&tecla==='Enter'){ e.preventDefault(); capturaRapida(); return }
   if(el.id==='nt'&&tecla==='Enter'&&(e.metaKey||e.ctrlKey)){ e.preventDefault(); capturarNota(); return }

@@ -25,6 +25,24 @@ class TestDecidir(unittest.TestCase):
         self.assertEqual(cola[0]["p"], "Elegir entre dos opciones")
         self.assertIn("2026-11-02", cola[1]["o"])
 
+    def test_resueltas_trae_lo_decidido_con_su_resultado_y_lo_mas_nuevo_primero(self):
+        self.assertEqual(decidir.resueltas(self.ctx), [])
+        decidir.decidir(self.ctx, REVISAR, False)
+        decidir.decidir(self.ctx, PROPUESTA, True)
+        r = decidir.resueltas(self.ctx)
+        self.assertEqual([(x["id"], x["t"], x["aprobado"], x["tipo"], x["existe"]) for x in r],
+                         [(PROPUESTA, "Idea útil", True, "Wiki", True), (REVISAR, "¿Qué nombre?", False, "Revisar", True)])
+        self.assertEqual(r[0]["resultado"], "copiado a Kb-vault/raw/inbox/idea.md")
+        self.assertTrue(r[0]["cuando"].startswith("20"))
+
+    def test_resueltas_marca_los_ficheros_que_ya_no_estan_y_no_repite_ids(self):
+        decidir.decidir(self.ctx, REVISAR, True)
+        decidir.decidir(self.ctx, REVISAR, False)
+        (self.ctx.raiz / REVISAR).unlink()
+        r = decidir.resueltas(self.ctx)
+        self.assertEqual(len(r), 1)
+        self.assertEqual((r[0]["t"], r[0]["aprobado"], r[0]["existe"]), ("pregunta", False, False))
+
     def test_cola_sin_los_ya_decididos(self):
         cola = decidir.cola(self.ctx, self.bovedas, {REVISAR})
         self.assertEqual([d["id"] for d in cola], [PROPUESTA])

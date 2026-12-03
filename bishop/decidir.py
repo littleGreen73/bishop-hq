@@ -198,3 +198,29 @@ def decidir(ctx, item_id, ok, texto=None, revision=None):
                 respaldo.unlink(missing_ok=True)
         raise
     return hecho
+
+
+def resueltas(ctx, limite=200):
+    """Decisiones ya tomadas (las más recientes primero) para poder releerlas: qué se decidió, cuándo y qué pasó."""
+    vistas, out = set(), []
+    for r in reversed(registro.leer(ctx)):
+        if r.get("accion") != "decision" or not isinstance(r.get("id"), str):
+            continue
+        item_id = r["id"].replace("\\", "/")
+        if item_id in vistas:
+            continue
+        vistas.add(item_id)
+        partes = Path(item_id).parts
+        p = ctx.raiz / item_id
+        existe = (len(partes) == 3 and partes[0] in ctx.conf["bovedas"] and partes[1] in CARPETAS
+                  and p.suffix.lower() == ".md" and p.is_file())
+        t = Path(item_id).stem
+        if existe:
+            props, cuerpo = frontmatter(leer(p))
+            t = titulo(cuerpo, p.stem)
+        out.append({"id": item_id, "t": t, "aprobado": bool(r.get("aprobado")), "resultado": str(r.get("resultado", ""))[:240],
+                    "cuando": str(r.get("cuando", ""))[:19], "tipo": "Wiki" if len(partes) > 1 and partes[1] == "_para_conocimiento" else "Revisar",
+                    "existe": existe})
+        if len(out) >= limite:
+            break
+    return out

@@ -323,11 +323,11 @@ class TestConocimiento(unittest.TestCase):
         g = self.estado()["conocimiento"]["grupos"]
         self.assertEqual([x["t"] for x in g], ["Conceptos", "Decisiones"])
 
-    def test_los_pendientes_de_un_grupo_se_cortan_en_treinta(self):
+    def test_el_grupo_de_pendientes_los_lista_todos(self):
         for i in range(35):
             escribir(self.ctx.raiz / "Kb-vault", "raw/lote/n-%02d.md" % i, "# Nota %02d\n" % i)
         c = self.estado()["conocimiento"]
-        self.assertEqual(len(c["grupos"][0]["items"]), 30)
+        self.assertEqual(len(c["grupos"][0]["items"]), 37)
         self.assertEqual(len(c["pendientes"]), 37)
         self.assertEqual(c["embudo"][1][1], 37)
 

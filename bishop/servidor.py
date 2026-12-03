@@ -96,6 +96,10 @@ def _g_raw(ctx, q):
     return conocimiento.ver_raw(ctx, q.get("archivo", [""])[0])
 
 
+def _g_decidir_resueltas(ctx, q):
+    return {"resueltas": decidir.resueltas(ctx)}
+
+
 def _g_estado(ctx, q):
     return estado_cache(ctx, "forzar" in q)
 
@@ -220,7 +224,7 @@ def _p_claude(ctx, d):
 
 GETS = {"/api/diagnostico": _g_diagnostico, "/api/trabajo": _g_trabajo, "/api/nota": _g_nota,
         "/api/raw": _g_raw, "/api/estado": _g_estado, "/api/panel": _g_panel,
-        "/api/decidir/item": _g_decidir_item,
+        "/api/decidir/item": _g_decidir_item, "/api/decidir/resueltas": _g_decidir_resueltas,
         "/api/configuracion": _g_configuracion}
 POSTS = {"/api/tarea": _p_tarea, "/api/decidir": _p_decidir, "/api/compilar": _p_compilar,
          "/api/decidir/resumen": _p_decidir_resumen,
