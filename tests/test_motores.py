@@ -622,12 +622,25 @@ class TestMusica(unittest.TestCase):
                     musica.controlar(orden)
         run.assert_not_called()
 
-    def test_fuera_del_mac_no_esta_disponible(self):
-        for plataforma in ("win32", "linux"):
-            with self.subTest(plataforma=plataforma), sistema(plataforma) as run, \
-                    self.assertRaisesRegex(musica.NoDisponible, "solo funciona en el Mac"):
-                musica.controlar("play")
+    def test_fuera_del_mac_y_de_windows_no_esta_disponible(self):
+        with sistema("linux") as run, self.assertRaisesRegex(musica.NoDisponible, "solo funciona en el Mac"):
+            musica.controlar("play")
+        run.assert_not_called()
+
+    def test_en_windows_pulsa_la_tecla_multimedia_y_no_llama_a_osascript(self):
+        esperadas = {"play": 0xB3, "pause": 0xB3, "next": 0xB0, "prev": 0xB1}
+        for orden, tecla in esperadas.items():
+            with self.subTest(orden=orden), sistema("win32") as run, \
+                    mock.patch.object(musica, "_pulsar_tecla") as pulsar:
+                self.assertEqual(musica.controlar(orden, "Mi lista"), "")
+                pulsar.assert_called_once_with(tecla)
             run.assert_not_called()
+
+    def test_en_windows_la_demo_tampoco_toca_la_musica(self):
+        with sistema("win32"), mock.patch.object(musica, "_pulsar_tecla") as pulsar, \
+                self.assertRaisesRegex(musica.NoDisponible, "modo demo"):
+            musica.controlar("play", demo=True)
+        pulsar.assert_not_called()
 
     def test_la_orden_y_la_lista_viajan_como_argumentos_de_osascript(self):
         with sistema("darwin", stdout="Canción · Artista\n") as run:
