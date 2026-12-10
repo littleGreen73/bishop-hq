@@ -1,0 +1,21 @@
+# Web de documentación de Bishop HQ (GitHub Pages).
+# La construye .github/workflows/pages.yml desde _site-src/, que genera docs-site/build.mjs.
+title: Bishop HQ
+description: Centro de mando personal en local. Bóvedas de Markdown, correo, calendario, tareas, foco e IA en un solo panel.
+lang: es
+baseurl: /bishop-hq
+url: https://littlegreen73.github.io
+repository: littleGreen73/bishop-hq
+markdown: kramdown
+kramdown:
+  input: GFM
+  hard_wrap: false
+  auto_ids: true
+plugins:
+  - jekyll-relative-links
+relative_links:
+  enabled: true
+  collections: false
+defaults:
+  - scope: { path: "" }
+    values: { layout: default }

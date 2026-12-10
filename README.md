@@ -96,6 +96,8 @@ datos/            lo que guarda la app (se crea sola; fuera de git)
 
 ## Más documentación
 
+Todas las guías se pueden leer también en la web: https://littlegreen73.github.io/bishop-hq/ (se genera desde `docs-site/`).
+
 - [GUIA-PILOTO.md](GUIA-PILOTO.md): uso diario, fuentes, Syncthing y arranque en el Mac Mini.
 - [TRASPASO.md](TRASPASO.md): decisiones de diseño, estado del MVP y siguientes pasos.
 - [docs/ESQUEMA.md](docs/ESQUEMA.md): configuración, ficheros de datos, API HTTP y herramientas MCP.

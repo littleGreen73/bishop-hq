@@ -16,3 +16,7 @@ bishop.local.json
 # Python
 __pycache__/
 *.pyc
+
+# Web de documentación (se genera con docs-site/build.mjs)
+_site-src/
+_site/

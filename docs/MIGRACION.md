@@ -19,6 +19,7 @@ Para quien ya usa una versión anterior (Mother HQ, también llamada Madre CG, y
 | `Abrir Mother HQ.bat`, `abrir-mother-hq.command` | `Abrir BISHOP.bat`, `abrir-bishop.command` |
 | `madre-cg.plist` y marcador `RUTA_A_MOTHER_HQ` | `bishop.plist` y marcador `RUTA_A_BISHOP` |
 | Servicio del Mac `com.madre-cg.servidor` | `com.bishop.servidor` |
+| Tarea de Windows `MadreCG` (de `instalar-arranque-windows.ps1`) | `BISHOP`. Quita la vieja con `Unregister-ScheduledTask -TaskName "MadreCG" -Confirm:$false` y vuelve a ejecutar el script |
 | Variables `MOTHER_HQ_RAIZ`, `_DATOS`, `_ESTADO`, `_GMAIL_CLAVE`, `_TELEGRAM_TOKEN` (y la antigua `ROBOTI_GMAIL_CLAVE`) | `BISHOP_RAIZ`, `BISHOP_DATOS`, `BISHOP_ESTADO`, `BISHOP_GMAIL_CLAVE`, `BISHOP_TELEGRAM_TOKEN` |
 | `window.MOTHER_HQ_ESTADO`, en `estado.js` | `window.BISHOP_ESTADO`. Vuelve a generarlo con `python -m bishop --estatico` |
 | Orden de Telegram «Roboti, dime status» | «BISHOP, dime status» |

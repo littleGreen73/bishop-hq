@@ -220,6 +220,26 @@ launchctl load ~/Library/LaunchAgents/com.bishop.servidor.plist
 
 El servicio arranca con `--siempre --no-abrir` (no se apaga y no abre el navegador) y launchd lo vuelve a levantar si se cae. Tras actualizar el programa, reinícialo con `launchctl unload` y `launchctl load` sobre ese mismo `.plist`. La primera vez, macOS puede pedir permiso para que Python controle Música y acceda a la carpeta de las bóvedas. Los errores quedan en `/tmp/bishop.log`.
 
+## Windows y acceso remoto con Tailscale
+
+**Arranque automático en Windows** (equivale al `.plist` del Mac), desde la carpeta del programa:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\instalar-arranque-windows.ps1
+```
+
+Crea la tarea «BISHOP», que arranca con `--siempre --no-abrir` al iniciar sesión y se reintenta si falla. Para quitarla: `Unregister-ScheduledTask -TaskName "BISHOP" -Confirm:$false`. `Abrir BISHOP.bat` sigue valiendo para reiniciarlo a mano.
+
+**Música en Windows:** el panel manda las teclas multimedia del sistema, así que mueve el reproductor activo (Apple Music, Spotify…). Play y pausa comparten tecla (alterna), no se puede elegir una lista y no se muestra la pista.
+
+**Usar el panel desde otro PC con Tailscale, sin tocar el servidor:**
+
+1. Instala Tailscale en el equipo que tiene el servidor y en el PC desde el que lo vas a usar, con la misma cuenta.
+2. En el equipo del servidor: `tailscale serve --bg 8770`. Publica el puerto solo dentro de tu tailnet; el servidor sigue escuchando en `127.0.0.1`.
+3. En el otro PC abre `https://<equipo>.<tu-tailnet>.ts.net/`.
+
+El servidor no tiene inicio de sesión: quien llegue a esa dirección puede aprobar en Decidir. Limita con las ACL de Tailscale qué dispositivos entran, y no uses `tailscale funnel` ni cambies el servidor a `0.0.0.0`.
+
 ## Siguiente paso
 
 Añadir más bóvedas, como Orbitex, es tan simple como añadirlas en **Configuración → Aplicación → Bóvedas disponibles**. Las que tengan `00_STATUS_CLIENTE.md` aparecerán como proyectos. Esa lista **sustituye** a la de la otra capa, no se suma: conserva en ella todas las bóvedas que quieras ver.

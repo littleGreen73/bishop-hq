@@ -72,7 +72,7 @@ Trabajo · Clientes · Salud · Estudio · Personal · **Finanzas (pendiente)**.
 ## Pendiente
 
 - **Probar en el Mac Mini:** Música, el arranque automático con launchd (`bishop.plist`) y el emparejamiento con un bot de Telegram de verdad.
-- **Decisiones tomadas por defecto, a la espera del visto bueno de Luis Miguel** (están en `revisar/` de la bóveda `Bishop-vault`): terminar una sesión de foco antes de tiempo apunta los minutos que llevaba; `/status` solo da números; el tope de 240 minutos; rechazar un segundo `/foco` mientras hay una sesión en marcha; ignorar lo escrito al bot mientras estaba apagado; cada equipo con su propio `datos/`; el Pomodoro no tiene pausa; y que «Mapa» sea un mapa mental de las notas.
+- **Decisiones por defecto aprobadas por Luis Miguel el 2026-12-02** (las specs de la bóveda `Bishop-vault` siguen en Borrador y hay que trasladar esta aprobación a ellas): terminar una sesión de foco antes de tiempo apunta los minutos que llevaba; `/status` solo da números; el tope de 240 minutos; rechazar un segundo `/foco` mientras hay una sesión en marcha; ignorar lo escrito al bot mientras estaba apagado; cada equipo con su propio `datos/`; el Pomodoro no tiene pausa; y que «Mapa» sea un mapa mental de las notas.
 - **Finanzas:** aparcado. Antes hay que repensar cómo está organizado Notion y cómo encaja con las bóvedas y las páginas de Obsidian.
 - Descartado: reproductor de YouTube; Kanban, finanzas y notas propios (ya los cubren Proyectos, Notion y Obsidian).
 - Opcional más adelante: resumen del correo de las últimas 24 h, revisión mensual y trimestral, vencimientos (entregas y facturas) en el calendario, energía del 1 al 10 para "¿Qué hago?".
