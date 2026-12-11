@@ -1827,8 +1827,38 @@ function vistaResueltas(){
      <span class="acts"><button class="btn sm" data-dleer="${esc(r.id)}" data-ktit="${esc(r.t)}"${r.existe?'':' disabled title="El fichero ya no está en la bóveda"'}>Leer</button></span></div></article>`).join('') || '<div class="card muted">Todavía no has resuelto ninguna propuesta.</div>'}</section>` + lectorHTML();
 }
 const diaMes = f => { const m=/^\d{4}-(\d{2})-(\d{2})/.exec(txt(f)); return m ? `${m[2]}/${m[1]}` : txt(f) };
+/* ====== Recolector de chats de Claude Code ====== */
+const CHATS = {cargado:false, cargando:false, recogiendo:false, activo:true, existe:false, pendientes:0, ultimas:[]};
+function chatsNormal(j){
+  CHATS.activo=j.activo!==false; CHATS.existe=!!j.existe; CHATS.pendientes=Math.max(0,num(j.pendientes));
+  CHATS.ultimas=lista(j.ultimas).filter(x=>x&&typeof x==='object').map(x=>({titulo:txt(x.titulo), nota:txt(x.nota), boveda:txt(x.boveda), destilado:!!x.destilado}));
+  CHATS.cargado=true;
+}
+async function cargarChats(){
+  if(sinServidor()||CHATS.cargando) return;
+  CHATS.cargando=true;
+  const r=await peticion('GET','/api/chats');
+  CHATS.cargando=false;
+  if(r.ok&&r.j) chatsNormal(r.j);
+  if(ACTUAL==='conocimiento') render();
+}
+async function recogerChats(){
+  if(CHATS.recogiendo) return;
+  CHATS.recogiendo=true; render();
+  const r=await escribir('/api/chats/recoger',{}, j=>{ if(j&&j.chats) chatsNormal(j.chats) }, 600000);
+  CHATS.recogiendo=false;
+  if(r&&r.ok){ const c=r.j&&r.j.chats||{}, n=lista(c.recogidas).length;
+    toast(n ? `${plural(n,'chat')} en sus bóvedas${c.quedan?` · quedan ${c.quedan}`:''}. Lo que proponen está en Decidir.` : 'No había chats por recoger') }
+  render();
+}
+function botonChats(){
+  if(sinServidor()||!CHATS.cargado||!CHATS.activo||!CHATS.existe) return '';
+  return CHATS.recogiendo ? '<span class="muted sm2" role="status">Recogiendo chats…</span>'
+    : `<button class="btn sm" data-act="recoger-chats" title="Sesiones de Claude Code terminadas: se destilan con Ollama en la bóveda de su proyecto"${CHATS.pendientes?'':' disabled'}>Recoger chats${CHATS.pendientes?` (${CHATS.pendientes})`:''}</button>`;
+}
 V.conocimiento = () => {
   const real=!sinServidor(), K=CONOCIMIENTO_STATS, X=CONOC_EXTRA||{};
+  if(real&&!CHATS.cargado&&!CHATS.cargando) setTimeout(cargarChats,0);
   const emb = real && lista(X.embudo).length===4 ? X.embudo : null;      // con servidor, el embudo real de la bóveda
   const kpis = emb || [['Captado',K.captado,`${K.hoy} hoy`],['Revisado',K.revisado,`${K.pendientes} pendientes`],['Útil',K.util,`${K.descartado} descartado`],['En el wiki',K.wiki,`${K.pendientes} por decidir`]];
   const total = D.conocimiento.reduce((n,g)=>n+g.items.length,0), raw = D.conocimiento.reduce((n,g)=>n+g.items.filter(i=>!i[3]).length,0);
@@ -1838,7 +1868,7 @@ V.conocimiento = () => {
   const grupos = D.conocimiento.map(g=>({...g, items:g.items.filter(pasa)})).filter(g=>!real||g.items.length);
   return cabecera('Conocimiento', real ? (X.ultima ? 'Última compilación: '+diaMes(X.ultima) : 'Sin compilaciones todavía') : 'Última pasada de Ollama: hoy 03:00') +
   `<h1 class="vhid">Conocimiento</h1><section class="grid4">${kpis.map(([l,v,d])=>`<div class="card kcard"><div><div class="eb">${esc(l)}</div><div class="big">${esc(v)}</div><div class="muted sm2">${esc(d)}</div></div><span class="muted" aria-hidden="true">→</span></div>`).join('')}</section>` +
-  (real ? `<div class="kbar">${pills(filtros, modo, 'K')}<span class="acts"><button class="btn sm" data-kgrp="*abrir">Desplegar todo</button><button class="btn sm" data-kgrp="*cerrar">Plegar todo</button></span></div>` : pills(filtros, modo, 'K')) +
+  (real ? `<div class="kbar">${pills(filtros, modo, 'K')}<span class="acts">${botonChats()}<button class="btn sm" data-kgrp="*abrir">Desplegar todo</button><button class="btn sm" data-kgrp="*cerrar">Plegar todo</button></span></div>` : pills(filtros, modo, 'K')) +
   `<section class="card grid2 grow kgrid${real?' gn':''}"${real?` style="--n:${Math.min(2,Math.max(1,grupos.length))}"`:''}>${(real ? gruposReales(grupos,modo) : grupos.map(g=>`<div class="col sc fillh"><div class="mrow"><h2>${esc(g.t)}</h2><span class="mono muted sm">${esc(g.b)}</span></div>
    <ol class="klist">${g.items.map(i=>`<li><span class="kt">${esc(i[0])}</span><br><span class="muted sm2">${esc(i[1])} · ${esc(diaMes(i[2]))}</span>${i[3]?` <span class="tag ok">${real?'wiki':'útil'}</span>`:''}</li>`).join('')}</ol></div>`).join('')) || '<span class="muted">No hay notas que mostrar.</span>'}</section>
   <section class="card cta">${real
@@ -2805,6 +2835,7 @@ function ir(v){
   render(); try{ scrollTo(0,0) }catch(e){}
   if(v==='mappy'&&!sinServidor()){ MAPPY.pedido=false; cargarMappy() }      // cada visita relee la bandeja
   if((v==='prompt'||v==='proyectos')&&!sinServidor()&&!BOVEDAS.lista) cargarBovedas();
+  if(v==='conocimiento'&&!sinServidor()) cargarChats();
 }
 const BORRADORES = ['p','nt','qn','tn','tdue','tmin','tar','cap','capabre'];   // los de Mappy (mpt, mpa, mpf) no: cambian con la nota elegida      // campos de texto cuyo contenido sobrevive a un repintado de la misma vista
 const claveFoco = el => [el.id||'', el.tagName||'', (el.getAttribute&&el.getAttribute('href'))||'', JSON.stringify(el.dataset||{})].join('|');
@@ -2918,6 +2949,7 @@ document.addEventListener('click',e=>{
   else if(d.act==='nueva') nuevaTarea();
   else if(d.act==='capsula-sellar') sellarCapsula();
   else if(d.act==='crear-boveda') crearBoveda();
+  else if(d.act==='recoger-chats') recogerChats();
   else if(d.act==='capsula-reescribir'||d.act==='capsula-nueva'){ S.capReescribir=true; render(); const t=$('#cap'); if(t) t.focus() }
   else if(d.act==='capsula-cancelar'){ S.capReescribir=false; render() }
   else if(d.act==='compilar') sinServidor() ? toast('Datos de ejemplo: no se compila nada al wiki') : aunNo();

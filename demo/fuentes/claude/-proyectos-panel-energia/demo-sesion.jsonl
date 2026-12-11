@@ -1,0 +1,4 @@
+{"type": "user", "message": {"role": "user", "content": "Quiero un widget de energía diaria en el panel. ¿Por dónde empiezo?"}, "cwd": "/proyectos/panel-energia", "sessionId": "demo-sesion", "timestamp": "{{HOY-2}}T18:00:00Z"}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": "Empieza por guardar un valor de 1 a 5 al día en estado.json y pintarlo como una barra semanal."}]}, "cwd": "/proyectos/panel-energia", "sessionId": "demo-sesion", "timestamp": "{{HOY-2}}T18:01:00Z"}
+{"type": "user", "message": {"role": "user", "content": "Vale, y que el bot de Telegram lo pregunte a las 21:30."}, "cwd": "/proyectos/panel-energia", "sessionId": "demo-sesion", "timestamp": "{{HOY-2}}T18:05:00Z"}
+{"type": "assistant", "message": {"role": "assistant", "content": "Hecho: queda como tarea añadir la pregunta al cierre del día."}, "cwd": "/proyectos/panel-energia", "sessionId": "demo-sesion", "timestamp": "{{HOY-2}}T18:06:00Z"}

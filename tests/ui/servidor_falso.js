@@ -78,6 +78,7 @@ function crearServidor(op = {}) {
       { id: 'Knowledge-vault', principal: true, contexto: true, listo: true, enlaces: {} },
       { id: 'Hodie-vault', principal: false, contexto: false, listo: false, enlaces: {} }
     ],
+    chatsPendientes: 2,      // sesiones de Claude Code por recoger
     mappyFuentes: [{ id: 'carpeta', n: 'Carpeta · Bandeja', ok: true, motivo: '' }],
     mappy: [      // la bandeja de Mappy (GET /api/mappy)
       { id: 'f:llamar.txt', origen: 'carpeta', t: 'Llamar al fisio', texto: 'Llamar al fisio el jueves', fecha: '2026-11-04T09:00:00', imagen: false,
@@ -132,6 +133,7 @@ function crearServidor(op = {}) {
     '/api/decidir/resueltas': () => ({ resueltas: copia(srv.resueltas) }),
     '/api/mappy': () => bandeja(),
     '/api/bovedas': () => ({ bovedas: copia(srv.bovedas) }),
+    '/api/chats': () => ({ activo: true, fuente: '~/.claude/projects', existe: true, pendientes: srv.chatsPendientes, ultimas: [] }),
     '/api/nota': q => {
       const archivo = q.get('archivo') || '';
       const nota = modelo.conocimiento.grupos.flatMap(g => g.items).find(i => i[4] === archivo);
@@ -251,6 +253,12 @@ function crearServidor(op = {}) {
       const b = { id, principal: false, contexto: true, listo: true, enlaces: {} };
       srv.bovedas.push(b);
       return salida({ boveda: { ...copia(b), aviso: '' }, bovedas: copia(srv.bovedas) });
+    },
+    '/api/chats/recoger': () => {
+      const n = srv.chatsPendientes;
+      srv.chatsPendientes = 0;
+      const recogidas = Array.from({ length: n }, (_, i) => ({ sesion: 's' + i, titulo: 'Chat ' + i, fecha: modelo.hoy, boveda: 'Hodie-vault', nota: `Hodie-vault/chats/${modelo.hoy}-chat-${i}.md`, destilado: true }));
+      return salida({ chats: { activo: true, fuente: '~/.claude/projects', existe: true, pendientes: 0, ultimas: recogidas, recogidas, quedan: 0 } });
     },
     '/api/mappy/proponer': c => {      // como bishop/mappy.py: propone las que no tienen (o solo `id`)
       const objetivo = c.id !== undefined ? srv.mappy.filter(x => x.id === c.id) : srv.mappy.filter(x => !x.propuesta);

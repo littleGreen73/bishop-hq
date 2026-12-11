@@ -43,6 +43,9 @@ Tres capas, de menos a más prioridad: los valores por defecto del programa, `bi
 | `compilar.segundos` | `1800` | Tiempo máximo de una compilación |
 | `telegram.activo` | `false` | Arranca el bot de Telegram (se lee solo al arrancar) |
 | `telegram.chat_ids` | `[]` | Números de los chats a los que contesta. El bot los consulta en cada mensaje; el fichero se vuelve a leer cuando el panel hace una petición (recargarlo basta) |
+| `chats.activo` | `true` | Recolector de chats de Claude Code |
+| `chats.claude` | `""` | Carpeta de las sesiones; vacía = `~/.claude/projects` (en Windows, `%USERPROFILE%\.claude\projects`) |
+| `chats.minutos` | `15` | Minutos sin cambios para dar una sesión por terminada |
 | `mappy.activo` | `true` | Enseña la bandeja de Mappy (notas capturadas fuera de BISHOP) |
 | `mappy.carpeta` | `""` | Carpeta de notas `.md`/`.txt` (y fotos `.jpg`, `.png`, `.heic`) para Mappy, en Mac y Windows; relativa a `raiz` o absoluta. Vacía: sin carpeta. Lo resuelto pasa a su subcarpeta `Procesadas` |
 | `mappy.notas_apple` | `true` | Solo en macOS: lee también una carpeta de Notas de Apple con AppleScript (la primera vez macOS pide permiso para controlar Notas) |
@@ -185,6 +188,7 @@ El servidor solo escucha en `127.0.0.1`, por defecto en el puerto 8770.
 | `/api/uso` | | El enrutador de IA: `cadena` y `proveedores`, cada uno con `id`, `n`, `listo`, `orden`, `agotado_hasta` (vacío si no lo está), `ultimo_error`, `hoy` y `ultimas_5h` (llamadas); Claude suma `uso_pct`, `reserva` y `tope` |
 | `/api/mappy` | | La bandeja de Mappy: `activo`, `fuentes` (`id`, `n`, `ok`, `motivo`), `items` (la más reciente primero: `id` —`a:` Notas de Apple, `f:` carpeta—, `origen`, `t`, `texto`, `fecha`, `imagen` y `propuesta`, o `null` si aún no se ha calculado), `pendientes` y `sin_propuesta`. La `propuesta` trae `accion`, `area`, `titulo`, `fecha`, `proyecto`, `confianza` (0–100), `motivo` y `origen` (`ollama` o `reglas`) |
 | `/api/bovedas` | | `bovedas`: la principal (la de conocimiento) y las de `bovedas`, cada una con `id`, `principal`, `contexto` (si tiene `CONTEXTO.md`), `enlaces` (`CLAUDE.md`, `AGENTS.md` y `GEMINI.md`, cada uno `enlace`, `importa`, `copia`, `propio`, `roto` o `falta`) y `listo` |
+| `/api/chats` | | El recolector: `activo`, `fuente` (carpeta), `existe`, `pendientes` (sesiones terminadas sin recoger) y `ultimas` (hasta 20: `sesion`, `titulo`, `fecha`, `boveda`, `nota`, `destilado`, `revisar` y `conocimiento`) |
 | `/api/configuracion` | | `capas` (`comun` y `equipo`), `revisiones` para detectar ediciones concurrentes y el estado booleano de la URL ICS (`ics`); nunca devuelve la URL |
 
 El estado de las bóvedas se guarda en caché 20 segundos; `forzar` lo vuelve a leer.
@@ -210,6 +214,7 @@ Los cambios sobre datos propios devuelven `{"ok": true, "panel": …}` con el mo
 | `/api/decidir` | `id` y `ok`; solo al aprobar una edición, también `texto` y `revision` | `resultado`: `registrado`, `copiado a …` o `actualizado · original conservado en …`. Una edición aprobada se respalda antes de escribirse; en `_para_conocimiento/` se copia el borrador a `raw/inbox/` y se conserva la fuente. Un conflicto de versión devuelve 409; al rechazar nunca se guarda el borrador |
 | `/api/decidir/resumen` | `id`, `texto` y `revision` | `resumen` generado con el Ollama configurado solo si la URL apunta a `localhost` o una dirección loopback. Comprueba que el original siga intacto; 409 si cambió |
 | `/api/nota/guardar` | `archivo`, `texto` y `mtime` (el de `/api/nota`) | `mtime` nuevo. 400 si la nota cambió en el disco o hay una compilación en marcha |
+| `/api/chats/recoger` | `{}` o `maximo` (1 a 50; por defecto 5) | `chats`: lo de `/api/chats` más `recogidas` y `quedan`. Cada sesión de Claude Code terminada se asigna a una bóveda por su carpeta de trabajo (una bóveda o el repositorio de un proyecto; si no, la principal), se destila con Ollama en local y se escribe `<bóveda>/chats/AAAA-MM-DD-título.md`. En las bóvedas de proyecto, las tareas y decisiones van a `revisar/` y los aprendizajes a `_para_conocimiento/` (los dos, a Decidir). El jsonl en bruto nunca se copia; lo recogido se apunta en `datos/chats.json` |
 | `/api/raw/descartar` | `archivo` y, opcional, `deshacer` | Apunta (o quita) la marca de descartada; no toca el fichero |
 
 | Ruta | Cuerpo | Respuesta |
