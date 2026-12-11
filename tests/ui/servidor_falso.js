@@ -300,6 +300,33 @@ function crearServidor(op = {}) {
       Object.assign(modelo.trimestral, { hecha: modelo.hoy, nota: (c.nota || '').trim(), ultima: { trimestre: modelo.trimestral.trimestre, fecha: modelo.hoy } });
       return salida({ trimestral: copia(modelo.trimestral) });
     },
+    '/api/vencimiento/nuevo': c => {
+      if (typeof c.nombre !== 'string' || !c.nombre.trim()) throw new ErrorHTTP(400, 'Escribe el vencimiento.');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(c.fecha || '')) throw new ErrorHTTP(400, 'Falta la fecha del vencimiento.');
+      const x = { id: 'v-' + (modelo.vencimientos.lista.length + 2), nombre: c.nombre.trim(), categoria: c.categoria || 'otro', fecha: c.fecha,
+        repeticion: c.repeticion || 'ninguna', aviso: c.aviso ?? 30, importe: c.importe ?? null, area: c.area || 'personal', tarea: '',
+        falta: 30, vencido: false, avisar: false };
+      modelo.vencimientos.lista.push(x);
+      return salida({ vencimiento: x });
+    },
+    '/api/vencimiento/borrar': c => {
+      modelo.vencimientos.lista = modelo.vencimientos.lista.filter(x => x.id !== c.id);
+      return salida();
+    },
+    '/api/vencimiento/renovar': c => {
+      const x = modelo.vencimientos.lista.find(y => y.id === c.id);
+      if (!x) throw new ErrorHTTP(400, 'Ese vencimiento no existe.');
+      if (x.repeticion === 'ninguna') { modelo.vencimientos.lista = modelo.vencimientos.lista.filter(y => y !== x); return salida({ vencimiento: null }); }
+      x.fecha = (Number(x.fecha.slice(0, 4)) + 1) + x.fecha.slice(4);
+      Object.assign(x, { falta: 381, avisar: false });
+      return salida({ vencimiento: x });
+    },
+    '/api/vencimiento/tarea': c => {
+      const x = modelo.vencimientos.lista.find(y => y.id === c.id);
+      if (!x || x.tarea) throw new ErrorHTTP(400, 'Ya tiene su tarea.');
+      x.tarea = 'u-v';
+      return salida({ tarea: { id: 'u-v', x: 'Renovar: ' + x.nombre, due: x.fecha } });
+    },
     '/api/bloque/nuevo': c => {      // como datos.bloque_nuevo
       if (typeof c.ini !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(c.ini)) throw new ErrorHTTP(400, 'La hora tiene que ser hh:mm.');
       const fecha = pedirFecha(c.fecha), min = pedirMinutos(c.minutos, 30, 240), texto = pedirTexto(c.texto, 200, 'qué vas a hacer'), ar = pedirArea(c.area, 'personal');

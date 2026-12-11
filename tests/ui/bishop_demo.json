@@ -23,6 +23,7 @@
 "energia_hoy": "",
 "empezar_de_cero": {"fecha":"","ocultas":0},
 "diario": {"activo":true,"hora":"21:30","preguntas":["¿Qué ha ido bien hoy?","¿De qué estás agradecido?","¿Qué te ha costado?","¿Qué aprendes de hoy?","¿Cuál es tu intención para mañana?"],"hecho":false,"animo":null,"semana":[{"fecha":"2026-11-02","animo":3},{"fecha":"2026-11-03","animo":4},{"fecha":"2026-11-04","animo":null}],"puede":true,"cruce":{"dias":3,"minimo":14,"habitos":[]}},
+"vencimientos": {"lista":[{"id":"v-1","nombre":"ITV","categoria":"vehiculo","fecha":"2026-11-20","repeticion":"anual","aviso":30,"importe":45,"area":"personal","tarea":"","falta":16,"vencido":false,"avisar":true}],"avisar":1,"mensual":3.75,"categorias":["vehiculo","seguro","suscripcion","documento","salud","otro"],"repeticiones":["ninguna","mensual","trimestral","semestral","anual"]},
 "equilibrio": {"semana":"2026-W45","actual":{},"anterior":{"trabajo":6,"salud":5},"historico":[{"semana":"2026-W44","media":5.5}],"areas":["trabajo","cliente","salud","estudio","personal"]},
 "foco_semana": {"semana":"2026-W45","items":[],"anterior":["Cerrar la integración del ERP"]},
 "capsula": {"estado":"sin_escribir","abrir":"2026-12-31","escrita":"","faltan":57,"nota":"","puede":true},
