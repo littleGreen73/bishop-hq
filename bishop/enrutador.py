@@ -12,7 +12,7 @@ import threading
 import time
 from datetime import datetime, timedelta
 
-from . import ia
+from . import bovedas, ia
 
 ARCHIVO = "uso.sqlite"
 PROVEEDORES = ("claude", "chatgpt", "antigravity", "ollama")
@@ -119,14 +119,18 @@ def listo(ctx, p):
     return bool(ctx.conf["ollama"].get("activo", True))
 
 
-def _llamar(ctx, p, prompt):
+def _llamar(ctx, p, prompt, boveda=None):
+    """boveda: los CLI arrancan en ella (y leen su CLAUDE.md, AGENTS.md o GEMINI.md); a Ollama se le pasa su CONTEXTO.md."""
+    cwd = bovedas.cwd(ctx, boveda)
     if p == "claude":
-        return ia.preguntar_claude(ctx, prompt)
+        return ia.preguntar_claude(ctx, prompt, cwd)
     if p == "chatgpt":
-        return ia.preguntar_codex(ctx, prompt)
+        return ia.preguntar_codex(ctx, prompt, cwd)
     if p == "antigravity":
-        return ia.preguntar_antigravity(ctx, prompt)
-    return ia.preguntar_ollama(ctx, [{"role": "system", "content": SISTEMA}, {"role": "user", "content": prompt}])
+        return ia.preguntar_antigravity(ctx, prompt, cwd)
+    contexto = bovedas.texto_contexto(ctx, boveda) if boveda else ""
+    sistema = SISTEMA + ("\n\nContexto del proyecto (%s):\n%s" % (boveda, contexto) if contexto else "")
+    return ia.preguntar_ollama(ctx, [{"role": "system", "content": sistema}, {"role": "user", "content": prompt}])
 
 
 def _reinicio_por_defecto(p, ahora):
@@ -167,7 +171,7 @@ def _hhmm(d, ahora):
 
 # ------------------------------------------------------------------ preguntar
 
-def preguntar(ctx, prompt, tipo="general", proveedor="auto"):
+def preguntar(ctx, prompt, tipo="general", proveedor="auto", boveda=None):
     """Respuesta del primer proveedor que pueda: {text, proveedor, nombre, motivo, saltados}. Lanza si nadie responde."""
     if not isinstance(prompt, str) or not prompt.strip():
         raise ValueError("falta el texto de la pregunta")
@@ -179,6 +183,8 @@ def preguntar(ctx, prompt, tipo="general", proveedor="auto"):
         proveedor = "auto"
     if proveedor != "auto" and proveedor not in PROVEEDORES:
         raise ValueError("proveedor debe ser auto o uno de: %s" % ", ".join(PROVEEDORES))
+    if boveda not in (None, ""):
+        bovedas.ruta(ctx, boveda)               # una bóveda que no existe es un error de quien llama, no de un proveedor
     cadena, reserva, tope = _conf(ctx)
     if proveedor != "auto":
         orden = [proveedor]
@@ -205,7 +211,7 @@ def preguntar(ctx, prompt, tipo="general", proveedor="auto"):
                 continue
         t0 = time.monotonic()
         try:
-            texto = _llamar(ctx, p, prompt)
+            texto = _llamar(ctx, p, prompt, boveda)
         except ia.Agotado as e:
             hasta = e.hasta if e.hasta and e.hasta > ahora else _reinicio_por_defecto(p, ahora)
             _marcar_agotado(ctx, p, hasta, e)

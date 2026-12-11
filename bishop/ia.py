@@ -99,7 +99,15 @@ def claude_listo(ctx):
     return bool(k.get("activo") and claude_cmd(k))
 
 
-def preguntar_claude(ctx, prompt):
+def _carpeta_trabajo(ctx, k, cwd):
+    """La bóveda elegida (cwd) o la carpeta configurada del CLI; la raíz si esa no existe."""
+    if cwd is not None and Path(cwd).is_dir():
+        return Path(cwd)
+    carpeta = ctx.raiz / k.get("carpeta", "")
+    return carpeta if carpeta.is_dir() else ctx.raiz
+
+
+def preguntar_claude(ctx, prompt, cwd=None):
     k = ctx.conf["claude"]
     if not k.get("activo"):
         raise MotorApagado("El puente de Claude está desactivado en bishop.json (claude.activo).")
@@ -108,7 +116,7 @@ def preguntar_claude(ctx, prompt):
         raise MotorApagado("No encuentro el comando claude. Pon la ruta completa en bishop.json (claude.comando).")
     if not isinstance(prompt, str) or not prompt.strip():
         raise ValueError("falta el texto de la pregunta")
-    r = subprocess.run(cmd + ["-p"], input=prompt, cwd=str(ctx.raiz / k.get("carpeta", "")), capture_output=True,
+    r = subprocess.run(cmd + ["-p"], input=prompt, cwd=str(_carpeta_trabajo(ctx, k, cwd)), capture_output=True,
                        text=True, encoding="utf-8", errors="replace", timeout=int(k.get("segundos", 300)), **sin_ventana())
     salida = (r.stdout or "").strip()
     if r.returncode != 0 or RE_AVISO_CLAUDE.match(salida):
@@ -154,16 +162,15 @@ def cli_listo(ctx, clave):
     return bool(k.get("activo") and cli_cmd(clave, k))
 
 
-def _lanzar(ctx, clave, args, entrada):
+def _lanzar(ctx, clave, args, entrada, cwd=None):
     info, k = CLIS[clave], ctx.conf.get(clave) or {}
     if not k.get("activo"):
         raise MotorApagado("%s está desactivado en bishop.json (%s.activo)." % (info["nombre"], clave))
     cmd = cli_cmd(clave, k)
     if not cmd:
         raise MotorApagado("No encuentro el comando %s. Pon la ruta completa en bishop.json (%s.comando)." % (info["exe"], clave))
-    carpeta = ctx.raiz / k.get("carpeta", "")
     entrada_kw = {"input": entrada} if entrada is not None else {"stdin": subprocess.DEVNULL}   # sin entrada, que no espere al teclado
-    r = subprocess.run(cmd + args, **entrada_kw, cwd=str(carpeta if carpeta.is_dir() else ctx.raiz), capture_output=True,
+    r = subprocess.run(cmd + args, **entrada_kw, cwd=str(_carpeta_trabajo(ctx, k, cwd)), capture_output=True,
                        text=True, encoding="utf-8", errors="replace", timeout=int(k.get("segundos", 300)), **sin_ventana())
     salida, error = (r.stdout or "").strip(), (r.stderr or "").strip()
     if r.returncode != 0:
@@ -179,21 +186,21 @@ def _pedir_prompt(prompt):
     return prompt
 
 
-def preguntar_codex(ctx, prompt):
+def preguntar_codex(ctx, prompt, cwd=None):
     """ChatGPT con la cuenta de la suscripción: `codex exec` sin escribir nada (sandbox de solo lectura), prompt por stdin."""
     prompt = _pedir_prompt(prompt)
     modelo = (ctx.conf.get("codex") or {}).get("modelo") or ""
     args = ["exec", "--skip-git-repo-check", "--sandbox", "read-only"] + (["-m", modelo] if modelo else []) + ["-"]
-    return _lanzar(ctx, "codex", args, prompt)
+    return _lanzar(ctx, "codex", args, prompt, cwd)
 
 
-def preguntar_antigravity(ctx, prompt):
+def preguntar_antigravity(ctx, prompt, cwd=None):
     """Antigravity con la cuenta de Google: `agy -p` (modo sin interfaz). El prompt va como argumento."""
     prompt = _pedir_prompt(prompt)
     if len(prompt) > MAX_ARGUMENTO:
         raise ValueError("La pregunta es demasiado larga para Antigravity (máximo %d caracteres)." % MAX_ARGUMENTO)
     modelo = (ctx.conf.get("antigravity") or {}).get("modelo") or ""
-    return _lanzar(ctx, "antigravity", (["--model", modelo] if modelo else []) + ["-p", prompt], None)
+    return _lanzar(ctx, "antigravity", (["--model", modelo] if modelo else []) + ["-p", prompt], None, cwd)
 
 
 def ollama_ok(ctx):

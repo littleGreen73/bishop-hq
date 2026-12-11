@@ -74,6 +74,10 @@ function crearServidor(op = {}) {
     resueltas: [],              // lo que devuelve GET /api/decidir/resueltas
     textoIA: 'Respuesta de prueba',
     pista: 'Pista de prueba · Artista',
+    bovedas: [      // GET /api/bovedas
+      { id: 'Knowledge-vault', principal: true, contexto: true, listo: true, enlaces: {} },
+      { id: 'Hodie-vault', principal: false, contexto: false, listo: false, enlaces: {} }
+    ],
     mappyFuentes: [{ id: 'carpeta', n: 'Carpeta · Bandeja', ok: true, motivo: '' }],
     mappy: [      // la bandeja de Mappy (GET /api/mappy)
       { id: 'f:llamar.txt', origen: 'carpeta', t: 'Llamar al fisio', texto: 'Llamar al fisio el jueves', fecha: '2026-11-04T09:00:00', imagen: false,
@@ -127,6 +131,7 @@ function crearServidor(op = {}) {
     },
     '/api/decidir/resueltas': () => ({ resueltas: copia(srv.resueltas) }),
     '/api/mappy': () => bandeja(),
+    '/api/bovedas': () => ({ bovedas: copia(srv.bovedas) }),
     '/api/nota': q => {
       const archivo = q.get('archivo') || '';
       const nota = modelo.conocimiento.grupos.flatMap(g => g.items).find(i => i[4] === archivo);
@@ -233,6 +238,19 @@ function crearServidor(op = {}) {
       const nota = `Knowledge-vault/personal/capsula-${abrir.slice(0, 4)}.md`;
       modelo.capsula = { estado: 'sellada', abrir, escrita: hoy, faltan: Math.round((new Date(abrir + 'T12:00:00') - new Date(hoy + 'T12:00:00')) / 86400000), nota, puede: true };
       return salida({ capsula: { abrir, nota } });
+    },
+    '/api/boveda/preparar': c => {
+      const b = srv.bovedas.find(x => x.id === c.id);
+      if (!b) throw new ErrorHTTP(400, 'Esa bóveda no está en la configuración.');
+      Object.assign(b, { contexto: true, listo: true, enlaces: { 'CLAUDE.md': 'enlace', 'AGENTS.md': 'enlace', 'GEMINI.md': 'enlace' } });
+      return { ok: true, boveda: { ...copia(b), creado: true, respetados: [] }, bovedas: copia(srv.bovedas) };
+    },
+    '/api/boveda/crear': c => {
+      if (typeof c.nombre !== 'string' || c.nombre.trim().length < 2) throw new ErrorHTTP(400, 'El nombre debe tener de 2 a 60 letras.');
+      const id = c.nombre.trim().split(/\s+/).join('-') + '-vault';
+      const b = { id, principal: false, contexto: true, listo: true, enlaces: {} };
+      srv.bovedas.push(b);
+      return salida({ boveda: { ...copia(b), aviso: '' }, bovedas: copia(srv.bovedas) });
     },
     '/api/mappy/proponer': c => {      // como bishop/mappy.py: propone las que no tienen (o solo `id`)
       const objetivo = c.id !== undefined ? srv.mappy.filter(x => x.id === c.id) : srv.mappy.filter(x => !x.propuesta);

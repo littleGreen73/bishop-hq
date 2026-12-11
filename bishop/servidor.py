@@ -11,7 +11,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import __version__, capsula, compilar, config, conocimiento, datos, decidir, enrutador, ia, mappy, panel, mcp, musica, tareas
+from . import __version__, bovedas, capsula, compilar, config, conocimiento, datos, decidir, enrutador, ia, mappy, panel, mcp, musica, tareas
 from .config import HOST, PUERTO
 from .estado import diagnostico, estado_cache
 
@@ -252,10 +252,23 @@ def _p_music(ctx, d):
 
 
 def _p_ia(ctx, d):
-    for nombre in ("tipo", "proveedor"):
+    for nombre in ("tipo", "proveedor", "boveda"):
         if d.get(nombre) is not None and not isinstance(d.get(nombre), str):
             raise ErrorHTTP(400, "%s debe ser un texto" % nombre)
-    return enrutador.preguntar(ctx, _campo(d, "prompt"), d.get("tipo"), d.get("proveedor"))
+    return enrutador.preguntar(ctx, _campo(d, "prompt"), d.get("tipo"), d.get("proveedor"), d.get("boveda"))
+
+
+def _g_bovedas(ctx, q):
+    return {"bovedas": bovedas.listar(ctx)}
+
+
+def _p_boveda_preparar(ctx, d):
+    return {"ok": True, "boveda": bovedas.preparar(ctx, _texto(d, "id")), "bovedas": bovedas.listar(ctx)}
+
+
+def _p_boveda_crear(ctx, d):
+    r = bovedas.crear(ctx, _texto(d, "nombre"))
+    return _de_las_bovedas(ctx, boveda=r, bovedas=bovedas.listar(ctx))
 
 
 def _p_claude(ctx, d):
@@ -267,13 +280,14 @@ GETS = {"/api/diagnostico": _g_diagnostico, "/api/trabajo": _g_trabajo, "/api/no
         "/api/raw": _g_raw, "/api/estado": _g_estado, "/api/panel": _g_panel,
         "/api/decidir/item": _g_decidir_item, "/api/decidir/resueltas": _g_decidir_resueltas,
         "/api/configuracion": _g_configuracion, "/api/uso": _g_uso,
-        "/api/mappy": _g_mappy}
+        "/api/mappy": _g_mappy, "/api/bovedas": _g_bovedas}
 POSTS = {"/api/tarea": _p_tarea, "/api/decidir": _p_decidir, "/api/compilar": _p_compilar,
          "/api/decidir/resumen": _p_decidir_resumen,
          "/api/compilar/cancelar": _p_cancelar, "/api/nota/guardar": _p_guardar, "/api/raw/descartar": _p_descartar,
          "/api/foco": _p_foco, "/api/habito": _p_habito, "/api/tarea/nueva": _p_tarea_nueva,
          "/api/tarea/propia": _p_tarea_propia, "/api/apunte": _p_apunte, "/api/apunte/borrar": _p_apunte_borrar,
          "/api/capsula": _p_capsula, "/api/mappy/proponer": _p_mappy_proponer, "/api/mappy/resolver": _p_mappy_resolver,
+         "/api/boveda/preparar": _p_boveda_preparar, "/api/boveda/crear": _p_boveda_crear,
          "/api/ollama": _p_ollama, "/api/music": _p_music, "/api/claude": _p_claude, "/api/ia": _p_ia,
          "/api/configuracion": _p_configuracion}
 

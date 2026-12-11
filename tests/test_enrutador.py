@@ -50,7 +50,7 @@ class Base(unittest.TestCase):
         self.addCleanup(q.stop)
         self.listos = {}
 
-    def _llamar(self, ctx, p, prompt):
+    def _llamar(self, ctx, p, prompt, boveda=None):
         self.llamadas.append(p)
         r = self.respuestas.get(p, "respuesta de %s" % p)
         if isinstance(r, Exception):
