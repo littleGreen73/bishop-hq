@@ -31,6 +31,7 @@ CONF_DEF = {
     "calendario": {"activo": False, "ics": "", "dias": 45},
     "compilar": {"segundos": 1800},
     "telegram": {"activo": False, "chat_ids": []},
+    "mappy": {"activo": True, "carpeta": "", "notas_apple": True, "bandeja_apple": "Bandeja", "procesadas_apple": "Procesadas"},
 }
 
 
@@ -80,6 +81,7 @@ _CAMPOS_EDITOR = {
     "calendario": {"activo": bool, "ics": str, "dias": int},
     "compilar": {"segundos": int},
     "telegram": {"activo": bool, "chat_ids": list},
+    "mappy": {"activo": bool, "carpeta": str, "notas_apple": bool, "bandeja_apple": str, "procesadas_apple": str},
 }
 _LIMITES_EDITOR = {
     "puerto": (1, 65535),

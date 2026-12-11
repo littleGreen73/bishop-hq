@@ -11,7 +11,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import __version__, capsula, compilar, config, conocimiento, datos, decidir, enrutador, ia, panel, mcp, musica, tareas
+from . import __version__, capsula, compilar, config, conocimiento, datos, decidir, enrutador, ia, mappy, panel, mcp, musica, tareas
 from .config import HOST, PUERTO
 from .estado import diagnostico, estado_cache
 
@@ -219,6 +219,30 @@ def _p_capsula(ctx, d):
     return _propio(ctx, capsula=r)
 
 
+def _g_mappy(ctx, q):
+    return mappy.listar(ctx)
+
+
+def _nombres_proyectos(ctx):
+    try:
+        return [p["n"] for p in estado_cache(ctx)["proyectos"]][:40]
+    except (KeyError, TypeError, OSError, ValueError):
+        return []
+
+
+def _p_mappy_proponer(ctx, d):
+    n = mappy.proponer(ctx, d.get("id"), _nombres_proyectos(ctx))
+    return dict(mappy.listar(ctx), propuestas=n)
+
+
+def _p_mappy_resolver(ctx, d):
+    for nombre in ("titulo", "area", "fecha"):
+        if d.get(nombre) is not None and not isinstance(d.get(nombre), str):
+            raise ErrorHTTP(400, "%s debe ser un texto" % nombre)
+    r = mappy.resolver(ctx, _texto(d, "id"), _texto(d, "accion"), d.get("titulo"), d.get("area") or None, d.get("fecha"))
+    return _propio(ctx, resultado=r, mappy=mappy.listar(ctx))
+
+
 def _p_ollama(ctx, d):
     return {"text": ia.preguntar_ollama(ctx, _campo(d, "messages"), d.get("model"))}
 
@@ -242,13 +266,14 @@ def _p_claude(ctx, d):
 GETS = {"/api/diagnostico": _g_diagnostico, "/api/trabajo": _g_trabajo, "/api/nota": _g_nota,
         "/api/raw": _g_raw, "/api/estado": _g_estado, "/api/panel": _g_panel,
         "/api/decidir/item": _g_decidir_item, "/api/decidir/resueltas": _g_decidir_resueltas,
-        "/api/configuracion": _g_configuracion, "/api/uso": _g_uso}
+        "/api/configuracion": _g_configuracion, "/api/uso": _g_uso,
+        "/api/mappy": _g_mappy}
 POSTS = {"/api/tarea": _p_tarea, "/api/decidir": _p_decidir, "/api/compilar": _p_compilar,
          "/api/decidir/resumen": _p_decidir_resumen,
          "/api/compilar/cancelar": _p_cancelar, "/api/nota/guardar": _p_guardar, "/api/raw/descartar": _p_descartar,
          "/api/foco": _p_foco, "/api/habito": _p_habito, "/api/tarea/nueva": _p_tarea_nueva,
          "/api/tarea/propia": _p_tarea_propia, "/api/apunte": _p_apunte, "/api/apunte/borrar": _p_apunte_borrar,
-         "/api/capsula": _p_capsula,
+         "/api/capsula": _p_capsula, "/api/mappy/proponer": _p_mappy_proponer, "/api/mappy/resolver": _p_mappy_resolver,
          "/api/ollama": _p_ollama, "/api/music": _p_music, "/api/claude": _p_claude, "/api/ia": _p_ia,
          "/api/configuracion": _p_configuracion}
 
