@@ -114,6 +114,7 @@ Lo que la app guarda por su cuenta y no vive en ninguna bóveda. Un ejemplo con 
 | `tareas` | Las que no están en ninguna nota. `id` (`u-` y una marca de tiempo en base 36), `x` (texto, hasta 200), `p` (origen que se enseña), `ar`, `min` (1 a 480), `due` (`aaaa-mm-dd` o vacío), `hecha`, `hecha_en`, `voz` (nacida de una nota de voz), `creada`, `prioridad` (1 crítica, 2 importante, 3 si hay tiempo; 2 si falta) y, si se indica, `energia` (`baja`, `media` o `alta`) |
 | `animo` | `{aaaa-mm-dd: 1 a 5}`: el ánimo de cada cierre del día (los últimos 400 días). Las respuestas no se guardan aquí: van a la nota del diario |
 | `diario_preguntado` | Fecha del último día en que el bot de Telegram empezó el cierre (para preguntar una sola vez al día) |
+| `proyectos_ligeros` | Proyectos sin bóveda (hasta 100): `id` (`p-`…), `n` (hasta 60), `ar`, `f` (`Por empezar`, `En marcha`, `Bloqueado`, `Pausado` o `Hecho`), `w` (0 a 100), `sig`, `repo`, `c` (lo último hecho), `tareas` (hasta 20 textos), `creado` y `actualizado` |
 | `empezar_de_cero` | `{fecha, hecho}`: desde «Empezar de cero», las tareas pendientes con fecha anterior a `fecha` no se enseñan. No se borra ni se cambia nada: siguen en sus notas y en `tareas`. Quitar la clave (o «Deshacer») las devuelve |
 | `energia_hoy` | `{fecha, nivel}`: la energía que dijiste tener ese día (`baja`, `media` o `alta`); solo cuenta el día de `fecha` |
 | `foco.hist` | Sesiones terminadas: `t`, `ar`, `min` (1 a 240), `fecha` y `h` (el día y la hora **a la que terminó**). `origen` y `chat` solo aparecen si no vino del panel; `avisado` indica que el bot ya la anunció |
@@ -219,6 +220,10 @@ Los cambios sobre datos propios devuelven `{"ok": true, "panel": …}` con el mo
 | `/api/area/objetivo` | `area`, `i` (posición del objetivo) y `actual` | `objetivo` |
 | `/api/tarea/nueva` | `texto` y, opcionales, `area` (`personal`), `minutos` (25), `due`, `voz` y `prioridad` (2) | `tarea` |
 | `/api/tarea/propia` | `id` y `hecha` | `tarea` |
+| `/api/proyecto/nuevo` | `nombre`, `area` y `boveda` (`true`: crea la bóveda como `/api/boveda/crear`; si no, proyecto sin bóveda en `estado.json`) | `proyecto` o `boveda` |
+| `/api/proyecto/editar` | `id` (de un proyecto sin bóveda) y los campos que cambien: `fase`, `avance` (0 a 100), `sig`, `repo`, `nota`, `tareas` (lista), `area` o `nombre` | `proyecto` |
+| `/api/proyecto/borrar` | `id` (de un proyecto sin bóveda) | `proyecto` con su `id` |
+| `/api/proyecto/a-boveda` | `id` (de un proyecto sin bóveda) | `boveda`. Crea `<Nombre>-vault` con CONTEXTO.md, enlaces y un STATUS con su fase, próxima acción, tareas y repo, y quita el proyecto sin bóveda |
 | `/api/diario` | `respuestas` (lista de textos, una por pregunta, hasta 1000 caracteres; pueden ir vacías) y `animo` (1 a 5) | `diario` (como en el modelo, más `nota`). Escribe o reescribe `personal/diario/AAAA-MM-DD.md` en la bóveda de conocimiento y guarda el ánimo en `estado.json`. Nada se manda a ningún proveedor de IA |
 | `/api/empezar-de-cero` | `deshacer` (opcional, `true` para volver a ver todo) | `corte` (la fecha del corte, o vacío tras deshacer). Oculta lo pendiente vencido, de las bóvedas y propio, sin tocar ningún fichero |
 | `/api/tarea/energia` | `id` (de una tarea propia) y `energia` (`baja`, `media`, `alta` o vacío para quitarla) | `tarea`. Las casillas de las bóvedas la llevan con el campo de Dataview `[energia:: baja]`, y la duración con `[duracion:: 15]` (minutos) |
@@ -284,7 +289,7 @@ Todo lo que pinta la pantalla principal, ya con la forma que necesita. Se calcul
 | `biblia` | Los prompts guardados: `[id, título, texto]` |
 | `notas` | Los apuntes, el más reciente primero |
 | `eventos` | `{aaaa-mm-dd: [[título, hora, área]]}`; la hora es `hh:mm`, `todo el día` o `tarea` |
-| `proyectos` | `id`, `ar`, `n`, `a`, `f`, `w`, `repo`, `b`, `c`, `hace`, `dias`, `sig`, `hitos`, `tareas` y `adr` |
+| `proyectos` | `id`, `ar`, `n`, `a`, `f`, `w`, `repo`, `b`, `c`, `hace`, `dias`, `sig`, `hitos`, `tareas` y `adr`. Los de las bóvedas y, detrás, los que no tienen bóveda (`ligero: true`, `b` vacío, `a` «sin bóveda») |
 | `foco` | `hist_hoy`, `activo`, `min_hoy` y `sesiones_hoy`. `activo` suma `restante` (segundos) y nunca lleva `chat` |
 | `puntuacion` | `total` sobre 100, repartido en `tareas` (8 por cada tarea hecha hoy, hasta 40), `foco` (un punto por cada 3 min, hasta 30), `hab` (4 por hábito, hasta 20) y `ent` (10 si hoy hay entreno) |
 | `semana` | `titulo`, `kpis`, `heat` (actividad histórica en las bóvedas, conservada por compatibilidad), `heat_detail` (112 días con contadores de `trabajo`, `personal`, `tareas`, `entrenos` y minutos de `foco`), `scores`, `tareas_prev`, `foco_prev`, `tareas_ant`, `acum` y `resumen` |
