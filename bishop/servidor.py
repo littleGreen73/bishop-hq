@@ -11,7 +11,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import __version__, bovedas, capsula, chats, compilar, config, conocimiento, datos, decidir, enrutador, ia, mappy, panel, mcp, musica, tareas, trimestral, diario, ligeros
+from . import __version__, aldia, bovedas, capsula, chats, compilar, config, conocimiento, datos, decidir, enrutador, ia, mappy, panel, mcp, musica, tareas, trimestral, diario, ligeros
 from .config import HOST, PUERTO
 from .estado import diagnostico, estado_cache
 
@@ -351,6 +351,20 @@ def _p_chats_recoger(ctx, d):
     return _de_las_bovedas(ctx, chats=dict(chats.ver(ctx), **r))
 
 
+def _p_poner_al_dia(ctx, d):
+    """Todas las bóvedas de proyecto: recoge los chats pendientes (si se puede), prepara el contexto y propone el STATUS."""
+    recogidos = None
+    if chats.ver(ctx)["activo"] and chats.carpeta_claude(ctx).is_dir():
+        try:
+            proyectos = [{"repo": p.get("repo"), "b": p.get("b")} for p in estado_cache(ctx)["proyectos"]]
+            recogidos = len(chats.recoger(ctx, 10, proyectos)["recogidas"])
+        except (KeyError, TypeError, OSError, ValueError):
+            recogidos = None
+    r = aldia.poner_al_dia(ctx, aldia.decididos(ctx))
+    r["chats"] = recogidos
+    return _de_las_bovedas(ctx, al_dia=r)
+
+
 def _g_bovedas(ctx, q):
     return {"bovedas": bovedas.listar(ctx)}
 
@@ -384,7 +398,7 @@ POSTS = {"/api/tarea": _p_tarea, "/api/decidir": _p_decidir, "/api/compilar": _p
          "/api/capsula": _p_capsula, "/api/semana/foco": _p_foco_semana, "/api/semana/equilibrio": _p_equilibrio, "/api/bloque/nuevo": _p_bloque_nuevo, "/api/trimestral": _p_trimestral, "/api/diario": _p_diario, "/api/proyecto/nuevo": _p_proyecto_nuevo, "/api/proyecto/editar": _p_proyecto_editar,
          "/api/proyecto/borrar": _p_proyecto_borrar, "/api/proyecto/a-boveda": _p_proyecto_a_boveda, "/api/tarea/energia": _p_tarea_energia, "/api/empezar-de-cero": _p_empezar_de_cero, "/api/energia": _p_energia_hoy, "/api/bloque/borrar": _p_bloque_borrar, "/api/mappy/proponer": _p_mappy_proponer, "/api/mappy/resolver": _p_mappy_resolver,
          "/api/boveda/preparar": _p_boveda_preparar, "/api/boveda/crear": _p_boveda_crear,
-         "/api/chats/recoger": _p_chats_recoger,
+         "/api/chats/recoger": _p_chats_recoger, "/api/poner-al-dia": _p_poner_al_dia,
          "/api/ollama": _p_ollama, "/api/music": _p_music, "/api/claude": _p_claude, "/api/ia": _p_ia,
          "/api/configuracion": _p_configuracion}
 

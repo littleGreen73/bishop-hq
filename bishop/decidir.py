@@ -27,6 +27,11 @@ def cola(ctx, bovedas, decididos):
                 continue
             props, cuerpo = frontmatter(leer(p))
             primera = next((l.strip() for l in cuerpo.splitlines() if l.strip() and not l.startswith("#")), "")
+            if props.get("bishop") == "status":        # propuesta de «Poner al día»: al aprobar se aplica al STATUS
+                out.append({"id": rel(ctx.raiz, p), "tipo": "STATUS", "t": titulo(cuerpo, p.stem),
+                            "p": "al aprobar, se aplica a 00_STATUS_CLIENTE.md", "o": "%s · %s" % (b.name, mdate(p)),
+                            "accion": "status"})
+                continue
             out.append({"id": rel(ctx.raiz, p), "tipo": "Revisar", "t": titulo(cuerpo, p.stem),
                         "p": limpia(re.sub(r"^[-*>]\s+", "", primera))[:140] or "revisar y decidir",
                         "o": "%s · %s" % (b.name, mdate(p)), "accion": "registrar"})
@@ -186,9 +191,24 @@ def decidir(ctx, item_id, ok, texto=None, revision=None):
             hecho = "copiado a " + ctx.relativa(destino)
         else:
             hecho = "ya estaba en raw/inbox"
+    deshacer_status = None
+    if ok and partes[1] == "revisar":
+        from . import aldia                      # aquí para no crear un ciclo de importaciones
+        if aldia.es_propuesta(p):
+            try:
+                aplicado, deshacer_status = aldia.aplicar(ctx, p, partes)
+            except Exception:
+                if edicion:
+                    _escribir_atomico(p, original)
+                    if respaldo is not None:
+                        respaldo.unlink(missing_ok=True)
+                raise
+            hecho = aplicado if hecho == "registrado" else "%s · %s" % (hecho, aplicado)
     try:
         registro.apuntar(ctx, accion="decision", id="/".join(partes), aprobado=bool(ok), resultado=hecho)
     except Exception:
+        if deshacer_status is not None:
+            deshacer_status()
         if edicion:
             if destino_nuevo is not None:
                 destino_nuevo.unlink(missing_ok=True)

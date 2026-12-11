@@ -446,6 +446,7 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line2);border-
 .bloqfoco{margin-bottom:6px}.dockbq{font-size:12px;white-space:nowrap}
 .cierrec{display:flex;flex-direction:column;gap:6px}.cierrec .fld{padding:6px 10px;font-size:13px}.ansem{display:flex;gap:6px;font-size:15px}
 .nbv #nbar{width:130px}
+.aldia{margin:0 0 14px}.aldia-l{margin:6px 0 8px;padding-left:18px}.aldia-l li{margin:2px 0}
 .ligform{display:flex;flex-direction:column;gap:10px}.ligform label{display:flex;flex-direction:column;gap:4px}.ligrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .cruce{display:flex;flex-direction:column;gap:6px}.crh{display:grid;grid-template-columns:minmax(0,1.2fr) 1fr 1fr;gap:8px;align-items:center}.crb{display:flex;gap:6px;align-items:center}.cb{display:block;height:6px;border-radius:3px}.cb.con{background:var(--ac)}.cb.sin{background:var(--mu2)}
 .trimc{display:flex;flex-direction:column;gap:8px;border-color:var(--ac)}
@@ -2290,6 +2291,24 @@ function ligeroHTML(p){
   </form>
   <div class="mono muted sm meta1"><span>Último: ${esc(p.c)} · ${esc(p.hace)}</span></div>`;
 }
+const ALDIA = {corriendo:false, r:null};       // última pasada de «Poner al día» (solo en esta sesión)
+const ALDIA_TXT = {propuesta:'propuesta en Decidir', al_dia:'al día', pendiente:'ya espera en Decidir', sin_status:'sin STATUS', error:'error'};
+function aldiaHTML(){
+  const r=ALDIA.r; if(!r) return '';
+  const filas=lista(r.bovedas);
+  return `<div class="card aldia" role="status"><b>Poner al día</b> <span class="muted">${r.propuestas?`${plural(r.propuestas,'propuesta')} nueva${r.propuestas===1?'':'s'} en Decidir`:'nada nuevo que proponer'}${typeof r.chats==='number'?` · ${plural(r.chats,'chat')} recogido${r.chats===1?'':'s'}`:''}</span>
+    <ul class="aldia-l">${filas.map(f=>`<li><span>${esc(txt(f.id))}</span> <span class="muted">${esc(ALDIA_TXT[f.estado]||txt(f.estado))}${f.contexto==='revisar'?' · contexto por revisar':''}${f.error?` · ${esc(txt(f.error))}`:''}</span></li>`).join('')}</ul>
+    ${filas.some(f=>f.estado==='propuesta'||f.estado==='pendiente')?'<button class="btn sm" data-act="aldia-decidir">Abrir Decidir</button>':''}</div>`
+}
+async function ponerAlDia(){
+  if(ALDIA.corriendo) return;
+  ALDIA.corriendo=true; render();
+  const r=await escribir('/api/poner-al-dia',{}, null, 600000);
+  ALDIA.corriendo=false;
+  if(r&&r.ok&&r.j&&r.j.al_dia){ ALDIA.r=r.j.al_dia; const n=ALDIA.r.propuestas||0;
+    toast(n?`${plural(n,'propuesta')} de STATUS en Decidir`:'Todas las bóvedas están al día') }
+  render();
+}
 async function crearLigero(){
   const i=$('#nbv'), nombre=i?i.value.trim():'';
   if(nombre.length<2){ toast('Escribe el nombre del proyecto'); if(i) i.focus(); return }
@@ -2328,7 +2347,7 @@ V.proyectos = () => {
   const p = PROY.find(x=>x.id===S.proy);
   const est = f => f==='Bloqueado'?'var(--bad)':'var(--mu)';
   const nE = PROY.filter(estancado).length;
-  if(!p) return cabecera('Proyectos',plural(PROY.length,'proyecto')) + `<div class="vh"><h1>Proyectos</h1><span class="muted">${nE?`<span class="warn">${nE} estancado${nE===1?'':'s'}</span> · `:''}se marca tras ${UMBRAL} días sin cambios</span>${real?`<span class="nbv"><label class="vhid" for="nbv">Nombre del proyecto nuevo</label><input id="nbv" class="fld" maxlength="60" placeholder="Proyecto nuevo…"><label class="vhid" for="nbar">Área del proyecto nuevo</label><select id="nbar" class="fld">${AV.filter(a=>!a.pend).map(a=>`<option value="${esc(a.id)}">${esc(a.n)}</option>`).join('')}</select><button class="btn" data-act="crear-ligero" title="Vive en BISHOP; si crece, se pasa a bóveda">Sin bóveda</button><button class="btn" data-act="crear-boveda">Con bóveda</button></span>`:''}</div>
+  if(!p) return cabecera('Proyectos',plural(PROY.length,'proyecto')) + `<div class="vh"><h1>Proyectos</h1><span class="muted">${nE?`<span class="warn">${nE} estancado${nE===1?'':'s'}</span> · `:''}se marca tras ${UMBRAL} días sin cambios</span>${real?`<span class="nbv"><label class="vhid" for="nbv">Nombre del proyecto nuevo</label><input id="nbv" class="fld" maxlength="60" placeholder="Proyecto nuevo…"><label class="vhid" for="nbar">Área del proyecto nuevo</label><select id="nbar" class="fld">${AV.filter(a=>!a.pend).map(a=>`<option value="${esc(a.id)}">${esc(a.n)}</option>`).join('')}</select><button class="btn" data-act="crear-ligero" title="Vive en BISHOP; si crece, se pasa a bóveda">Sin bóveda</button><button class="btn" data-act="crear-boveda">Con bóveda</button><button class="btn pri" data-act="poner-al-dia" title="Prepara el contexto de todas las bóvedas, recoge los chats y propone en Decidir cómo actualizar cada STATUS"${ALDIA.corriendo?' disabled':''}>${ALDIA.corriendo?'Poniendo al día…':'Poner al día'}</button></span>`:''}</div>${aldiaHTML()}
    <section class="pgrid grow sc">${PROY.map(x=>{ const st=estancado(x), act=x.f!=='Pausado';
     return `<button class="pcard${st?' stuck':''}" data-proy="${esc(x.id)}">
     <span class="pt"><span class="eb"><span style="color:${colorArea(x.ar)}" aria-hidden="true">●</span> ${esc(areaN(x.ar))} · ${esc(x.a)}</span><span class="pst">${st?`<span class="tag warn">parado ${x.dias} días</span>`:''}<span class="linea" style="color:${est(x.f)}" title="${esc(x.f)}">${esc(x.f)}</span></span></span>
@@ -3325,6 +3344,8 @@ document.addEventListener('click',e=>{
   else if(d.act==='capsula-sellar') sellarCapsula();
   else if(d.act==='crear-boveda') crearBoveda();
   else if(d.act==='crear-ligero') crearLigero();
+  else if(d.act==='poner-al-dia') ponerAlDia();
+  else if(d.act==='aldia-decidir') ir('decidir');
   else if(d.act==='lig-boveda') ligeroABoveda();
   else if(d.act==='lig-borrar') borrarLigero();
   else if(d.act==='foco-semana-guardar') guardarFocoSemana();

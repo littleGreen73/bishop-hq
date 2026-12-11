@@ -367,6 +367,12 @@ function crearServidor(op = {}) {
       modelo.proyectos.splice(i, 1);
       return salida({ proyecto: { id: c.id } });
     },
+    '/api/poner-al-dia': () => {
+      const filas = modelo.proyectos.filter(p => !p.ligero).map((p, i) => ({ id: p.b || p.id, contexto: 'listo', estado: i === 0 ? 'propuesta' : 'al_dia' }));
+      if (filas.length) modelo.decidir.unshift({ id: filas[0].id + '/revisar/2026-11-04-poner-al-dia.md', tipo: 'STATUS', t: 'Poner al día: ' + filas[0].id,
+        p: 'al aprobar, se aplica a 00_STATUS_CLIENTE.md', o: filas[0].id + ' · hoy', accion: 'status' });
+      return salida({ al_dia: { bovedas: filas, propuestas: filas.length ? 1 : 0, chats: 2 } });
+    },
     '/api/proyecto/a-boveda': c => {
       const p = modelo.proyectos.find(x => x.id === c.id && x.ligero);
       if (!p) throw new ErrorHTTP(400, 'Ese proyecto no existe.');
