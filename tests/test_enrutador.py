@@ -216,7 +216,8 @@ class TestCli(unittest.TestCase):
         with self.assertRaisesRegex(ia.MotorApagado, "codex.activo"):
             ia.preguntar_codex(c, "hola")
         c.conf["antigravity"] = {"activo": True, "comando": "no-existe-este-agy"}
-        with mock.patch.object(ia.Path, "home", return_value=c.raiz):
+        sin_rutas = dict(ia.CLIS, antigravity=dict(ia.CLIS["antigravity"], rutas=(".local/bin/agy",)))   # no depende de lo instalado
+        with mock.patch.object(ia.Path, "home", return_value=c.raiz), mock.patch.dict(ia.CLIS, sin_rutas):
             with self.assertRaisesRegex(ia.MotorApagado, "No encuentro el comando agy"):
                 ia.preguntar_antigravity(c, "hola")
             self.assertFalse(ia.cli_listo(c, "antigravity"))

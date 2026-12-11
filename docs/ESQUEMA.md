@@ -170,7 +170,7 @@ El servidor solo escucha en `127.0.0.1`, por defecto en el puerto 8770.
 |---|---|---|
 | `/api/panel` | `forzar` (sin valor) | El modelo de la pantalla principal (§4.1) |
 | `/api/estado` | `forzar` | El modelo del panel anterior (§4.2) |
-| `/api/diagnostico` | | `version`, `python`, `raiz`, `datos`, `bovedas`, `bovedas_sin_encontrar`, `claude`, `claude_activo`, `ollama`, `gmail`, `calendario`, `dashboard_py` y `error_conf` |
+| `/api/diagnostico` | | `version`, `python`, `raiz`, `datos`, `bovedas`, `bovedas_sin_encontrar`, `claude`, `claude_activo`, `codex`, `codex_activo`, `antigravity`, `antigravity_activo`, `ollama`, `gmail`, `calendario`, `dashboard_py` y `error_conf` |
 | `/api/trabajo` | | La compilación: `estado` (`libre`, `corriendo`, `hecho`, `error` o `cancelado`), `fuentes`, `inicio`, `fin`, `antes`, `despues`, `salida` y `segundos` mientras corre |
 | `/api/nota` | `archivo` | `archivo`, `texto`, `cortado`, `mtime` y `editable` de una nota `.md` de `wiki/` o `raw/` de la bóveda de conocimiento (hasta 400 000 caracteres) |
 | `/api/raw` | `archivo` | `archivo`, `texto`, `cortado` y `bytes` de una captura de `raw/` (se enseñan los primeros 12 000 caracteres) |

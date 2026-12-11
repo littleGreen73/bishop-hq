@@ -45,6 +45,8 @@ def _diagnostico(ctx, probar):
             print("  respuesta:", preguntar_claude(ctx, "Responde solo: OK")[:80])
         except Exception as e:
             print("  error:", e)
+    for clave, nombre in (("codex", "ChatGPT (codex)"), ("antigravity", "Antigravity (agy)")):
+        print("%s:" % nombre, " ".join(d[clave]) if d[clave] else "NO ENCONTRADO", "· activo" if d[clave + "_activo"] else "· desactivado")
     print("Ollama:", "apagado" if d["ollama"] is None else ", ".join(d["ollama"]) or "sin modelos instalados")
     print("Gmail:", d["gmail"] if d["gmail"] != "ok" else "conectado")
     print("Calendario:", d["calendario"] if d["calendario"] != "ok" else "conectado")
