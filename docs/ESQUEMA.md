@@ -130,6 +130,7 @@ Lo que la app guarda por su cuenta y no vive en ninguna bóveda. Un ejemplo con 
 | `vencimientos` | Lista de `{id, nombre, categoria (vehiculo, seguro, suscripcion, documento, salud u otro), fecha, repeticion (ninguna, mensual, trimestral, semestral o anual), aviso (días antes, 0 a 365), importe (o null), area, tarea (id de la tarea creada o vacío), avisado (fecha de la que ya avisó el bot)}`, como mucho 100 |
 | `personas` | Lista de `{id, nombre, relacion (cliente, club, trabajo, empleo o personal), cada (días entre contactos; 0 = sin aviso), ultimo (fecha del último contacto o vacío), cumple (mm-dd o vacío), notas, proyecto, historial: [{fecha, nota}] (los 30 últimos)}`, como mucho 300. Datos privados: no salen hacia ningún modelo ni hacia el MCP |
 | `personas_avisado` | Fecha del último resumen de personas que mandó el bot (uno al día) |
+| `lunes_avisado` | Fecha del último lunes en que el bot mandó el repaso (estancados y vencimientos) |
 | `desgloses` | Desgloses de metas que esperan en Decidir (como mucho 10): `{id, area, meta, fecha, proveedor, raiz, ramas, tareas: [{texto, minutos, energia, fecha}]}`. Al aprobar o descartar se quitan |
 | `bloques` | Bloques de tiempo de la vista Día: `id`, `fecha`, `ini` y `fin` (`hh:mm`), `texto` (hasta 200), `ar` y, si sale de una tarea, `tarea` (su id). Solo viven aquí: no se escriben en ningún calendario. Se borran los de hace más de 60 días; hasta 500 |
 | `equilibrio` | Rueda de equilibrio: `{semana ISO: {área: 1 a 10}}` con las cinco áreas sin Finanzas (que sale en la rueda solo de lectura). Se guardan las últimas 104 semanas |
@@ -377,6 +378,8 @@ Opcional y apagado por defecto. El bot pregunta a Telegram («long polling»): n
 | Un enlace (con o sin texto) | Lo guarda en `<conocimiento>/raw/enlaces/` como «por ver» (el texto va de nota) |
 
 Cuando el enrutador marca un proveedor de IA como agotado, el bot avisa una vez a cada chat autorizado de hasta cuándo, y de que mientras responde el siguiente de la cadena.
+
+Los lunes, desde las 9:00 y una sola vez, el bot manda el repaso de la semana: proyectos estancados (7 días o más sin cambios) y lo que vence en los próximos 30 días. Si no hay nada, no escribe.
 
 El día que se abre la cápsula del tiempo (o en cuanto el bot vuelva a estar en marcha, si ese día estaba apagado), avisa una sola vez a cada chat autorizado. El aviso no lleva la carta, solo la fecha en que se escribió.
 

@@ -103,5 +103,31 @@ class TestTelegram(Base):
         self.assertIn("ITV: en 10 días (20/12/2027)", self.tg.textos()[1])
 
 
+class TestLunes(Base):
+    def setUp(self):
+        super().setUp()
+        self.tg = TelegramFalso(self)
+        self.bot = telegram.Bot(self.ctx, TOKEN, api=self.tg.url, salida=[].append, pausa=0.02, esperas=(0.02,))
+        self.addCleanup(self.bot.parar)
+
+    def test_repaso_del_lunes_una_vez(self):
+        from bishop import ligeros
+        ligeros.nuevo(self.ctx, "Reforma del baño", "personal")
+        vencimientos.nuevo(self.ctx, "ITV", "2026-12-20", "vehiculo", "anual")
+        self.reloj.cuando = datetime(2026, 12, 14, 9, 0, 0)          # lunes, el ligero lleva 3 días: aún no está estancado
+        self.bot._avisar_lunes()
+        self.assertEqual(self.tg.textos(), ["Repaso del lunes\n\nVence en los próximos 30 días:\n· ITV: en 6 días (20/12/2026)"])
+        self.bot._avisar_lunes()
+        self.assertEqual(len(self.tg.enviados), 1)
+        self.reloj.cuando = datetime(2026, 12, 15, 9, 0, 0)          # martes: nada
+        self.bot._avisar_lunes()
+        self.reloj.cuando = datetime(2026, 12, 21, 8, 0, 0)          # lunes antes de las 9: nada
+        self.bot._avisar_lunes()
+        self.assertEqual(len(self.tg.enviados), 1)
+        self.reloj.cuando = datetime(2026, 12, 21, 9, 30, 0)
+        self.bot._avisar_lunes()
+        self.assertIn("Proyectos estancados:\n· Reforma del baño (10 días sin cambios)", self.tg.textos()[1])
+
+
 if __name__ == "__main__":
     unittest.main()
