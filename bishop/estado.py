@@ -10,7 +10,7 @@ from .compilar import trabajo_publico
 from .conocimiento import boveda
 from .decidir import cola
 from .fuentes import calendario, gmail
-from .ia import claude_cmd, ollama_ok
+from .ia import claude_cmd, cli_cmd, ollama_ok
 from .md import fecha_de, frontmatter, leer, listar, mdate, titulo
 from .proyectos import dashboard, proyecto
 from .tareas import casillas
@@ -203,6 +203,9 @@ def diagnostico(ctx):
             "bovedas": [n for n in c["bovedas"] if (ctx.raiz / n).is_dir()],
             "bovedas_sin_encontrar": [n for n in c["bovedas"] if not (ctx.raiz / n).is_dir()],
             "claude": claude_cmd(c["claude"]), "claude_activo": bool(c["claude"].get("activo")), "ollama": ollama_ok(ctx),
+            "codex": cli_cmd("codex", c.get("codex") or {}), "codex_activo": bool((c.get("codex") or {}).get("activo")),
+            "antigravity": cli_cmd("antigravity", c.get("antigravity") or {}),
+            "antigravity_activo": bool((c.get("antigravity") or {}).get("activo")),
             "gmail": gmail(ctx).get("motivo", "ok"), "calendario": calendario(ctx).get("motivo", "ok"),
             "dashboard_py": bool(dashboard(ctx)), "error_conf": ctx.error_conf}
 

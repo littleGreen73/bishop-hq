@@ -788,7 +788,10 @@ class TestModeloDeLaDemo(unittest.TestCase):
         e = estado_cache(self.ctx)
         self.assertEqual((self.m["decidir"], self.m["bandeja"], self.m["conocimiento"], self.m["biblia"]),
                          (e["decidir"], e["bandeja"], e["conocimiento"], e["biblia"]))
-        self.assertEqual(self.m["motores"], e["ia"]["motores"])
+        sin_enrutador = [m for m in self.m["motores"] if m[0] not in ("ChatGPT", "Antigravity")]
+        self.assertEqual([m[0] for m in sin_enrutador], [m[0] for m in e["ia"]["motores"]])
+        self.assertEqual([m for m in sin_enrutador if m[0] != "Claude"], [m for m in e["ia"]["motores"] if m[0] != "Claude"])
+        self.assertEqual([m[0] for m in self.m["motores"]][1:4], ["Claude", "ChatGPT", "Antigravity"])
         self.assertEqual(self.m["fuentes"], e["fuentes"])
 
     def test_las_areas_son_las_de_los_datos_propios(self):

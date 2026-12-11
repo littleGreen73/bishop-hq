@@ -14,7 +14,7 @@ import urllib.error
 import urllib.request
 from datetime import date, datetime, timedelta
 
-from . import capsula, datos, panel
+from . import capsula, datos, enrutador, panel
 from .config import ENV_TELEGRAM
 
 API = "https://api.telegram.org"
@@ -41,6 +41,7 @@ AYUDA = ("Soy BISHOP. Puedes pedirme:\n"
          "/ahora · qué hacer ahora\n"
          "/foco [minutos] [texto] · empezar una sesión de foco (25 min por defecto)\n"
          "/foco parar · parar la sesión en marcha\n"
+         "/uso · cómo van Claude, ChatGPT, Antigravity y Ollama\n"
          "También entiendo «BISHOP, dime status».")
 DURACION_MAL = ("La duración tiene que ser un número entero de minutos, de 1 a %d. Por ejemplo: /foco 25 revisar propuesta."
                 % datos.FOCO_MAX)
@@ -107,7 +108,7 @@ def _orden(texto):
         return None
     partes = t[1:].split(None, 1)
     nombre = partes[0].split("@", 1)[0].lower() if partes else ""
-    if nombre not in ("status", "ahora", "foco"):
+    if nombre not in ("status", "ahora", "foco", "uso"):
         return None
     return nombre, partes[1].strip() if len(partes) > 1 else ""
 
@@ -213,6 +214,7 @@ class Bot:
                     self._saltar_pendientes()
                 self._avisar_sesiones()
                 self._avisar_capsula()
+                self._avisar_agotados()
                 self._sondear()
                 fallos = 0
             except Exception as e:
@@ -374,6 +376,8 @@ class Bot:
             return self._status()
         if nombre == "ahora":
             return self._ahora()
+        if nombre == "uso":
+            return enrutador.texto_uso(self._ctx)
         return self._foco(chat, argumentos)
 
     def _status(self):
@@ -458,6 +462,23 @@ class Bot:
             self._enviadas.add(clave)
             datos.foco_avisado(self._ctx, [clave])
 
+
+    def _avisar_agotados(self):
+        """Un aviso por cada proveedor de IA que se agota: hasta cuándo y que mientras responde el siguiente de la cadena."""
+        pendientes = enrutador.agotados_por_avisar(self._ctx)
+        autorizados = self.autorizados()
+        if not pendientes or not autorizados:
+            return
+        for a in pendientes:
+            texto = "%s se ha agotado; vuelve a las %s. Mientras, respondo con el siguiente de la cadena." % (a["nombre"], a["hasta"])
+            for chat in sorted(autorizados):
+                try:
+                    self._enviar(chat, texto)
+                except ErrorTelegram as e:
+                    if e.fatal or e.codigo not in (400, 403):
+                        raise
+                    self._decir("Telegram: no he podido avisar de que %s se agotó (el chat no admite mensajes)." % a["nombre"])
+            enrutador.agotado_avisado(self._ctx, a["proveedor"])
 
     def _avisar_capsula(self):
         """El día de apertura avisa a los chats autorizados de que la cápsula del tiempo ya se puede leer (sin la carta)."""

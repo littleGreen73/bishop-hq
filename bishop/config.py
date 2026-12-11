@@ -24,6 +24,9 @@ CONF_DEF = {
     "conocimiento": "Knowledge-vault",
     "ollama": {"activo": True, "url": "http://localhost:11434", "modelo": "qwen2.5:7b"},
     "claude": {"activo": False, "comando": "claude", "carpeta": "Knowledge-vault", "segundos": 180},
+    "codex": {"activo": False, "comando": "codex", "modelo": "", "carpeta": "Knowledge-vault", "segundos": 300},
+    "antigravity": {"activo": False, "comando": "agy", "modelo": "", "carpeta": "Knowledge-vault", "segundos": 300},
+    "ia": {"cadena": ["claude", "chatgpt", "antigravity", "ollama"], "reserva_claude": 80, "claude_llamadas": 40},
     "gmail": {"activo": False, "usuario": "", "carpeta": "INBOX", "max": 15, "archivo": ""},
     "calendario": {"activo": False, "ics": "", "dias": 45},
     "compilar": {"segundos": 1800},
@@ -70,6 +73,9 @@ _CAMPOS_EDITOR = {
     "conocimiento": str,
     "ollama": {"activo": bool, "url": str, "modelo": str},
     "claude": {"activo": bool, "comando": str, "carpeta": str, "segundos": int},
+    "codex": {"activo": bool, "comando": str, "modelo": str, "carpeta": str, "segundos": int},
+    "antigravity": {"activo": bool, "comando": str, "modelo": str, "carpeta": str, "segundos": int},
+    "ia": {"cadena": list, "reserva_claude": int, "claude_llamadas": int},
     "gmail": {"activo": bool, "usuario": str, "carpeta": str, "max": int, "archivo": str},
     "calendario": {"activo": bool, "ics": str, "dias": int},
     "compilar": {"segundos": int},
@@ -78,6 +84,10 @@ _CAMPOS_EDITOR = {
 _LIMITES_EDITOR = {
     "puerto": (1, 65535),
     "claude.segundos": (1, 1800),
+    "codex.segundos": (1, 1800),
+    "antigravity.segundos": (1, 1800),
+    "ia.reserva_claude": (50, 100),
+    "ia.claude_llamadas": (1, 10000),
     "gmail.max": (1, 100),
     "calendario.dias": (1, 366),
     "compilar.segundos": (1, 86400),
@@ -176,6 +186,17 @@ def _validar_valor_editor(ruta, valor):
             salida = [x.strip() for x in valor if isinstance(x, str) and x.strip()]
             if not salida or len(salida) > 50 or any("\0" in x or len(x) > 200 for x in salida):
                 raise ValueError("Indica entre 1 y 50 nombres de bóveda válidos")
+            return salida
+        if ruta == "ia.cadena":
+            salida = []
+            for x in valor:
+                p = x.strip().lower() if isinstance(x, str) else None
+                if p not in ("claude", "chatgpt", "antigravity", "ollama"):
+                    raise ValueError("La cadena de IA solo admite claude, chatgpt, antigravity y ollama")
+                if p not in salida:
+                    salida.append(p)
+            if not salida:
+                raise ValueError("La cadena de IA necesita al menos un proveedor")
             return salida
         if ruta == "telegram.chat_ids":
             if len(valor) > 100:

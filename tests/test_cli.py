@@ -97,7 +97,7 @@ class TestEjecutar(Parches):
     def diagnostico(self, claude, *argv, activo=False):
         """Salida de --diagnostico con el comando de Claude que se diga (no depende de lo instalado en la máquina)."""
         self.ctx.conf["claude"]["activo"] = activo
-        with mock.patch.object(modulo_estado, "claude_cmd", return_value=claude):
+        with mock.patch.object(modulo_estado, "claude_cmd", return_value=claude), mock.patch.object(modulo_estado, "cli_cmd", return_value=None):
             return self.ejecutar("--diagnostico", *argv)
 
     def test_resumen(self):
@@ -172,6 +172,7 @@ class TestEjecutar(Parches):
         for esperada in ("Raíz de las bóvedas: %s" % self.ctx.raiz, "Datos propios: %s" % self.ctx.datos,
                          "Bóvedas: %s · sin encontrar: ninguna" % ", ".join(BOVEDAS_DEMO),
                          "Lector de _dashboard/dashboard.py: no", "Claude: NO ENCONTRADO · desactivado",
+                         "ChatGPT (codex): NO ENCONTRADO · desactivado", "Antigravity (agy): NO ENCONTRADO · desactivado",
                          "Ollama: apagado", "Gmail: conectado", "Calendario: conectado"):
             self.assertIn(esperada, lineas)
         self.assertFalse([x for x in lineas if x.startswith("Configuración:")])

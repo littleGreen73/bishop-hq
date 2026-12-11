@@ -736,7 +736,7 @@ class TestDiagnostico(unittest.TestCase):
         self.ollama.return_value = ["qwen2.5:7b"]
         d = modulo.diagnostico(self.ctx)
         self.assertEqual(sorted(d), sorted(["version", "python", "raiz", "datos", "bovedas", "bovedas_sin_encontrar", "claude",
-                                            "claude_activo", "ollama", "gmail", "calendario", "dashboard_py", "error_conf"]))
+                                            "claude_activo", "codex", "codex_activo", "antigravity", "antigravity_activo", "ollama", "gmail", "calendario", "dashboard_py", "error_conf"]))
         self.assertEqual((d["version"], d["python"]), (__version__, sys.version.split()[0]))
         self.assertEqual((d["raiz"], d["datos"]), (str(self.ctx.raiz), str(self.ctx.datos)))
         self.assertEqual((d["bovedas"], d["bovedas_sin_encontrar"]), (["Proy-vault"], ["Falta-vault"]))
