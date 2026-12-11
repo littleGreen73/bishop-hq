@@ -223,6 +223,7 @@ class Bot:
                 self._avisar_trimestral()
                 self._avisar_vencimientos()
                 self._avisar_personas()
+                self._avisar_lunes()
                 self._preguntar_cierre()
                 self._avisar_agotados()
                 self._sondear()
@@ -592,6 +593,43 @@ class Bot:
                     raise
                 self._decir("Telegram: no he podido avisar de los vencimientos (el chat no admite mensajes).")
         vencimientos.avisados(self._ctx, {x["id"] for x in xs})
+
+    def texto_lunes(self):
+        """Proyectos estancados y lo que vence en los próximos 30 días ("" si no hay nada)."""
+        m = panel.modelo(self._ctx)
+        hoy = self._ctx.hoy()
+        partes = []
+        quietos = [p for p in m["proyectos"] if panel.estancado(p)]
+        if quietos:
+            partes.append("Proyectos estancados:\n%s" % "\n".join("· %s (%d días sin cambios)" % (p["n"], p["dias"])
+                                                                for p in sorted(quietos, key=lambda p: -p["dias"])[:10]))
+        vence = [x for x in m["vencimientos"]["lista"] if x["falta"] <= 30]
+        if vence:
+            partes.append("Vence en los próximos 30 días:\n%s" % "\n".join("· %s: %s" % (x["nombre"], vencimientos.cuando(x, hoy))
+                                                                         for x in vence[:10]))
+        return ("Repaso del lunes\n\n" + "\n\n".join(partes)) if partes else ""
+
+    def _avisar_lunes(self):
+        """Los lunes, de 9:00 en adelante y una sola vez: estancados y vencimientos (sustituye al flujo de n8n de los lunes)."""
+        ahora = self._ctx.ahora()
+        if ahora.weekday() != 0 or ahora.hour < 9:
+            return
+        hoy = ahora.date().isoformat()
+        if datos.cargar(self._ctx).get("lunes_avisado") == hoy:
+            return
+        texto, autorizados = self.texto_lunes(), self.autorizados()
+        if texto and autorizados:
+            for chat in sorted(autorizados):
+                try:
+                    self._enviar(chat, texto)
+                except ErrorTelegram as e:
+                    if e.fatal or e.codigo not in (400, 403):
+                        raise
+                    self._decir("Telegram: no he podido mandar el repaso del lunes (el chat no admite mensajes).")
+
+        def marcar(d):
+            d["lunes_avisado"] = hoy
+        datos.actualizar(self._ctx, marcar)
 
     def _avisar_personas(self):
         """Una vez al día, de 9:00 en adelante: cumpleaños de hoy y con quién toca hablar."""
