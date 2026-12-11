@@ -300,6 +300,27 @@ function crearServidor(op = {}) {
       Object.assign(modelo.trimestral, { hecha: modelo.hoy, nota: (c.nota || '').trim(), ultima: { trimestre: modelo.trimestral.trimestre, fecha: modelo.hoy } });
       return salida({ trimestral: copia(modelo.trimestral) });
     },
+    '/api/recurso/nuevo': c => {
+      if (!/^https?:\/\//.test(c.url || '')) throw new ErrorHTTP(400, 'Eso no parece un enlace (http o https).');
+      const x = { id: 'Kb/raw/enlaces/nuevo.md', url: c.url, titulo: c.url.replace(/^https?:\/\//, ''), nota: c.nota || '', estado: 'por-ver',
+        fecha: '2026-11-04', visto: '', categoria: '', resumen: '', dias: 0, viejo: false };
+      modelo.recursos.lista.unshift(x);
+      modelo.recursos.cuenta['por-ver']++;
+      return salida({ recurso: { id: x.id, nuevo: true, titulo: x.titulo } });
+    },
+    '/api/recurso/estado': c => {
+      const x = modelo.recursos.lista.find(y => y.id === c.id);
+      if (!x) throw new ErrorHTTP(400, 'Ese enlace no existe.');
+      modelo.recursos.cuenta[x.estado]--; modelo.recursos.cuenta[c.estado]++;
+      Object.assign(x, { estado: c.estado, visto: '2026-11-04', viejo: false });
+      modelo.recursos.viejos = modelo.recursos.lista.filter(y => y.viejo).length;
+      return salida({ estado_recurso: c.estado });
+    },
+    '/api/recursos/proponer': () => {
+      for (const x of modelo.recursos.lista) if (!x.resumen) Object.assign(x, { categoria: 'IA', resumen: 'Agentes con memoria' });
+      modelo.recursos.sin_propuesta = 0;
+      return salida({ propuestos: 1 });
+    },
     '/api/desglosar': c => {
       const x = { id: 'd-1', area: c.area, meta: 'Estar en forma', fecha: '2026-11-04', proveedor: c.local === false ? 'Claude' : 'Ollama',
         raiz: 'Correr una media maratón', ramas: ['Base aeróbica'],

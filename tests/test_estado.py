@@ -769,7 +769,7 @@ class TestDiagnostico(unittest.TestCase):
 
 class TestEstadoDeCero(unittest.TestCase):
     CLAVES = ["bandeja", "biblia", "columnas", "conocimiento", "correo", "decidir", "eventos", "fuentes", "generado", "hoy", "ia",
-              "inicio", "proyectos", "semana", "tareas"]
+              "inicio", "proyectos", "recursos", "semana", "tareas"]
 
     def test_una_instalacion_vacia_da_un_estado_completo_y_legible(self):
         ctx = contexto_vacio(self, bovedas=())

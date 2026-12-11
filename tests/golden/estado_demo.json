@@ -1131,6 +1131,7 @@
    "Eres un revisor de código atento y breve. Revisa el siguiente cambio y responde con:\n\n1. Un resumen de una frase.\n2. Riesgos de seguridad o de datos.\n3. Casos de prueba que faltan.\n4. Mejoras opcionales, ordenadas de más a menos importantes.\n\nCambio a revisar:"
   ]
  ],
+ "recursos": [],
  "inicio": {
   "areas": [
    [

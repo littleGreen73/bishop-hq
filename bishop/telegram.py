@@ -14,7 +14,7 @@ import urllib.error
 import urllib.request
 from datetime import date, datetime, timedelta
 
-from . import capsula, datos, diario, enrutador, panel, personas, trimestral, vencimientos
+from . import capsula, datos, diario, enrutador, panel, personas, recursos, trimestral, vencimientos
 from .config import ENV_TELEGRAM
 
 API = "https://api.telegram.org"
@@ -46,6 +46,7 @@ AYUDA = ("Soy BISHOP. Puedes pedirme:\n"
          "/personas · cumpleaños y con quién hace tiempo que no hablas\n"
          "/contacto Nombre [nota] · apuntar que hoy has hablado con alguien\n"
          "/vence [nombre dd/mm] · lo que vence pronto, o apuntar un vencimiento (p. ej. /vence ITV 15/03)\n"
+         "Si me mandas un enlace, lo guardo para verlo luego.\n"
          "También entiendo «BISHOP, dime status».")
 DURACION_MAL = ("La duración tiene que ser un número entero de minutos, de 1 a %d. Por ejemplo: /foco 25 revisar propuesta."
                 % datos.FOCO_MAX)
@@ -381,6 +382,9 @@ class Bot:
             return self._responder_cierre(chat, texto)
         orden = _orden(texto)
         if orden is None:
+            enlace = recursos.url_de(texto)
+            if enlace:
+                return self._guardar_enlace(*enlace)
             return AYUDA
         nombre, argumentos = orden
         if nombre == "status":
@@ -548,6 +552,15 @@ class Bot:
                 if e.fatal or e.codigo not in (400, 403):
                     raise
                 self._decir("Telegram: no he podido empezar el cierre del día (el chat no admite mensajes).")
+
+    def _guardar_enlace(self, url, nota):
+        try:
+            r = recursos.capturar(self._ctx, url, nota)
+        except (ValueError, OSError) as e:
+            return "No he podido guardar el enlace: %s" % e
+        if not r["nuevo"]:
+            return "Ese enlace ya lo tenías guardado (%s)." % r["titulo"]
+        return "Guardado para ver luego: %s. Lo tienes en Conocimiento, en «Por ver»." % r["titulo"]
 
     def _vence(self, argumentos):
         if not argumentos:
