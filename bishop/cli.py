@@ -19,6 +19,8 @@ def analizar(argv=None):
     modo.add_argument("--diagnostico", action="store_true", help="comprueba rutas, bóvedas, motores y fuentes")
     modo.add_argument("--probar", action="store_true", help="con --diagnostico, hace una pregunta real a Claude")
     modo.add_argument("--chats", action="store_true", help="recoge las sesiones de Claude Code terminadas y las destila en las bóvedas")
+    modo.add_argument("--migrar", metavar="MAPA", help="informe de lo que pasaría de legacy a las bóvedas según el mapa JSON")
+    modo.add_argument("--aplicar", action="store_true", help="con --migrar, copia de verdad (gana el más reciente, con respaldo)")
     modo.add_argument("--json", action="store_true", help="imprime el estado completo en JSON")
     modo.add_argument("--demo", action="store_true", help="usa datos de ejemplo en una carpeta temporal (sin --raiz ni --datos)")
     srv = p.add_argument_group("servidor")
@@ -72,6 +74,20 @@ def _chats(ctx):
     return 0
 
 
+def _migrar(ctx, mapa, aplicar):
+    from . import migracion
+    try:
+        r = migracion.migrar(ctx, mapa, aplicar)
+    except ValueError as e:
+        print("No puedo migrar:", e, file=sys.stderr)
+        return 2
+    c = r["cuenta"]
+    print("Nuevos: %d · iguales: %d · colisiones: %d · errores: %d" % (c["nuevo"], c["igual"], c["choca"], c["error"]))
+    print(("Copiados: %d." % r["copiados"]) if aplicar else "No se ha copiado nada. Revisa el informe y repite con --aplicar.")
+    print("Informe:", r["informe"])
+    return 1 if c["error"] else 0
+
+
 def ejecutar(ctx, a):
     if a.estatico:
         e = estado(ctx)
@@ -85,6 +101,8 @@ def ejecutar(ctx, a):
         return _diagnostico(ctx, a.probar)
     if a.chats:
         return _chats(ctx)
+    if a.migrar:
+        return _migrar(ctx, a.migrar, a.aplicar)
     if a.json:
         print(json.dumps(estado(ctx), ensure_ascii=False, indent=1))
         return 0
