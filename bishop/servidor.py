@@ -11,7 +11,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import __version__, aldia, bovedas, capsula, chats, compilar, config, conocimiento, datos, decidir, desglose, enrutador, ia, mappy, panel, mcp, musica, recursos, tareas, trimestral, diario, ligeros, personas, vencimientos
+from . import __version__, agentes, aldia, bovedas, capsula, chats, compilar, config, conocimiento, datos, decidir, desglose, enrutador, ia, mappy, panel, mcp, musica, recursos, tareas, trimestral, diario, ligeros, personas, vencimientos
 from .config import HOST, PUERTO
 from .estado import diagnostico, estado_cache
 
@@ -427,6 +427,15 @@ def _p_poner_al_dia(ctx, d):
     return _de_las_bovedas(ctx, al_dia=r)
 
 
+def _g_agentes(ctx, q):
+    proyectos = []
+    try:
+        proyectos = [{"repo": p.get("repo"), "b": p.get("b")} for p in estado_cache(ctx)["proyectos"]]
+    except (KeyError, TypeError, OSError, ValueError):
+        pass
+    return agentes.ver(ctx, proyectos)
+
+
 def _g_bovedas(ctx, q):
     return {"bovedas": bovedas.listar(ctx)}
 
@@ -450,7 +459,7 @@ GETS = {"/api/diagnostico": _g_diagnostico, "/api/trabajo": _g_trabajo, "/api/no
         "/api/decidir/item": _g_decidir_item, "/api/decidir/resueltas": _g_decidir_resueltas,
         "/api/configuracion": _g_configuracion, "/api/uso": _g_uso,
         "/api/mappy": _g_mappy, "/api/bovedas": _g_bovedas,
-        "/api/chats": _g_chats}
+        "/api/chats": _g_chats, "/api/agentes": _g_agentes}
 POSTS = {"/api/tarea": _p_tarea, "/api/decidir": _p_decidir, "/api/compilar": _p_compilar,
          "/api/decidir/resumen": _p_decidir_resumen,
          "/api/compilar/cancelar": _p_cancelar, "/api/nota/guardar": _p_guardar, "/api/raw/descartar": _p_descartar,
