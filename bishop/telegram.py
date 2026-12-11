@@ -14,7 +14,7 @@ import urllib.error
 import urllib.request
 from datetime import date, datetime, timedelta
 
-from . import capsula, datos, enrutador, panel
+from . import capsula, datos, enrutador, panel, trimestral
 from .config import ENV_TELEGRAM
 
 API = "https://api.telegram.org"
@@ -214,6 +214,7 @@ class Bot:
                     self._saltar_pendientes()
                 self._avisar_sesiones()
                 self._avisar_capsula()
+                self._avisar_trimestral()
                 self._avisar_agotados()
                 self._sondear()
                 fallos = 0
@@ -479,6 +480,25 @@ class Bot:
                         raise
                     self._decir("Telegram: no he podido avisar de que %s se agotó (el chat no admite mensajes)." % a["nombre"])
             enrutador.agotado_avisado(self._ctx, a["proveedor"])
+
+    def _avisar_trimestral(self):
+        """Una vez por trimestre, cuando empieza a tocar la revisión de los objetivos anuales."""
+        k = trimestral.por_avisar(self._ctx)
+        if k is None:
+            return
+        autorizados = self.autorizados()
+        if not autorizados:
+            return
+        texto = ("Toca la revisión trimestral (%s): mira cómo van tus objetivos del año. La tienes en el panel, en Semana."
+                 % k.replace("-T", " · trimestre "))
+        for chat in sorted(autorizados):
+            try:
+                self._enviar(chat, texto)
+            except ErrorTelegram as e:
+                if e.fatal or e.codigo not in (400, 403):
+                    raise
+                self._decir("Telegram: no he podido avisar de la revisión trimestral (el chat no admite mensajes).")
+        trimestral.avisada(self._ctx, k)
 
     def _avisar_capsula(self):
         """El día de apertura avisa a los chats autorizados de que la cápsula del tiempo ya se puede leer (sin la carta)."""

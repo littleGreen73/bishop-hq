@@ -268,6 +268,12 @@ function crearServidor(op = {}) {
       if (i >= 0) modelo.notas.splice(i, 1);
       return salida({ borrado: i >= 0 });
     },
+    '/api/trimestral': c => {        // como trimestral.cerrar
+      if (!modelo.trimestral.toca) throw new ErrorHTTP(400, 'Ahora no toca revisión trimestral.');
+      if (c.nota !== undefined && typeof c.nota !== 'string') throw new ErrorHTTP(400, 'La nota tiene que ser texto.');
+      Object.assign(modelo.trimestral, { hecha: modelo.hoy, nota: (c.nota || '').trim(), ultima: { trimestre: modelo.trimestral.trimestre, fecha: modelo.hoy } });
+      return salida({ trimestral: copia(modelo.trimestral) });
+    },
     '/api/bloque/nuevo': c => {      // como datos.bloque_nuevo
       if (typeof c.ini !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(c.ini)) throw new ErrorHTTP(400, 'La hora tiene que ser hh:mm.');
       const fecha = pedirFecha(c.fecha), min = pedirMinutos(c.minutos, 30, 240), texto = pedirTexto(c.texto, 200, 'qué vas a hacer'), ar = pedirArea(c.area, 'personal');

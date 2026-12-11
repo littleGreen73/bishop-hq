@@ -444,6 +444,7 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line2);border-
 .devt{grid-column:2;justify-self:end;align-self:start;z-index:1;pointer-events:none;font-size:11.5px;color:var(--mu);border-left:2px solid var(--c);padding:1px 6px;margin-top:2px}
 .blq{grid-column:2;z-index:2;margin:1px 90px 1px 2px;border-radius:8px;background:color-mix(in srgb,var(--c) 22%,var(--card));border-left:3px solid var(--c);padding:3px 8px;display:flex;gap:8px;align-items:flex-start;font-size:12.5px;overflow:hidden;min-height:0}.blq b{flex:1;font-weight:500;overflow:hidden;text-overflow:ellipsis}
 .bloqfoco{margin-bottom:6px}.dockbq{font-size:12px;white-space:nowrap}
+.trimc{display:flex;flex-direction:column;gap:8px;border-color:var(--ac)}
 .lnk{background:none;border:0;padding:0;color:var(--mu);cursor:pointer;text-align:left;font:inherit}.lnk:hover{color:var(--fg)}
 .obj{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 8px;align-items:center;font-size:13px}.obj .ot{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .obj .obar{grid-column:1/-1;height:4px;border-radius:2px;background:var(--line2);overflow:hidden}.obj .obar i{display:block;height:100%}
@@ -784,6 +785,7 @@ let SEMANA_RESUMEN = {titular:'Buena semana, con dos frenos',   // modelo.semana
   aprendido:['Bases no ve tareas: Dataview para eso','Long polling evita exponer el Mac','Whisper turbo cabe con Qwen 7B en 16 GB']};
 let EQUI = {semana:'', actual:{trabajo:7,cliente:6,salud:8,estudio:5,personal:6}, anterior:{trabajo:6,cliente:6,salud:6,estudio:7,personal:5}, historico:[{semana:'2026-W48',media:5.8},{semana:'2026-W49',media:6},{semana:'2026-W50',media:6.4}], areas:['trabajo','cliente','salud','estudio','personal']};   // modelo.equilibrio; esto, solo de ejemplo
 let BLOQ = [{id:'b-ej1', fecha:HOY, ini:'09:00', fin:'10:30', texto:'Test de paridad PS vs Python', ar:'trabajo'},{id:'b-ej2', fecha:HOY, ini:'18:00', fin:'19:00', texto:'Entreno · pierna', ar:'salud'}];   // modelo.bloques.lista; esto, solo de ejemplo
+let TRIM = {toca:false, trimestre:'', proxima:'', hecha:'', nota:'', objetivos:[], equilibrio:null, ultima:null};   // modelo.trimestral
 let FOCO_SEMANA = {semana:'', items:['Cerrar la Fase 2 de BISHOP','Entrenar 4 días'], anterior:[]};      // modelo.foco_semana; esto, solo de ejemplo
 let CAPSULA = null;           // modelo.capsula: estado de la cápsula del tiempo; null = sin servidor (se calcula una sin escribir)
 let SEMANA_TITULO = '';        // modelo.semana.titulo; vacío = se calcula con la fecha
@@ -1706,7 +1708,7 @@ V.inicio = () => {
   const kpi=areaKpi(a), hoy=D.tareas.filter(t=>t.col==='h'||t.col==='v'), pend=hoy.filter(t=>!S.hecho.has(t.id)).length;
   const porResp=sinServidor() ? D.correo.filter(c=>c.m==='r').length : CORREO.no_leidos, B=BANDEJA_STATS, prox=proximoEvento();
   const correoTxt=sinServidor() ? `${porResp} por responder` : CORREO.ok ? `${porResp} sin leer` : 'sin conectar';
-  const gf=graficaFoco(), gt=graficaTareas(), difT=gt.cerradas-TAREAS_SEMANA_ANT, chip=capsulaChip()+focoSemanaChip(), nChips=3+(capsulaChip()?1:0)+1;
+  const gf=graficaFoco(), gt=graficaTareas(), difT=gt.cerradas-TAREAS_SEMANA_ANT, chip=trimChip()+capsulaChip()+focoSemanaChip(), nChips=3+(trimChip()?1:0)+(capsulaChip()?1:0)+1;
   return cabecera('Inicio', `<span class="clock" id="clock">${hhmm()}</span><span class="date">${fechaLarga(HOY)}</span>`) +
   `<div class="week" role="group" aria-label="Semana de hoy" style="--wk:${nChips}">${dias.map((d,i)=>`<button class="day${i===S.dia?' on':''}${d.has?' has':''}" data-dia="${i}" aria-pressed="${i===S.dia}"${d.hoy?' aria-current="date"':''}>${d.n}<i></i></button>`).join('')}
    <a class="wk" href="#areas" title="Tareas ${sc.tareas} · Foco ${sc.foco} · Hábitos ${sc.hab} · Entreno ${sc.ent}">${anillo(sc.total,30,'var(--ac)',3.5)}<span><b>${sc.total} <small>/ 100</small></b>puntuación de hoy</span></a>
@@ -2267,6 +2269,28 @@ function capsulaVista(){
 }
 const fechaDMA = k => { if(!k) return '—'; const d=fechaDe(k); return `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}` };
 /* ====== Foco de la semana (método NorthPlanner) ====== */
+/* Revisión trimestral de los objetivos anuales: toca la última semana del trimestre y las dos primeras del siguiente */
+const trimTitulo = k => k ? k.replace('-T',' · trimestre ') : '';
+function trimChip(){
+  return TRIM.toca&&!TRIM.hecha ? `<a class="wk" href="#revision" data-trim-chip><span><b>Revisión trimestral</b><span class="w">toca: ${esc(trimTitulo(TRIM.trimestre))}</span></span></a>` : '';
+}
+function trimHTML(){
+  if(!TRIM.toca) return '';
+  const real=!sinServidor();
+  const filas=TRIM.objetivos.map(o=>`<div class="obj" style="--c:${colorArea(o.ar)}"><span class="ot">${esc(o.texto)}</span><span class="mono sm">${o.pc}%</span><span></span><span class="obar" role="progressbar" aria-valuenow="${o.pc}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(o.texto)}"><i style="width:${o.pc}%;background:var(--c)"></i></span></div>`).join('')
+    || '<span class="muted sm">Aún no hay objetivos a 12 meses: ponlos en Áreas.</span>';
+  return `<section class="card trimc" aria-label="Revisión trimestral"><h2>Revisión trimestral <span class="mono muted sm">${esc(trimTitulo(TRIM.trimestre))}</span></h2>
+   <span class="muted sm2">${TRIM.hecha?`Hecha el ${esc(fechaDMA(TRIM.hecha))}. Puedes retocar la nota.`:`¿Cómo van los objetivos del año? Hasta el ${esc(fechaDMA(TRIM.hasta||HOY))}.`}${TRIM.equilibrio!==null?` Equilibrio medio del trimestre: ${TRIM.equilibrio}.`:''}</span>
+   ${filas}
+   <label class="vhid" for="trnota">Nota de la revisión</label><textarea class="fld" id="trnota" rows="2" maxlength="2000" placeholder="Qué ajustas para el próximo trimestre…">${esc(TRIM.nota)}</textarea>
+   <div class="crow"><button class="btn pri sm" data-act="trim-cerrar"${real?'':' title="Datos de ejemplo"'}>${TRIM.hecha?'Guardar la nota':'Cerrar la revisión'}</button></div></section>`;
+}
+async function cerrarTrimestral(){
+  const t=$('#trnota'), nota=t?t.value.trim():'';
+  if(nota.length>2000){ toast('La nota, como mucho 2000 caracteres'); return }
+  const r=await escribir('/api/trimestral',{nota});
+  if(r&&r.ok) toast('Revisión trimestral guardada');
+}
 function focoSemanaChip(){
   const f=FOCO_SEMANA;
   if(f.items.length) return `<a class="wk wkfoco" href="#revision" data-foco-chip title="${esc(f.items.join(' · '))}"><span><b>Foco de la semana</b><span class="linea">${esc(f.items[0])}${f.items.length>1?` <small>+${f.items.length-1}</small>`:''}</span></span></a>`;
@@ -2452,7 +2476,7 @@ V.revision = () => {
    ${lst('Aprendido','var(--estudio)',R.aprendido)}
   </section>
   </div>
-  <div class="revr">${focoSemanaHTML()}${ruedaHTML()}<section class="card col sc"><h2>Planificar la semana que viene</h2>${PLAN.map((t,i)=>`<label class="check${S.plan.has(i)?' done':''}"><input type="checkbox" data-plan="${i}"${S.plan.has(i)?' checked':''}><span>${esc(t)}</span></label>`).join('')}
+  <div class="revr">${trimHTML()}${focoSemanaHTML()}${ruedaHTML()}<section class="card col sc"><h2>Planificar la semana que viene</h2>${PLAN.map((t,i)=>`<label class="check${S.plan.has(i)?' done':''}"><input type="checkbox" data-plan="${i}"${S.plan.has(i)?' checked':''}><span>${esc(t)}</span></label>`).join('')}
    <span class="muted sm2">${S.plan.size} de ${PLAN.length} hechos${real?' · lista de apoyo: no se guarda':''}</span></section>
   ${capsulaHTML()}</div></div>`;
 };
@@ -2868,6 +2892,10 @@ function aplicarModelo(m, forzar, t){
   FOCO_SEMANA = {semana:txt(fs.semana), items:frases(fs.items), anterior:frases(fs.anterior)};
   const hh=/^([01]\d|2[0-3]):[0-5]\d$/, bl=m.bloques&&typeof m.bloques==='object'?m.bloques:{};
   BLOQ = lista(bl.lista).filter(b=>b&&typeof b==='object'&&hh.test(b.ini)&&hh.test(b.fin)).map(b=>({id:txt(b.id), fecha:txt(b.fecha), ini:b.ini, fin:b.fin, texto:txt(b.texto), ar:AREAS[b.ar]?b.ar:'personal', tarea:txt(b.tarea)}));
+  const tr=m.trimestral&&typeof m.trimestral==='object'?m.trimestral:{};
+  TRIM = {toca:tr.toca===true, trimestre:txt(tr.trimestre), proxima:txt(tr.proxima), hasta:txt(tr.hasta), hecha:txt(tr.hecha), nota:txt(tr.nota), equilibrio:typeof tr.equilibrio==='number'?tr.equilibrio:null,
+    objetivos:lista(tr.objetivos).filter(o=>o&&typeof o==='object').map(o=>({ar:AREAS[o.ar]?o.ar:'personal', texto:txt(o.texto), actual:num(o.actual), meta:num(o.meta), unidad:txt(o.unidad), pc:Math.max(0,Math.min(100,Math.round(num(o.pc))))})),
+    ultima:tr.ultima&&typeof tr.ultima==='object'?{trimestre:txt(tr.ultima.trimestre), fecha:txt(tr.ultima.fecha)}:null};
   const eq=m.equilibrio&&typeof m.equilibrio==='object'?m.equilibrio:{}, pts=o=>{ const r={}; if(o&&typeof o==='object') Object.keys(o).forEach(k=>{ const n=Math.round(num(o[k])); if(AREAS[k]&&n>=1&&n<=10) r[k]=n }); return r };
   EQUI = {semana:txt(eq.semana), actual:pts(eq.actual), anterior:pts(eq.anterior), historico:lista(eq.historico).filter(h=>h&&typeof h==='object').map(h=>({semana:txt(h.semana), media:num(h.media)})), areas:lista(eq.areas).filter(a=>AREAS[a])};
   const cp = m.capsula && typeof m.capsula==='object' ? m.capsula : null;
@@ -3049,7 +3077,7 @@ function ir(v){
   if((v==='prompt'||v==='proyectos')&&!sinServidor()&&!BOVEDAS.lista) cargarBovedas();
   if(v==='conocimiento'&&!sinServidor()) cargarChats();
 }
-const BORRADORES = ['p','nt','qn','tn','tdue','tmin','tar','tpri','cap','capabre','fs0','fs1','fs2','eq_trabajo','eq_cliente','eq_salud','eq_estudio','eq_personal','nhn','nhar','nht'];   // campos que sobreviven a un repintado de la misma vista (los de Mappy no: cambian con la nota elegida)
+const BORRADORES = ['p','nt','qn','tn','tdue','tmin','tar','tpri','cap','capabre','fs0','fs1','fs2','trnota','eq_trabajo','eq_cliente','eq_salud','eq_estudio','eq_personal','nhn','nhar','nht'];   // campos que sobreviven a un repintado de la misma vista (los de Mappy no: cambian con la nota elegida)
 const claveFoco = el => [el.id||'', el.tagName||'', (el.getAttribute&&el.getAttribute('href'))||'', JSON.stringify(el.dataset||{})].join('|');
 function restaurarFoco(clave){
   for(const el of document.querySelectorAll('#app button,#app a,#app input,#app textarea,#app select,#app [role="button"],#dock a,#dock button')) if(claveFoco(el)===clave){ try{ el.focus({preventScroll:true}) }catch(e){} break }
@@ -3164,6 +3192,7 @@ document.addEventListener('click',e=>{
   else if(d.act==='crear-boveda') crearBoveda();
   else if(d.act==='foco-semana-guardar') guardarFocoSemana();
   else if(d.act==='equi-guardar') guardarRueda();
+  else if(d.act==='trim-cerrar') cerrarTrimestral();
   else if(d.diatarea){ S.diaTarea = S.diaTarea===d.diatarea ? null : d.diatarea; render() }
   else if(d.franja) crearBloque(d.franja);
   else if(d.bloquedel) borrarBloque(d.bloquedel);
