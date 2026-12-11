@@ -446,6 +446,9 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line2);border-
 .nbar .fld{width:260px;background:var(--card)}
 .prio{display:inline-grid;place-items:center;width:17px;height:17px;margin-right:7px;border-radius:50%;border:1.5px solid var(--c);color:var(--c);font:600 10px var(--mono);vertical-align:1px;background:transparent;padding:0}
 button.prio{cursor:pointer}button.prio:hover{background:color-mix(in srgb,var(--c) 18%,transparent)}
+.focosem{display:flex;flex-direction:column;gap:8px}.focosem h2 .sm{font-weight:400}
+.focolinea{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px}.focolinea span:not(.eb){padding:3px 10px;border:1px solid color-mix(in srgb,var(--ac) 35%,var(--line));border-radius:999px}
+.wkfoco .linea{max-width:220px;display:block}
 .nbv{display:flex;gap:8px;align-items:center}.nbv .fld{width:200px}
 .mappy{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px}
 .mappy .mlist{display:flex;flex-direction:column;gap:6px;padding:4px}
@@ -761,6 +764,7 @@ let SEMANA_RESUMEN = {titular:'Buena semana, con dos frenos',   // modelo.semana
   cerrado:['Diseño del panel BISHOP','Motor Python: fase build','Propuesta a 3RG enviada','Script de status de las bóvedas','3 entrenos en modo Volumen'],
   atascado:['Conectar FatSecret a n8n','Propuesta 3RG · parada 9 días'],
   aprendido:['Bases no ve tareas: Dataview para eso','Long polling evita exponer el Mac','Whisper turbo cabe con Qwen 7B en 16 GB']};
+let FOCO_SEMANA = {semana:'', items:['Cerrar la Fase 2 de BISHOP','Entrenar 4 días'], anterior:[]};      // modelo.foco_semana; esto, solo de ejemplo
 let CAPSULA = null;           // modelo.capsula: estado de la cápsula del tiempo; null = sin servidor (se calcula una sin escribir)
 let SEMANA_TITULO = '';        // modelo.semana.titulo; vacío = se calcula con la fecha
 let SEMANA_KPIS = null;        // modelo.semana.kpis [[etiqueta, valor, nota]]; null = los de ejemplo
@@ -1680,9 +1684,9 @@ V.inicio = () => {
   const kpi=areaKpi(a), hoy=D.tareas.filter(t=>t.col==='h'||t.col==='v'), pend=hoy.filter(t=>!S.hecho.has(t.id)).length;
   const porResp=sinServidor() ? D.correo.filter(c=>c.m==='r').length : CORREO.no_leidos, B=BANDEJA_STATS, prox=proximoEvento();
   const correoTxt=sinServidor() ? `${porResp} por responder` : CORREO.ok ? `${porResp} sin leer` : 'sin conectar';
-  const gf=graficaFoco(), gt=graficaTareas(), difT=gt.cerradas-TAREAS_SEMANA_ANT, chip=capsulaChip();
+  const gf=graficaFoco(), gt=graficaTareas(), difT=gt.cerradas-TAREAS_SEMANA_ANT, chip=capsulaChip()+focoSemanaChip(), nChips=3+(capsulaChip()?1:0)+1;
   return cabecera('Inicio', `<span class="clock" id="clock">${hhmm()}</span><span class="date">${fechaLarga(HOY)}</span>`) +
-  `<div class="week" role="group" aria-label="Semana de hoy"${chip?' style="--wk:4"':''}>${dias.map((d,i)=>`<button class="day${i===S.dia?' on':''}${d.has?' has':''}" data-dia="${i}" aria-pressed="${i===S.dia}"${d.hoy?' aria-current="date"':''}>${d.n}<i></i></button>`).join('')}
+  `<div class="week" role="group" aria-label="Semana de hoy" style="--wk:${nChips}">${dias.map((d,i)=>`<button class="day${i===S.dia?' on':''}${d.has?' has':''}" data-dia="${i}" aria-pressed="${i===S.dia}"${d.hoy?' aria-current="date"':''}>${d.n}<i></i></button>`).join('')}
    <a class="wk" href="#areas" title="Tareas ${sc.tareas} · Foco ${sc.foco} · Hábitos ${sc.hab} · Entreno ${sc.ent}">${anillo(sc.total,30,'var(--ac)',3.5)}<span><b>${sc.total} <small>/ 100</small></b>puntuación de hoy</span></a>
    <a class="wk" href="#correo"><span><b>Correo</b>${correoTxt}</span></a>
    <a class="wk" href="#proyectos"><span><b>Proyectos</b><span${est?' class="w"':''}>${est} estancado${est===1?'':'s'}</span></span></a>${chip}</div>
@@ -1777,7 +1781,7 @@ V.tareas = () => {
     ${sinServidor()?'':`<label class="vhid" for="tpri">Prioridad</label><select class="fld" id="tpri" title="Prioridad"><option value="1">P1 crítica</option><option value="2" selected>P2 importante</option><option value="3">P3 si hay tiempo</option></select>`}
     <button class="btn pri" type="submit">Añadir</button></form>`;
   return cabecera('Tareas', sinServidor() ? `${D.tareas.length} en todas las bóvedas` : `${abiertas} abiertas · ${S.hecho.size} hechas hoy`) +
-  `<div class="vh"><h1>Tareas</h1>${nueva}<button class="btn" data-act="ahora">¿Qué hago ahora?</button></div>` +
+  `<div class="vh"><h1>Tareas</h1>${nueva}<button class="btn" data-act="ahora">¿Qué hago ahora?</button></div>` + focoSemanaLinea() +
   pills(['Todas',...AV.map(a=>a.n),'Por voz'].map(n=>[n,cnt(n)]), S.filtroT, 'T') +
   `<section class="grid4 grow tcols">${cols.map(([k,t,c])=>{ const it=D.tareas.filter(x=>x.col===k&&f(x));
     return `<div class="card col sc tcol"><div class="mrow"><span class="eb" style="color:${c}">${t}</span><span class="acts">${k==='v'&&it.length&&sinServidor()?'<button class="btn sm" data-act="rollover">Pasar a hoy</button>':''}<span class="mono muted sm">${it.length}</span></span></div>
@@ -2193,6 +2197,30 @@ function capsulaVista(){
   return {estado:'sin_escribir', abrir, escrita:'', faltan:Math.round((fechaDe(abrir)-fechaDe(HOY))/864e5), nota:'', puede:true, carta:'', entonces:[]};
 }
 const fechaDMA = k => { if(!k) return '—'; const d=fechaDe(k); return `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}` };
+/* ====== Foco de la semana (método NorthPlanner) ====== */
+function focoSemanaChip(){
+  const f=FOCO_SEMANA;
+  if(f.items.length) return `<a class="wk wkfoco" href="#revision" data-foco-chip title="${esc(f.items.join(' · '))}"><span><b>Foco de la semana</b><span class="linea">${esc(f.items[0])}${f.items.length>1?` <small>+${f.items.length-1}</small>`:''}</span></span></a>`;
+  return `<a class="wk" href="#revision" data-foco-chip><span><b>Foco de la semana</b><span class="w">sin fijar</span></span></a>`;
+}
+function focoSemanaHTML(){
+  const f=FOCO_SEMANA, real=!sinServidor();
+  const campos=[0,1,2].map(i=>`<label class="vhid" for="fs${i}">Frase ${i+1} del foco</label><input class="fld" id="fs${i}" maxlength="140" value="${esc(f.items[i]||'')}" placeholder="${['Lo más importante de la semana…','Lo segundo…','Lo tercero (opcional)…'][i]}">`).join('');
+  const antes = !f.items.length&&f.anterior.length ? `<span class="muted sm2">La semana pasada: ${esc(f.anterior.join(' · '))}</span>` : '';
+  return `<section class="card focosem" aria-label="Foco de la semana"><h2>Foco de la semana${f.semana?` <span class="mono muted sm">${esc(f.semana.replace('-W',' · semana '))}</span>`:''}</h2>
+   <span class="muted sm2">De 1 a 3 frases. Salen en Inicio y en Tareas toda la semana.</span>${antes}${campos}
+   <div class="crow"><button class="btn pri" data-act="foco-semana-guardar"${real?'':' title="Datos de ejemplo"'}>Guardar el foco</button></div></section>`;
+}
+async function guardarFocoSemana(){
+  const items=[0,1,2].map(i=>{ const c=$('#fs'+i); return c?c.value.trim():'' }).filter(Boolean);
+  if(items.some(x=>x.length>140)){ toast('Cada frase, como mucho 140 caracteres'); return }
+  const r=await escribir('/api/semana/foco',{items});
+  if(r&&r.ok) toast(items.length?'Foco de la semana guardado':'Foco de la semana borrado');
+}
+function focoSemanaLinea(){
+  const f=FOCO_SEMANA;
+  return f.items.length ? `<div class="focolinea" data-foco-linea><span class="eb">Foco de la semana</span>${f.items.map(x=>`<span>${esc(x)}</span>`).join('')}</div>` : '';
+}
 function capsulaChip(){
   const c=capsulaVista();
   if(c.estado==='abierta') return `<a class="wk" href="#revision" data-capsula-chip><span><b>Cápsula</b><span class="w">ya se puede abrir</span></span></a>`;
@@ -2269,7 +2297,7 @@ V.revision = () => {
    ${lst('Aprendido','var(--estudio)',R.aprendido)}
   </section>
   </div>
-  <div class="revr"><section class="card col sc"><h2>Planificar la semana que viene</h2>${PLAN.map((t,i)=>`<label class="check${S.plan.has(i)?' done':''}"><input type="checkbox" data-plan="${i}"${S.plan.has(i)?' checked':''}><span>${esc(t)}</span></label>`).join('')}
+  <div class="revr">${focoSemanaHTML()}<section class="card col sc"><h2>Planificar la semana que viene</h2>${PLAN.map((t,i)=>`<label class="check${S.plan.has(i)?' done':''}"><input type="checkbox" data-plan="${i}"${S.plan.has(i)?' checked':''}><span>${esc(t)}</span></label>`).join('')}
    <span class="muted sm2">${S.plan.size} de ${PLAN.length} hechos${real?' · lista de apoyo: no se guarda':''}</span></section>
   ${capsulaHTML()}</div></div>`;
 };
@@ -2680,6 +2708,9 @@ function aplicarModelo(m, forzar, t){
   if(S.proy && !PROY.some(p=>p.id===S.proy)) S.proy=null;
   const s = m.semana && typeof m.semana==='object' ? m.semana : {}, ac = s.acum && typeof s.acum==='object' ? s.acum : {}, rs = s.resumen && typeof s.resumen==='object' ? s.resumen : {};
   SEMANA_TITULO = txt(s.titulo);
+  const fs = m.foco_semana && typeof m.foco_semana==='object' ? m.foco_semana : {};
+  const frases = v => lista(v).filter(x=>typeof x==='string'&&x.trim()).slice(0,3).map(x=>x.trim());
+  FOCO_SEMANA = {semana:txt(fs.semana), items:frases(fs.items), anterior:frases(fs.anterior)};
   const cp = m.capsula && typeof m.capsula==='object' ? m.capsula : null;
   CAPSULA = cp && ['sin_escribir','sellada','abierta'].includes(cp.estado) ? {estado:cp.estado, abrir:/^\d{4}-\d{2}-\d{2}$/.test(txt(cp.abrir))?txt(cp.abrir):'', escrita:txt(cp.escrita), faltan:Math.max(0,Math.round(num(cp.faltan))), nota:txt(cp.nota), puede:cp.puede!==false,
     carta:txt(cp.carta), entonces:lista(cp.entonces).filter(o=>o&&typeof o==='object').map(o=>({ar:txt(o.ar), n:txt(o.n), meta:txt(o.meta), prog:Math.max(0,Math.min(100,Math.round(num(o.prog))))}))} : null;
@@ -2858,7 +2889,7 @@ function ir(v){
   if((v==='prompt'||v==='proyectos')&&!sinServidor()&&!BOVEDAS.lista) cargarBovedas();
   if(v==='conocimiento'&&!sinServidor()) cargarChats();
 }
-const BORRADORES = ['p','nt','qn','tn','tdue','tmin','tar','tpri','cap','capabre'];   // campos que sobreviven a un repintado de la misma vista (los de Mappy no: cambian con la nota elegida)
+const BORRADORES = ['p','nt','qn','tn','tdue','tmin','tar','tpri','cap','capabre','fs0','fs1','fs2'];   // campos que sobreviven a un repintado de la misma vista (los de Mappy no: cambian con la nota elegida)
 const claveFoco = el => [el.id||'', el.tagName||'', (el.getAttribute&&el.getAttribute('href'))||'', JSON.stringify(el.dataset||{})].join('|');
 function restaurarFoco(clave){
   for(const el of document.querySelectorAll('#app button,#app a,#app input,#app textarea,#app select,#app [role="button"],#dock a,#dock button')) if(claveFoco(el)===clave){ try{ el.focus({preventScroll:true}) }catch(e){} break }
@@ -2971,6 +3002,7 @@ document.addEventListener('click',e=>{
   else if(d.act==='nueva') nuevaTarea();
   else if(d.act==='capsula-sellar') sellarCapsula();
   else if(d.act==='crear-boveda') crearBoveda();
+  else if(d.act==='foco-semana-guardar') guardarFocoSemana();
   else if(d.act==='recoger-chats') recogerChats();
   else if(d.act==='capsula-reescribir'||d.act==='capsula-nueva'){ S.capReescribir=true; render(); const t=$('#cap'); if(t) t.focus() }
   else if(d.act==='capsula-cancelar'){ S.capReescribir=false; render() }

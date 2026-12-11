@@ -219,6 +219,10 @@ def _p_apunte_borrar(ctx, d):
     return _propio(ctx, borrado=datos.nota_borrar(ctx, _campo(d, "id")))
 
 
+def _p_foco_semana(ctx, d):
+    return _propio(ctx, foco_semana=datos.foco_semana_guardar(ctx, _campo(d, "items")))
+
+
 def _p_capsula(ctx, d):
     r = capsula.escribir(ctx, _campo(d, "carta"), d.get("abrir"), _logico(d, "reescribir", False))
     return _propio(ctx, capsula=r)
@@ -309,7 +313,7 @@ POSTS = {"/api/tarea": _p_tarea, "/api/decidir": _p_decidir, "/api/compilar": _p
          "/api/compilar/cancelar": _p_cancelar, "/api/nota/guardar": _p_guardar, "/api/raw/descartar": _p_descartar,
          "/api/foco": _p_foco, "/api/habito": _p_habito, "/api/tarea/nueva": _p_tarea_nueva,
          "/api/tarea/propia": _p_tarea_propia, "/api/tarea/prioridad": _p_tarea_prioridad, "/api/apunte": _p_apunte, "/api/apunte/borrar": _p_apunte_borrar,
-         "/api/capsula": _p_capsula, "/api/mappy/proponer": _p_mappy_proponer, "/api/mappy/resolver": _p_mappy_resolver,
+         "/api/capsula": _p_capsula, "/api/semana/foco": _p_foco_semana, "/api/mappy/proponer": _p_mappy_proponer, "/api/mappy/resolver": _p_mappy_resolver,
          "/api/boveda/preparar": _p_boveda_preparar, "/api/boveda/crear": _p_boveda_crear,
          "/api/chats/recoger": _p_chats_recoger,
          "/api/ollama": _p_ollama, "/api/music": _p_music, "/api/claude": _p_claude, "/api/ia": _p_ia,

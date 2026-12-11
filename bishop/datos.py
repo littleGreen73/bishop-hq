@@ -478,6 +478,40 @@ def nota_borrar(ctx, nid):
     return actualizar(ctx, cambiar)
 
 
+# ---------------------------------------------------------------- foco de la semana (método NorthPlanner)
+
+MAX_FOCO_SEMANA, MAX_FOCO_FRASE = 3, 140
+
+
+def semana_de(dia):
+    a, n, _ = dia.isocalendar()
+    return "%d-W%02d" % (a, n)
+
+
+def foco_semana(d, hoy):
+    """{semana, items, anterior}: lo de esta semana y, si aún no hay, lo de la anterior como referencia."""
+    f = d.get("foco_semana") if isinstance(d.get("foco_semana"), dict) else {}
+    items = [x for x in f.get("items", []) if isinstance(x, str) and x.strip()][:MAX_FOCO_SEMANA] if isinstance(f.get("items"), list) else []
+    actual, pasada = semana_de(hoy), semana_de(hoy - timedelta(days=7))
+    return {"semana": actual, "items": items if f.get("semana") == actual else [],
+            "anterior": items if f.get("semana") == pasada else []}
+
+
+def foco_semana_guardar(ctx, items):
+    """De 0 a 3 frases para la semana en curso (una lista vacía lo borra)."""
+    if not isinstance(items, list) or len(items) > MAX_FOCO_SEMANA or not all(isinstance(x, str) for x in items):
+        raise ValueError("El foco de la semana son hasta 3 frases.")
+    limpias = [" ".join(x.split()) for x in items if x.strip()]
+    if any(len(x) > MAX_FOCO_FRASE for x in limpias):
+        raise ValueError("Cada frase del foco, como mucho %d caracteres." % MAX_FOCO_FRASE)
+    semana = semana_de(ctx.hoy())
+
+    def cambiar(d):
+        d["foco_semana"] = {"semana": semana, "items": limpias}
+        return foco_semana(d, ctx.hoy())
+    return actualizar(ctx, cambiar)
+
+
 # ---------------------------------------------------------------- tareas propias (las que no están en ninguna nota)
 
 def tarea_nueva(ctx, texto, area=None, minutos=None, due=None, origen=None, voz=False, prioridad=None):

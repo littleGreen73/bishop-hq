@@ -235,6 +235,11 @@ function crearServidor(op = {}) {
       if (i >= 0) modelo.notas.splice(i, 1);
       return salida({ borrado: i >= 0 });
     },
+    '/api/semana/foco': c => {
+      if (!Array.isArray(c.items) || c.items.length > 3 || !c.items.every(x => typeof x === 'string')) throw new ErrorHTTP(400, 'El foco de la semana son hasta 3 frases.');
+      modelo.foco_semana = { semana: modelo.foco_semana.semana, items: c.items.map(x => x.trim()).filter(Boolean), anterior: [] };
+      return salida({ foco_semana: copia(modelo.foco_semana) });
+    },
     '/api/capsula': c => {      // como bishop/capsula.py: la carta no vuelve en el modelo hasta que se abre
       if (typeof c.carta !== 'string' || !c.carta.trim()) throw new ErrorHTTP(400, 'Escribe la carta.');
       if (c.carta.trim().length > 20000) throw new ErrorHTTP(400, 'Máximo 20000 caracteres.');

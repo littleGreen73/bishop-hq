@@ -420,5 +420,5 @@ def modelo(ctx, forzar=False):
                  "activo": activo,
                  "min_hoy": min_hoy, "sesiones_hoy": sesiones_hoy},
         "puntuacion": {"total": sum(partes), "tareas": partes[0], "foco": partes[1], "hab": partes[2], "ent": partes[3]},
-        "semana": _semana(e, d, hoy, mias), "capsula": capsula.ver(ctx, d), "stats": _stats(e, ctx, proyectos, hoy),
+        "semana": _semana(e, d, hoy, mias), "capsula": capsula.ver(ctx, d), "foco_semana": datos.foco_semana(d, hoy), "stats": _stats(e, ctx, proyectos, hoy),
         "fuentes": dict(e["fuentes"], bovedas=list(e["fuentes"]["bovedas"])), "motores": _motores(ctx, e)}
