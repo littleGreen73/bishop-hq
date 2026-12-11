@@ -134,6 +134,9 @@ function crearServidor(op = {}) {
     '/api/mappy': () => bandeja(),
     '/api/bovedas': () => ({ bovedas: copia(srv.bovedas) }),
     '/api/chats': () => ({ activo: true, fuente: '~/.claude/projects', existe: true, pendientes: srv.chatsPendientes, ultimas: [] }),
+    '/api/agentes': () => ({ activo: true, en_marcha: 1, fuentes: { claude_existe: true, codex_existe: false }, hooks: { Stop: 1 },
+      sesiones: [{ agente: 'claude', sesion: 's1', titulo: 'Arregla el test de vencimientos', carpeta: 'bishop-hq', boveda: 'Bishop-vault', fin: '2026-11-04T10:29:00', tuyos: 3, suyos: 4, activa: true },
+        { agente: 'codex', sesion: 'cx', titulo: 'Revisa la spec', carpeta: 'otro', boveda: '', fin: '2026-11-03T10:00:00', tuyos: 1, suyos: 1, activa: false }] }),
     '/api/nota': q => {
       const archivo = q.get('archivo') || '';
       const nota = modelo.conocimiento.grupos.flatMap(g => g.items).find(i => i[4] === archivo);
