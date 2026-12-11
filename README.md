@@ -45,6 +45,8 @@ La guía completa, con Gmail, Calendar, Claude, Syncthing y el arranque automát
 | `--probar` | Con `--diagnostico`, hace una pregunta real a Claude |
 | `--resumen` | Imprime el resumen corto del día (proyectos, tareas, Decidir y conocimiento) |
 | `--chats` | Recoge las sesiones de Claude Code terminadas y las destila (con Ollama, en local) en notas de la bóveda de cada proyecto; para una tarea programada |
+| `--migrar MAPA` | Informe de lo que pasaría de la carpeta `legacy` a las bóvedas según un mapa JSON (nuevos, iguales y colisiones). No copia nada |
+| `--aplicar` | Con `--migrar`, copia de verdad: en una colisión gana el más reciente y lo que se sustituye queda en `datos/migracion-respaldo/` |
 | `--json` | Imprime el estado completo en JSON |
 | `--estatico` | Escribe `estado.js` para abrir `bishop-legado.html` sin servidor (solo lectura) |
 | `--puerto N` | Usa otro puerto (por defecto el 8770; el 8765 lo usa `dashboard.py`) |

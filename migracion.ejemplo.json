@@ -1,0 +1,8 @@
+{
+  "pasos": [
+    {"origen": "../legacy/backup-consultoria/wiki", "destino": "Knowledge-vault/wiki"},
+    {"origen": "../legacy/backup-consultoria/raw", "destino": "Knowledge-vault/raw"},
+    {"origen": "../legacy/backup-consultoria/_kit", "destino": "Knowledge-vault/_archivos"},
+    {"origen": "../legacy/app-macros", "destino": "Hodie-vault/app-macros"}
+  ]
+}
