@@ -198,12 +198,17 @@ def _p_habito(ctx, d):
 
 
 def _p_tarea_nueva(ctx, d):
-    t = datos.tarea_nueva(ctx, d.get("texto"), d.get("area"), d.get("minutos"), d.get("due"), voz=d.get("voz", False))
+    t = datos.tarea_nueva(ctx, d.get("texto"), d.get("area"), d.get("minutos"), d.get("due"), voz=d.get("voz", False),
+                          prioridad=d.get("prioridad"))
     return _propio(ctx, tarea=t)
 
 
 def _p_tarea_propia(ctx, d):
     return _propio(ctx, tarea=datos.tarea_hecha(ctx, _campo(d, "id"), _logico(d, "hecha")))
+
+
+def _p_tarea_prioridad(ctx, d):
+    return _propio(ctx, tarea=datos.tarea_prioridad(ctx, _campo(d, "id"), _campo(d, "prioridad")))
 
 
 def _p_apunte(ctx, d):
@@ -303,7 +308,7 @@ POSTS = {"/api/tarea": _p_tarea, "/api/decidir": _p_decidir, "/api/compilar": _p
          "/api/decidir/resumen": _p_decidir_resumen,
          "/api/compilar/cancelar": _p_cancelar, "/api/nota/guardar": _p_guardar, "/api/raw/descartar": _p_descartar,
          "/api/foco": _p_foco, "/api/habito": _p_habito, "/api/tarea/nueva": _p_tarea_nueva,
-         "/api/tarea/propia": _p_tarea_propia, "/api/apunte": _p_apunte, "/api/apunte/borrar": _p_apunte_borrar,
+         "/api/tarea/propia": _p_tarea_propia, "/api/tarea/prioridad": _p_tarea_prioridad, "/api/apunte": _p_apunte, "/api/apunte/borrar": _p_apunte_borrar,
          "/api/capsula": _p_capsula, "/api/mappy/proponer": _p_mappy_proponer, "/api/mappy/resolver": _p_mappy_resolver,
          "/api/boveda/preparar": _p_boveda_preparar, "/api/boveda/crear": _p_boveda_crear,
          "/api/chats/recoger": _p_chats_recoger,

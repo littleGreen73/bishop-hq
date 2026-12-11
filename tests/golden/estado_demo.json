@@ -216,6 +216,7 @@
   {
    "id": "Knowledge-vault/personal/tareas.md:2",
    "x": "Pagar el seguro del coche",
+   "pri": 2,
    "due": "2026-11-04",
    "hecha": false,
    "archivo": "Knowledge-vault/personal/tareas.md",
@@ -231,6 +232,7 @@
   {
    "id": "Knowledge-vault/personal/tareas.md:3",
    "x": "Llamar al fontanero por la fuga del baño",
+   "pri": 2,
    "due": "2026-11-05",
    "hecha": false,
    "archivo": "Knowledge-vault/personal/tareas.md",
@@ -246,6 +248,7 @@
   {
    "id": "Knowledge-vault/personal/tareas.md:4",
    "x": "Preparar el resumen del curso de análisis de datos",
+   "pri": 2,
    "due": "2026-11-10",
    "hecha": false,
    "archivo": "Knowledge-vault/personal/tareas.md",
@@ -261,6 +264,7 @@
   {
    "id": "Knowledge-vault/personal/tareas.md:5",
    "x": "Renovar el carné de la biblioteca",
+   "pri": 2,
    "due": "2026-10-30",
    "hecha": false,
    "archivo": "Knowledge-vault/personal/tareas.md",
@@ -276,6 +280,7 @@
   {
    "id": "Knowledge-vault/personal/tareas.md:6",
    "x": "Comprar el regalo de cumpleaños",
+   "pri": 2,
    "due": "2026-11-02",
    "hecha": true,
    "archivo": "Knowledge-vault/personal/tareas.md",
@@ -291,11 +296,12 @@
   {
    "id": "Hodie-vault/diario/semana-actual.md:3",
    "x": "Preparar la demostración del panel operativo",
+   "pri": 1,
    "due": "2026-11-06",
    "hecha": false,
    "archivo": "Hodie-vault/diario/semana-actual.md",
    "linea": 3,
-   "texto": "- [ ] Preparar la demostración del panel operativo 📅 2026-11-06",
+   "texto": "- [ ] Preparar la demostración del panel operativo ⏫ 📅 2026-11-06",
    "voz": false,
    "p": "semana-actual",
    "nota": false,
@@ -306,6 +312,7 @@
   {
    "id": "Hodie-vault/diario/semana-actual.md:4",
    "x": "Enviar el informe de horas del mes al cliente",
+   "pri": 2,
    "due": "2026-11-03",
    "hecha": false,
    "archivo": "Hodie-vault/diario/semana-actual.md",
@@ -321,6 +328,7 @@
   {
    "id": "Hodie-vault/diario/semana-actual.md:5",
    "x": "Reservar sala para la retrospectiva de fase",
+   "pri": 2,
    "due": "2026-11-12",
    "hecha": false,
    "archivo": "Hodie-vault/diario/semana-actual.md",
@@ -336,6 +344,7 @@
   {
    "id": "Hodie-vault/diario/semana-actual.md:6",
    "x": "Revisar el contrato de mantenimiento",
+   "pri": 2,
    "due": "2026-11-01",
    "hecha": true,
    "archivo": "Hodie-vault/diario/semana-actual.md",
@@ -351,6 +360,7 @@
   {
    "id": "Software-Factory-vault/notas/seguimiento.md:2",
    "x": "Revisar las plantillas del repositorio base",
+   "pri": 2,
    "due": "2026-11-08",
    "hecha": false,
    "archivo": "Software-Factory-vault/notas/seguimiento.md",
@@ -366,11 +376,12 @@
   {
    "id": "Software-Factory-vault/notas/seguimiento.md:3",
    "x": "Publicar la guía de entregas en la wiki del equipo",
+   "pri": 3,
    "due": "2026-11-15",
    "hecha": false,
    "archivo": "Software-Factory-vault/notas/seguimiento.md",
    "linea": 3,
-   "texto": "- [ ] Publicar la guía de entregas en la wiki del equipo 📅 2026-11-15",
+   "texto": "- [ ] Publicar la guía de entregas en la wiki del equipo 🔽 📅 2026-11-15",
    "voz": false,
    "p": "seguimiento",
    "nota": false,
