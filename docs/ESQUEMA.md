@@ -50,6 +50,8 @@ Tres capas, de menos a más prioridad: los valores por defecto del programa, `bi
 | `agentes.activo` | `true` | Widget «Agentes» en La IA: sesiones recientes de Claude Code y Codex (solo lectura) |
 | `agentes.codex` | `""` | Carpeta de las sesiones de Codex; vacía = `$CODEX_HOME/sessions` o `~/.codex/sessions` (en Windows, `%USERPROFILE%\.codex\sessions`) |
 | `agentes.dias` | `7` | Días hacia atrás que enseña (1 a 90) |
+| `finanzas.fuente` | `""` | Resumen de Finanzas en solo lectura: la dirección CSV de una hoja de Google Sheets publicada (https; quien tenga el enlace puede leerla, así que publica solo una pestaña de resumen) o la ruta de un `.csv` del equipo. Dos columnas: etiqueta y valor |
+| `finanzas.minutos` | `30` | Minutos que se guarda en memoria lo leído (1 a 1440) |
 | `diario.activo` | `true` | Cierre del día: tarjeta en Semana y, a la hora de `diario.hora`, las preguntas por Telegram (si el bot está encendido) |
 | `diario.hora` | `"21:30"` | Hora (`hh:mm`) a la que el bot de Telegram empieza el cierre del día si aún no está hecho. Si no contestas en 30 min, lo deja sin insistir |
 | `diario.preguntas` | `""` | Preguntas del cierre separadas por `\|` (hasta 8). Vacío: ¿qué ha ido bien hoy?, ¿de qué estás agradecido?, ¿qué te ha costado?, ¿qué aprendes de hoy? y ¿cuál es tu intención para mañana? |
@@ -210,6 +212,7 @@ El servidor solo escucha en `127.0.0.1`, por defecto en el puerto 8770.
 | `/api/bovedas` | | `bovedas`: la principal (la de conocimiento) y las de `bovedas`, cada una con `id`, `principal`, `contexto` (si tiene `CONTEXTO.md`), `enlaces` (`CLAUDE.md`, `AGENTS.md` y `GEMINI.md`, cada uno `enlace`, `importa`, `copia`, `propio`, `roto` o `falta`) y `listo` |
 | `/api/chats` | | El recolector: `activo`, `fuente` (carpeta), `existe`, `pendientes` (sesiones terminadas sin recoger) y `ultimas` (hasta 20: `sesion`, `titulo`, `fecha`, `boveda`, `nota`, `destilado`, `revisar` y `conocimiento`) |
 | `/api/agentes` | | `activo`, `fuentes` (`claude`, `claude_existe`, `codex`, `codex_existe`), `en_marcha` y `sesiones` (las 40 más recientes de los últimos `agentes.dias` días: `agente` `claude` o `codex`, `sesion`, `cwd`, `carpeta`, `boveda` (si la carpeta es una bóveda o el repositorio de un proyecto), `inicio`, `fin` (último cambio), `titulo` (tu primer mensaje), `tuyos`, `suyos`, `kb` y `activa`, si cambió en los últimos 5 minutos). `hooks`: los eventos con hooks en `~/.claude/settings.json` y cuántas órdenes tiene cada uno (solo los nombres). Solo lee: no copia ni envía nada |
+| `/api/finanzas` | `forzar=1` (opcional: no usa lo guardado) | `configurado`, `ok`, `motivo` (si falla), `origen` (`hoja` o `fichero`), `filas` (`[etiqueta, valor]`, hasta 30, tal cual vienen; la cabecera se salta) y `leido` (hh:mm). Nunca escribe en la hoja. Estos datos no van a ningún modelo ni al MCP |
 | `/api/configuracion` | | `capas` (`comun` y `equipo`), `revisiones` para detectar ediciones concurrentes y el estado booleano de la URL ICS (`ics`); nunca devuelve la URL |
 
 El estado de las bóvedas se guarda en caché 20 segundos; `forzar` lo vuelve a leer.

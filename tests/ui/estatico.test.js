@@ -133,7 +133,7 @@ test('solo hay dos fetch (peticion y la música) y toda ruta es /api/… del mis
   assert.equal(llamadas.some(x => /CONFIG\.mcp/.test(x)), false);
   const rutas = [...SCRIPT.matchAll(/\b(?:escribir|peticion)\(\s*(?:'(?:GET|POST)'\s*,\s*)?([^,)]+)/g)].map(m => m[1].trim()).filter(r => !/^(ruta|metodo)$/.test(r));
   assert.ok(rutas.length >= 12, `se esperaban todas las escrituras y lecturas (hay ${rutas.length})`);
-  for (const r of rutas) assert.match(r, /^('\/api\/[\w/-]+'|'\/api\/[\w/-]+\?(?:id|archivo)='\+encodeURIComponent\(\w+|CONFIG\.(modeloApi|ollamaBridge|claudeBridge|iaBridge))$/, `ruta inesperada: ${r}`);
+  for (const r of rutas) assert.match(r, /^('\/api\/[\w/-]+'|'\/api\/[\w/-]+\?forzar=1'|'\/api\/[\w/-]+\?(?:id|archivo)='\+encodeURIComponent\(\w+|CONFIG\.(modeloApi|ollamaBridge|claudeBridge|iaBridge))$/, `ruta inesperada: ${r}`);
 });
 
 test('al arrancar y recorrer las 19 vistas no se hace ninguna petición', () => {

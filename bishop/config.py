@@ -34,6 +34,7 @@ CONF_DEF = {
     "mappy": {"activo": True, "carpeta": "", "notas_apple": True, "bandeja_apple": "Bandeja", "procesadas_apple": "Procesadas"},
     "chats": {"activo": True, "claude": "", "minutos": 15},
     "agentes": {"activo": True, "codex": "", "dias": 7},
+    "finanzas": {"fuente": "", "minutos": 30},
     "diario": {"activo": True, "hora": "21:30", "preguntas": ""},
 }
 
@@ -87,6 +88,7 @@ _CAMPOS_EDITOR = {
     "mappy": {"activo": bool, "carpeta": str, "notas_apple": bool, "bandeja_apple": str, "procesadas_apple": str},
     "chats": {"activo": bool, "claude": str, "minutos": int},
     "agentes": {"activo": bool, "codex": str, "dias": int},
+    "finanzas": {"fuente": str, "minutos": int},
     "diario": {"activo": bool, "hora": str, "preguntas": str},
 }
 _LIMITES_EDITOR = {
@@ -101,6 +103,7 @@ _LIMITES_EDITOR = {
     "compilar.segundos": (1, 86400),
     "chats.minutos": (0, 1440),
     "agentes.dias": (1, 90),
+    "finanzas.minutos": (1, 1440),
 }
 
 
