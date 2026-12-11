@@ -133,6 +133,19 @@ class TestPropuestas(Base):
         self.assertEqual((p["accion"], p["area"], p["titulo"], p["fecha"], p["confianza"], p["origen"]),
                          ("tarea", "personal", "Pagar seguro", "", 50, "ollama"))
 
+    def test_ollama_propone_energia_y_minutos_solo_en_tareas(self):
+        item = {"t": "x", "texto": "x", "imagen": False}
+        with mock.patch.object(ia, "preguntar_ollama", return_value='{"accion": "tarea", "energia": "alta", "minutos": 45}'):
+            p = mappy.proponer_uno(self.ctx, item)
+        self.assertEqual((p["energia"], p["minutos"]), ("alta", 45))
+        with mock.patch.object(ia, "preguntar_ollama", return_value='{"accion": "tarea", "energia": "mucha", "minutos": 9000}'):
+            p = mappy.proponer_uno(self.ctx, item)
+        self.assertEqual((p["energia"], p["minutos"]), ("", 0))
+        with mock.patch.object(ia, "preguntar_ollama", return_value='{"accion": "apunte", "energia": "baja", "minutos": 5}'):
+            p = mappy.proponer_uno(self.ctx, item)
+        self.assertEqual((p["energia"], p["minutos"]), ("", 0))
+        self.assertIn("energia (baja, media o alta", mappy._prompt({"t": "T", "texto": "X"}, HOY, []))
+
     def test_sin_ollama_o_con_basura_se_usan_reglas(self):
         item = {"t": "x", "texto": "comprar pan", "imagen": False}
         with mock.patch.object(ia, "preguntar_ollama", side_effect=ia.MotorApagado("apagado")):
@@ -177,6 +190,16 @@ class TestResolver(Base):
         self.assertEqual(mappy.listar(self.ctx)["items"], [])
         ultimo = registro.leer(self.ctx)[-1]
         self.assertEqual((ultimo["accion"], ultimo["id"], ultimo["eleccion"]), ("mappy", "f:a.txt", "tarea"))
+
+    def test_tarea_con_energia_y_minutos_de_la_propuesta_o_editados(self):
+        self.nota("a.txt", "Preparar la presentación")
+        self.nota("b.txt", "Llamar al banco")
+        with mock.patch.object(ia, "preguntar_ollama", return_value='{"accion": "tarea", "titulo": "T", "energia": "alta", "minutos": 90}'):
+            mappy.proponer(self.ctx)
+        mappy.resolver(self.ctx, "f:a.txt", "tarea")
+        mappy.resolver(self.ctx, "f:b.txt", "tarea", energia="baja", minutos=5)
+        ts = datos.cargar(self.ctx)["tareas"]
+        self.assertEqual([(t["energia"], t["min"]) for t in ts], [("alta", 90), ("baja", 5)])
 
     def test_lo_editado_manda_y_fecha_vacia_es_sin_fecha(self):
         self.nota("a.txt", "Llamar al médico mañana")

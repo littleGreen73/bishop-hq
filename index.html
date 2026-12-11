@@ -2811,7 +2811,8 @@ const MAPPY_ACCIONES = [['tarea','Tarea'],['apunte','Apunte'],['obsidian','A Obs
 const mappyItems = () => sinServidor() ? MAPPY_EJEMPLO : MAPPY.items;
 function mappyNormal(j){
   const prop = p => p&&typeof p==='object' ? {accion:MAPPY_ACCIONES.some(a=>a[0]===p.accion)?p.accion:'apunte', area:AREAS[p.area]?p.area:'personal', titulo:txt(p.titulo),
-    fecha:/^\d{4}-\d{2}-\d{2}$/.test(txt(p.fecha))?p.fecha:'', confianza:Math.max(0,Math.min(100,num(p.confianza))), motivo:txt(p.motivo), origen:txt(p.origen)} : null;
+    fecha:/^\d{4}-\d{2}-\d{2}$/.test(txt(p.fecha))?p.fecha:'', confianza:Math.max(0,Math.min(100,num(p.confianza))), motivo:txt(p.motivo), origen:txt(p.origen),
+    energia:ENERGIAS[p.energia]?p.energia:'', minutos:Math.max(0,Math.min(480,Math.round(num(p.minutos))))} : null;
   MAPPY.activo = j.activo!==false;
   MAPPY.fuentes = lista(j.fuentes).filter(f=>f&&typeof f==='object').map(f=>({id:txt(f.id), n:txt(f.n), ok:!!f.ok, motivo:txt(f.motivo)}));
   MAPPY.items = lista(j.items).filter(x=>x&&typeof x==='object'&&txt(x.id)).map(x=>({id:txt(x.id), origen:txt(x.origen), t:txt(x.t)||'Nota sin título', texto:txt(x.texto), fecha:txt(x.fecha), imagen:!!x.imagen, propuesta:prop(x.propuesta)}));
@@ -2842,6 +2843,9 @@ async function resolverMappy(accion){
   const t=$('#mpt'), a=$('#mpa'), f=$('#mpf');
   const cuerpo={id:it.id, accion, titulo:t?t.value.trim():'', area:a?a.value:'', fecha:f?f.value:''};
   if(accion==='tarea'&&!cuerpo.titulo){ toast('La tarea necesita un título'); if(t) t.focus(); return }
+  if(accion==='tarea'){ const e=$('#mpe'), m=$('#mpm'), min=m&&m.value!==''?Math.round(+m.value):0;
+    if(m&&m.value!==''&&!(min>=1&&min<=480)){ toast('Los minutos van de 1 a 480'); m.focus(); return }
+    if(e&&e.value) cuerpo.energia=e.value; if(min) cuerpo.minutos=min }
   const r=await escribir('/api/mappy/resolver', cuerpo, j=>{ if(j&&j.mappy) mappyNormal(j.mappy) });
   if(r&&r.ok){ toast(txt(r.j&&r.j.resultado)||'Hecho'); render() }
 }
@@ -2860,7 +2864,9 @@ function mappyDetalle(it){
    ${motivo}
    <div class="mpf"><label><span class="eb">Título</span><input id="mpt" class="fld" maxlength="200" value="${esc(titulo)}"></label>
     <label><span class="eb">Área</span><select id="mpa" class="fld">${AV.map(a=>`<option value="${esc(a.id)}"${a.id===area?' selected':''}>${esc(a.n)}</option>`).join('')}</select></label>
-    <label><span class="eb">Fecha</span><input id="mpf" class="fld" type="date" value="${esc(p?p.fecha:'')}"></label></div>
+    <label><span class="eb">Fecha</span><input id="mpf" class="fld" type="date" value="${esc(p?p.fecha:'')}"></label>
+    <label><span class="eb">Energía (si es tarea)</span><select id="mpe" class="fld"><option value="">Sin indicar</option>${Object.keys(ENERGIAS).map(k=>`<option value="${k}"${p&&p.energia===k?' selected':''}>${ENERGIAS[k][0]}</option>`).join('')}</select></label>
+    <label><span class="eb">Minutos (si es tarea)</span><input id="mpm" class="fld" type="number" min="1" max="480" placeholder="25" value="${p&&p.minutos?p.minutos:''}"></label></div>
    <div class="mpa">${MAPPY_ACCIONES.map(([k,n])=>`<button class="btn${k===rec?' pri':''}" data-mappy-accion="${k}">${n}</button>`).join('')}</div>
    <span class="muted sm2">Nada se aplica hasta que eliges. Lo resuelto pasa a Procesadas.</span></div>`;
 }
