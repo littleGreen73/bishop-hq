@@ -212,6 +212,20 @@ function crearServidor(op = {}) {
       if (i >= 0) modelo.notas.splice(i, 1);
       return salida({ borrado: i >= 0 });
     },
+    '/api/capsula': c => {      // como bishop/capsula.py: la carta no vuelve en el modelo hasta que se abre
+      if (typeof c.carta !== 'string' || !c.carta.trim()) throw new ErrorHTTP(400, 'Escribe la carta.');
+      if (c.carta.trim().length > 20000) throw new ErrorHTTP(400, 'Máximo 20000 caracteres.');
+      if (c.reescribir !== undefined && typeof c.reescribir !== 'boolean') throw new ErrorHTTP(400, 'reescribir debe ser verdadero o falso');
+      const hoy = modelo.hoy, abrir = c.abrir === undefined || c.abrir === '' ? `${Number(hoy.slice(5, 7)) === 12 ? Number(hoy.slice(0, 4)) + 1 : hoy.slice(0, 4)}-12-31` : c.abrir;
+      if (typeof abrir !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(abrir)) throw new ErrorHTTP(400, 'La fecha tiene que ser aaaa-mm-dd.');
+      if (abrir <= hoy) throw new ErrorHTTP(400, 'La fecha de apertura tiene que ser posterior a hoy.');
+      const actual = modelo.capsula;
+      if (actual && actual.estado === 'sellada' && c.reescribir !== true) throw new ErrorHTTP(400, 'Ya tienes una cápsula sellada.');
+      srv.carta = c.carta.trim();
+      const nota = `Knowledge-vault/personal/capsula-${abrir.slice(0, 4)}.md`;
+      modelo.capsula = { estado: 'sellada', abrir, escrita: hoy, faltan: Math.round((new Date(abrir + 'T12:00:00') - new Date(hoy + 'T12:00:00')) / 86400000), nota, puede: true };
+      return salida({ capsula: { abrir, nota } });
+    },
     '/api/ollama': c => {
       if (!Array.isArray(c.messages) || !c.messages.length) throw new ErrorHTTP(400, 'messages debe ser una lista');
       return { text: typeof srv.textoIA === 'function' ? srv.textoIA(c) : srv.textoIA };

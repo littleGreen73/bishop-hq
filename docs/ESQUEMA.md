@@ -90,6 +90,7 @@ Lo que la app guarda por su cuenta y no vive en ninguna bóveda. Un ejemplo con 
 | `foco.hist` | Sesiones terminadas: `t`, `ar`, `min` (1 a 240), `fecha` y `h` (el día y la hora **a la que terminó**). `origen` y `chat` solo aparecen si no vino del panel; `avisado` indica que el bot ya la anunció |
 | `foco.activo` | La sesión en marcha, o `null`. `ini` y `fin` con formato `aaaa-mm-ddThh:mm:ss`; `origen` siempre (`panel` o `telegram`) y `chat` si vino de Telegram |
 | `notas` | Apuntes rápidos: `id` (`n` y una marca de tiempo en base 36), `t` (hasta 500), `ar` y `c` (`aaaa-mm-ddThh:mm`) |
+| `capsula` | La cápsula del tiempo, si se ha escrito: `nota` (ruta dentro de la bóveda de conocimiento), `abrir`, `escrita`, `carta` (copia por si la nota desaparece), `objetivos` (las seis áreas al escribirla) y `avisada` (el bot ya avisó de que se abrió). Si está mal formada se trata como no escrita |
 
 Cómo se trata el fichero:
 
@@ -178,6 +179,7 @@ Los cambios sobre datos propios devuelven `{"ok": true, "panel": …}` con el mo
 | `/api/tarea/propia` | `id` y `hecha` | `tarea` |
 | `/api/apunte` | `texto` y, opcional, `area` (`personal`) | `apunte` |
 | `/api/apunte/borrar` | `id` | `borrado`: `true` si existía |
+| `/api/capsula` | `carta` (hasta 20 000 caracteres) y, opcionales, `abrir` (`aaaa-mm-dd`, posterior a hoy y a menos de 10 años; por defecto el 31 de diciembre del año que viene si ya es diciembre, o el de este año) y `reescribir` (`true` para sustituir una cápsula aún sellada) | `capsula`: `abrir` y `nota`. Escribe `personal/capsula-AAAA.md` en la bóveda de conocimiento (con `-2`, `-3`… si ya existe otra nota con ese nombre) y la ficha `capsula` en `estado.json` |
 
 | Ruta | Cuerpo | Respuesta (además de `ok`, `estado` y `panel`) |
 |---|---|---|
@@ -228,6 +230,7 @@ Todo lo que pinta la pantalla principal, ya con la forma que necesita. Se calcul
 | `foco` | `hist_hoy`, `activo`, `min_hoy` y `sesiones_hoy`. `activo` suma `restante` (segundos) y nunca lleva `chat` |
 | `puntuacion` | `total` sobre 100, repartido en `tareas` (8 por cada tarea hecha hoy, hasta 40), `foco` (un punto por cada 3 min, hasta 30), `hab` (4 por hábito, hasta 20) y `ent` (10 si hoy hay entreno) |
 | `semana` | `titulo`, `kpis`, `heat` (actividad histórica en las bóvedas, conservada por compatibilidad), `heat_detail` (112 días con contadores de `trabajo`, `personal`, `tareas`, `entrenos` y minutos de `foco`), `scores`, `tareas_prev`, `foco_prev`, `tareas_ant`, `acum` y `resumen` |
+| `capsula` | `estado` (`sin_escribir`, `sellada` o `abierta`), `abrir`, `escrita`, `faltan` (días), `nota` y `puede` (si existe la bóveda de conocimiento). Solo cuando está `abierta` trae `carta` (el texto de la nota, o la copia de `estado.json` si la nota ya no está) y `entonces` (las metas de las seis áreas al escribirla: `ar`, `n`, `meta` y `prog`) |
 | `stats` | Contadores de `conocimiento` y de la `bandeja`. `hoy` es una aproximación: cuenta las capturas pendientes con fecha de hoy |
 | `fuentes` | `bovedas`, `gmail`, `calendario`, `ollama` y `claude` |
 | `motores` | `[nombre, estado, detalle, color]` de Ollama, Claude, Gmail, el calendario y las bóvedas |
@@ -267,5 +270,7 @@ Opcional y apagado por defecto. El bot pregunta a Telegram («long polling»): n
 | `/ahora` | La siguiente acción y por qué |
 | `/foco [minutos] [texto]` | Empieza una sesión de foco (25 minutos por defecto, de 1 a 240) y avisa en el mismo chat cuando termina. Con otra en marcha, no empieza una segunda |
 | `/foco parar` | Para la sesión y apunta los minutos reales (§2.1) |
+
+El día que se abre la cápsula del tiempo (o en cuanto el bot vuelva a estar en marcha, si ese día estaba apagado), avisa una sola vez a cada chat autorizado. El aviso no lleva la carta, solo la fecha en que se escribió.
 
 Las sesiones que empiezan por aquí llevan `origen: "telegram"` y el `chat` en `estado.json`. Con el bot en marcha el panel no se apaga por inactividad. No lo arranques en dos sitios con el mismo token: Telegram contesta con un 409.

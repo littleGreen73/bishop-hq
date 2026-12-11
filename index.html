@@ -143,7 +143,7 @@ h2{margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em}
 .mt-row{display:flex;align-items:center;gap:12px}
 @media(max-width:760px){.trio-grid,.accent-preview{grid-template-columns:1fr}.config-grid{grid-template-columns:1fr}}
 /* tira de semana */
-.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) auto auto auto;align-items:stretch;gap:4px;padding:5px;min-height:56px;background:var(--card);border:1px solid var(--line2);border-radius:16px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) repeat(var(--wk,3),auto);align-items:stretch;gap:4px;padding:5px;min-height:56px;background:var(--card);border:1px solid var(--line2);border-radius:16px}
 .day{border:0;background:transparent;color:var(--mu);padding:6px 4px 5px;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13.5px;font-weight:500;min-height:44px}
 .day:hover{background:var(--card2);color:var(--fg)}
 .day i{width:4px;height:4px;border-radius:50%;background:transparent}
@@ -373,6 +373,10 @@ h2{margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em}
 .pcard{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;color:var(--fg)}
 .pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-content:start}
 .revgrid{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(280px,1fr);gap:14px;min-height:400px}
+.revr{display:flex;flex-direction:column;gap:14px;min-height:0;overflow-y:auto;scrollbar-width:thin}.revr>.card{flex:none}.revr .check{min-height:30px}
+.capsula{display:flex;flex-direction:column;gap:8px}.capsula textarea{width:100%;min-height:80px;resize:vertical;padding:10px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--bg);font-size:14px;line-height:1.4}
+.capsula .crow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.capsula input[type=date]{padding:6px 8px;border:1px solid var(--line2);border-radius:9px;background:var(--bg);color:var(--fg)}
+.capsula .carta{white-space:pre-wrap;max-height:220px;overflow:auto;margin:0;font:inherit;line-height:1.45}
 .linea{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .pcard:hover{border-color:var(--line2);background:var(--card2)}
 .pcard.stuck{border-color:color-mix(in srgb,var(--warn) 38%,var(--line2))}
@@ -742,6 +746,7 @@ let SEMANA_RESUMEN = {titular:'Buena semana, con dos frenos',   // modelo.semana
   cerrado:['Diseño del panel BISHOP','Motor Python: fase build','Propuesta a 3RG enviada','Script de status de las bóvedas','3 entrenos en modo Volumen'],
   atascado:['Conectar FatSecret a n8n','Propuesta 3RG · parada 9 días'],
   aprendido:['Bases no ve tareas: Dataview para eso','Long polling evita exponer el Mac','Whisper turbo cabe con Qwen 7B en 16 GB']};
+let CAPSULA = null;           // modelo.capsula: estado de la cápsula del tiempo; null = sin servidor (se calcula una sin escribir)
 let SEMANA_TITULO = '';        // modelo.semana.titulo; vacío = se calcula con la fecha
 let SEMANA_KPIS = null;        // modelo.semana.kpis [[etiqueta, valor, nota]]; null = los de ejemplo
 let SEMANA_HEAT = null;        // modelo.semana.heat: actividad histórica en las bóvedas, conservada por compatibilidad
@@ -1624,12 +1629,12 @@ V.inicio = () => {
   const kpi=areaKpi(a), hoy=D.tareas.filter(t=>t.col==='h'||t.col==='v'), pend=hoy.filter(t=>!S.hecho.has(t.id)).length;
   const porResp=sinServidor() ? D.correo.filter(c=>c.m==='r').length : CORREO.no_leidos, B=BANDEJA_STATS, prox=proximoEvento();
   const correoTxt=sinServidor() ? `${porResp} por responder` : CORREO.ok ? `${porResp} sin leer` : 'sin conectar';
-  const gf=graficaFoco(), gt=graficaTareas(), difT=gt.cerradas-TAREAS_SEMANA_ANT;
+  const gf=graficaFoco(), gt=graficaTareas(), difT=gt.cerradas-TAREAS_SEMANA_ANT, chip=capsulaChip();
   return cabecera('Inicio', `<span class="clock" id="clock">${hhmm()}</span><span class="date">${fechaLarga(HOY)}</span>`) +
-  `<div class="week" role="group" aria-label="Semana de hoy">${dias.map((d,i)=>`<button class="day${i===S.dia?' on':''}${d.has?' has':''}" data-dia="${i}" aria-pressed="${i===S.dia}"${d.hoy?' aria-current="date"':''}>${d.n}<i></i></button>`).join('')}
+  `<div class="week" role="group" aria-label="Semana de hoy"${chip?' style="--wk:4"':''}>${dias.map((d,i)=>`<button class="day${i===S.dia?' on':''}${d.has?' has':''}" data-dia="${i}" aria-pressed="${i===S.dia}"${d.hoy?' aria-current="date"':''}>${d.n}<i></i></button>`).join('')}
    <a class="wk" href="#areas" title="Tareas ${sc.tareas} · Foco ${sc.foco} · Hábitos ${sc.hab} · Entreno ${sc.ent}">${anillo(sc.total,30,'var(--ac)',3.5)}<span><b>${sc.total} <small>/ 100</small></b>puntuación de hoy</span></a>
    <a class="wk" href="#correo"><span><b>Correo</b>${correoTxt}</span></a>
-   <a class="wk" href="#proyectos"><span><b>Proyectos</b><span${est?' class="w"':''}>${est} estancado${est===1?'':'s'}</span></span></a></div>
+   <a class="wk" href="#proyectos"><span><b>Proyectos</b><span${est?' class="w"':''}>${est} estancado${est===1?'':'s'}</span></span></a>${chip}</div>
   <section class="band" aria-label="Áreas">
    <button class="side" data-area="-1" aria-label="Área anterior: ${esc(prev.n)}"><span aria-hidden="true">‹</span>${esc(prev.n)}</button>
    <div class="main" style="--c:${ac}"><div class="mt"><span class="eb" style="color:${ac}">${esc(a.tipo)} · ${S.area+1} / ${N}</span><div class="mt-row"><h1>${esc(a.n)}${a.pend?' <span class="tag warn">pendiente</span>':''}</h1><a class="config-home" href="#configuracion" aria-label="Abrir configuración" title="Configuración">${svg(ICON.configuracion,17)}</a></div></div>
@@ -2061,6 +2066,55 @@ V.proyectos = () => {
   <div class="mono muted sm meta1"><span>Repositorio: ${esc(p.repo)}</span><span>Bóveda: ${esc(p.b)}</span><span>Último: ${esc(p.c)} · ${esc(p.hace)}</span></div>`;
 };
 
+/* ====== Cápsula del tiempo ======
+   Una carta para dentro de un año. Se sella y el servidor no la devuelve hasta el día de apertura; ese día sale en Inicio y en Semana
+   junto a las metas de las áreas de entonces y las de ahora. Vive en la bóveda de conocimiento (personal/capsula-AAAA.md). */
+S.capReescribir = false;
+const abrirPorDefecto = () => { const h=fechaDe(HOY); return `${h.getMonth()===11?h.getFullYear()+1:h.getFullYear()}-12-31` };   // como bishop/capsula.py
+function capsulaVista(){
+  if(CAPSULA) return CAPSULA;
+  const abrir=abrirPorDefecto();
+  return {estado:'sin_escribir', abrir, escrita:'', faltan:Math.round((fechaDe(abrir)-fechaDe(HOY))/864e5), nota:'', puede:true, carta:'', entonces:[]};
+}
+const fechaDMA = k => { if(!k) return '—'; const d=fechaDe(k); return `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}` };
+function capsulaChip(){
+  const c=capsulaVista();
+  if(c.estado==='abierta') return `<a class="wk" href="#revision" data-capsula-chip><span><b>Cápsula</b><span class="w">ya se puede abrir</span></span></a>`;
+  if(c.estado==='sin_escribir'&&c.puede) return `<a class="wk" href="#revision" data-capsula-chip><span><b>Cápsula</b>escríbela para ${fechaDe(c.abrir).getFullYear()}</span></a>`;
+  return '';
+}
+function capsulaHTML(){
+  const c=capsulaVista(), escribiendo=c.estado!=='sellada'||S.capReescribir;
+  let cuerpo;
+  if(c.estado==='abierta'&&!S.capReescribir){
+    const ahora=Object.fromEntries(AV.map(a=>[a.id,a]));
+    cuerpo=`<span class="eb" style="color:var(--ac)">Escrita el ${esc(fechaDMA(c.escrita))} · abierta el ${esc(fechaDMA(c.abrir))}</span>
+     <pre class="carta" data-capsula-carta>${esc(c.carta)||'<span class="muted">La nota está vacía.</span>'}</pre>
+     ${c.entonces.length?`<h3 class="eb">Metas de entonces → ahora</h3>${c.entonces.map(o=>{ const a=ahora[o.ar]; return `<div class="row"><span><b>${esc(o.n||areaN(o.ar))}</b> · ${esc(o.meta)} (${o.prog} %)${a?` <span class="muted">→ ${esc(a.meta)} (${a.prog} %)</span>`:''}</span></div>` }).join('')}`:''}
+     <div class="crow"><button class="btn" data-act="capsula-nueva">Escribir la siguiente</button>${c.nota?`<span class="mono muted sm">${esc(c.nota)}</span>`:''}</div>`;
+  } else if(!escribiendo){
+    cuerpo=`<span><b>Sellada</b> el ${esc(fechaDMA(c.escrita))}. Se abre el <b>${esc(fechaDMA(c.abrir))}</b>: ${c.faltan===1?'falta 1 día':`faltan ${c.faltan} días`}.</span>
+     <span class="muted sm2">Hasta entonces no se enseña. Ese día te avisa el bot de Telegram.</span>
+     <div class="crow"><button class="btn" data-act="capsula-reescribir">Reescribir</button>${c.nota?`<span class="mono muted sm">${esc(c.nota)}</span>`:''}</div>`;
+  } else if(!c.puede){
+    cuerpo='<span class="muted">Para escribirla hace falta la bóveda de conocimiento: revisa «conocimiento» en Configuración.</span>';
+  } else {
+    const aviso = c.estado==='sellada' ? '<span class="config-alert" role="note">Sustituye a la carta sellada, que no se puede leer antes de tiempo.</span>' : '';
+    cuerpo=`<span class="muted sm2">Una carta para ti dentro de un año. Se guarda con las metas de hoy y no se vuelve a ver hasta el día que elijas.</span>${aviso}
+     <label class="vhid" for="cap">Carta de la cápsula del tiempo</label><textarea id="cap" maxlength="20000" placeholder="Querido yo de dentro de un año…"></textarea>
+     <div class="crow"><label class="muted sm" for="capabre">Se abre el</label><input type="date" id="capabre" value="${esc(c.estado==='abierta'?abrirPorDefecto():c.abrir)}" min="${esc(sumaDias(HOY,1))}">
+      <button class="btn pri" data-act="capsula-sellar">Sellar la cápsula</button>${S.capReescribir?'<button class="btn" data-act="capsula-cancelar">Cancelar</button>':''}</div>`;
+  }
+  return `<section class="card capsula" aria-label="Cápsula del tiempo"><h2>Cápsula del tiempo</h2>${cuerpo}</section>`;
+}
+async function sellarCapsula(){
+  const t=$('#cap'), f=$('#capabre'), carta=t?t.value.trim():'', abrir=f&&f.value?f.value:undefined;
+  if(!carta){ toast('Escribe la carta antes de sellarla'); if(t) t.focus(); return }
+  const reescribir = capsulaVista().estado==='sellada';
+  const r = await escribir('/api/capsula', {carta, ...(abrir?{abrir}:{}), ...(reescribir?{reescribir:true}:{})});
+  if(r&&r.ok){ S.capReescribir=false; const c=$('#cap'); if(c) c.value=''; toast('Cápsula sellada hasta el '+fechaDMA(r.j&&r.j.capsula&&r.j.capsula.abrir||abrir||capsulaVista().abrir)); render() }
+}
+
 /* ====== Revisión semanal ====== */
 S.plan = new Set();
 const PLAN = ['Vaciar la bandeja CG','Revisar el calendario de la semana que viene','Elegir las 3 prioridades','Mover o pausar los proyectos estancados','Revisar lo que espera en Decidir','Planificar entrenos y horas de estudio'];   // lista de apoyo local: no se guarda en ningún sitio
@@ -2099,8 +2153,9 @@ V.revision = () => {
    ${lst('Aprendido','var(--estudio)',R.aprendido)}
   </section>
   </div>
-  <section class="card col sc"><h2>Planificar la semana que viene</h2>${PLAN.map((t,i)=>`<label class="check${S.plan.has(i)?' done':''}"><input type="checkbox" data-plan="${i}"${S.plan.has(i)?' checked':''}><span>${esc(t)}</span></label>`).join('')}
-   <span class="muted sm2">${S.plan.size} de ${PLAN.length} hechos${real?' · lista de apoyo: no se guarda':''}</span></section></div>`;
+  <div class="revr"><section class="card col sc"><h2>Planificar la semana que viene</h2>${PLAN.map((t,i)=>`<label class="check${S.plan.has(i)?' done':''}"><input type="checkbox" data-plan="${i}"${S.plan.has(i)?' checked':''}><span>${esc(t)}</span></label>`).join('')}
+   <span class="muted sm2">${S.plan.size} de ${PLAN.length} hechos${real?' · lista de apoyo: no se guarda':''}</span></section>
+  ${capsulaHTML()}</div></div>`;
 };
 
 /* ====== Notas y mapa mental ====== */
@@ -2416,6 +2471,9 @@ function aplicarModelo(m, forzar, t){
   if(S.proy && !PROY.some(p=>p.id===S.proy)) S.proy=null;
   const s = m.semana && typeof m.semana==='object' ? m.semana : {}, ac = s.acum && typeof s.acum==='object' ? s.acum : {}, rs = s.resumen && typeof s.resumen==='object' ? s.resumen : {};
   SEMANA_TITULO = txt(s.titulo);
+  const cp = m.capsula && typeof m.capsula==='object' ? m.capsula : null;
+  CAPSULA = cp && ['sin_escribir','sellada','abierta'].includes(cp.estado) ? {estado:cp.estado, abrir:/^\d{4}-\d{2}-\d{2}$/.test(txt(cp.abrir))?txt(cp.abrir):'', escrita:txt(cp.escrita), faltan:Math.max(0,Math.round(num(cp.faltan))), nota:txt(cp.nota), puede:cp.puede!==false,
+    carta:txt(cp.carta), entonces:lista(cp.entonces).filter(o=>o&&typeof o==='object').map(o=>({ar:txt(o.ar), n:txt(o.n), meta:txt(o.meta), prog:Math.max(0,Math.min(100,Math.round(num(o.prog))))}))} : null;
   SEMANA_KPIS = lista(s.kpis).length ? lista(s.kpis).filter(Array.isArray).map(x=>[txt(x[0]), txt(x[1]), txt(x[2])]) : null;
   SEMANA_HEAT = lista(s.heat).length ? lista(s.heat).map(n=>Math.max(0,Math.min(4,Math.round(num(n))))) : null;
   const heatDetalle=lista(s.heat_detail);
@@ -2587,7 +2645,7 @@ function ir(v){
   try{ if(location.hash!=='#'+v) history.replaceState(null,'','#'+v) }catch(e){}
   render(); try{ scrollTo(0,0) }catch(e){}
 }
-const BORRADORES = ['p','nt','qn','tn','tdue','tmin','tar'];      // campos de texto cuyo contenido sobrevive a un repintado de la misma vista
+const BORRADORES = ['p','nt','qn','tn','tdue','tmin','tar','cap','capabre'];      // campos de texto cuyo contenido sobrevive a un repintado de la misma vista
 const claveFoco = el => [el.id||'', el.tagName||'', (el.getAttribute&&el.getAttribute('href'))||'', JSON.stringify(el.dataset||{})].join('|');
 function restaurarFoco(clave){
   for(const el of document.querySelectorAll('#app button,#app a,#app input,#app textarea,#app select,#app [role="button"],#dock a,#dock button')) if(claveFoco(el)===clave){ try{ el.focus({preventScroll:true}) }catch(e){} break }
@@ -2690,6 +2748,9 @@ document.addEventListener('click',e=>{
   else if(d.act==='telegram') sinServidor() ? toast('Datos de ejemplo: no se envía nada a Telegram') : aunNo();
   else if(d.act==='voz') sinServidor() ? toast('Datos de ejemplo: el dictado no está disponible') : aunNo();
   else if(d.act==='nueva') nuevaTarea();
+  else if(d.act==='capsula-sellar') sellarCapsula();
+  else if(d.act==='capsula-reescribir'||d.act==='capsula-nueva'){ S.capReescribir=true; render(); const t=$('#cap'); if(t) t.focus() }
+  else if(d.act==='capsula-cancelar'){ S.capReescribir=false; render() }
   else if(d.act==='compilar') sinServidor() ? toast('Datos de ejemplo: no se compila nada al wiki') : aunNo();
   else if(d.act==='guardarnota') capturarNota();
   else if(d.act==='qnmapa') capturaRapida();
