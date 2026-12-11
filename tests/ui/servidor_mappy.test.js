@@ -38,6 +38,24 @@ test('resolver manda lo editado, saca la nota y la tarea llega al panel', async 
   assert.deepEqual(sinErrores(a), []);
 });
 
+test('una tarea lleva la energía y los minutos elegidos', async () => {
+  const a = await abrir();
+  a.ir('mappy');
+  await a.asentar();
+  a.cambiar('#mpe', 'alta');
+  a.escribir('#mpm', '600');
+  a.click('[data-mappy-accion="tarea"]');
+  await a.asentar();
+  assert.equal(a.servidor.de('/api/mappy/resolver', 'POST').length, 0);
+  assert.match(toast(a), /de 1 a 480/);
+  a.escribir('#mpm', '45');
+  a.click('[data-mappy-accion="tarea"]');
+  await a.asentar();
+  const [l] = a.servidor.de('/api/mappy/resolver', 'POST');
+  assert.equal(l.cuerpo.energia, 'alta');
+  assert.equal(l.cuerpo.minutos, 45);
+});
+
 test('elegir otra nota cambia el detalle; un error del servidor se ve', async () => {
   const a = await abrir();
   a.servidor.fallar('/api/mappy', { status: 500, error: 'Notas de Apple: sin permiso' }, 1);

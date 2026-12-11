@@ -233,7 +233,7 @@ def proponer_por_reglas(item, hoy):
     else:
         accion, motivo = "apunte", "es una idea corta"
     return {"accion": accion, "area": area, "titulo": item["t"][:200], "fecha": fecha, "proyecto": "", "confianza": 40,
-            "motivo": motivo, "origen": "reglas"}
+            "motivo": motivo, "origen": "reglas", "energia": "", "minutos": 0}
 
 
 def _validar(p, item, hoy):
@@ -253,14 +253,20 @@ def _validar(p, item, hoy):
         fecha = ""
     c = p.get("confianza")
     c = int(c) if isinstance(c, (int, float)) and not isinstance(c, bool) and 0 <= c <= 100 else 50
+    m = p.get("minutos")
+    m = int(m) if isinstance(m, (int, float)) and not isinstance(m, bool) and 1 <= m <= datos.TAREA_MAX else 0
     return {"accion": accion, "area": area, "titulo": titulo, "fecha": fecha, "proyecto": " ".join(str(p.get("proyecto") or "").split())[:80],
-            "confianza": c, "motivo": " ".join(str(p.get("motivo") or "").split())[:200], "origen": "ollama"}
+            "confianza": c, "motivo": " ".join(str(p.get("motivo") or "").split())[:200], "origen": "ollama",
+            "energia": p.get("energia") if p.get("energia") in datos.ENERGIAS and accion == "tarea" else "",
+            "minutos": m if accion == "tarea" else 0}
 
 
 def _prompt(item, hoy, proyectos):
     return ("Ordena esta nota capturada en el móvil. Responde SOLO con un objeto JSON con las claves: "
             "accion (tarea, apunte, obsidian o archivar), area (%s), titulo (corto, en español), fecha (aaaa-mm-dd o vacío; "
-            "nunca adivines: si no está clara, vacío), proyecto (uno de: %s; o vacío), confianza (0 a 100) y motivo (una frase).\n"
+            "nunca adivines: si no está clara, vacío), proyecto (uno de: %s; o vacío), confianza (0 a 100), motivo (una frase) y, si es "
+            "tarea, energia (baja, media o alta: lo que pide hacerla; vacío si no se sabe) y minutos (lo que se tarda, de 1 a 480; 0 si "
+            "no se sabe).\n"
             "Hoy es %s. «tarea» si hay algo que hacer; «apunte» si es una idea corta; «obsidian» si es conocimiento para guardar "
             "(enlace, resumen, referencia); «archivar» si no sirve.\n\nTítulo: %s\nTexto:\n%s"
             % (", ".join(datos.AREAS), ", ".join(proyectos) or "ninguno", hoy.isoformat(), item["t"], item["texto"][:3000]))
@@ -270,7 +276,8 @@ def _prompt_foto(hoy, proyectos):
     return ("Esta foto es una nota capturada en el móvil (una página de agenda, una pizarra, una captura de pantalla…). "
             "Responde SOLO con un objeto JSON con las claves: texto (lo que pone, transcrito tal cual; vacío si no hay texto), "
             "accion (tarea, apunte, obsidian o archivar), area (%s), titulo (corto, en español), fecha (aaaa-mm-dd o vacío; nunca "
-            "adivines), proyecto (uno de: %s; o vacío), confianza (0 a 100) y motivo (una frase). Hoy es %s."
+            "adivines), proyecto (uno de: %s; o vacío), confianza (0 a 100), motivo (una frase) y, si es tarea, energia (baja, media o "
+            "alta; vacío si no se sabe) y minutos (de 1 a 480; 0 si no se sabe). Hoy es %s."
             % (", ".join(datos.AREAS), ", ".join(proyectos) or "ninguno", hoy.isoformat()))
 
 
@@ -386,7 +393,7 @@ def _a_conocimiento(ctx, item, titulo):
     return "%s/raw/inbox/%s" % (ctx.conf["conocimiento"], p.name)
 
 
-def resolver(ctx, nid, accion, titulo=None, area=None, fecha=None):
+def resolver(ctx, nid, accion, titulo=None, area=None, fecha=None, energia=None, minutos=None):
     """Aplica lo que eliges para una nota y la saca de la bandeja. Devuelve el texto del resultado."""
     if not isinstance(nid, str) or not nid:
         raise ValueError("Falta el identificador de la nota.")
@@ -404,7 +411,9 @@ def resolver(ctx, nid, accion, titulo=None, area=None, fecha=None):
     area = area if area is not None else prop.get("area")
     fecha = (fecha if fecha is not None else prop.get("fecha")) or None      # "" = sin fecha, aunque la propuesta tuviera
     if accion == "tarea":
-        hecho = datos.tarea_nueva(ctx, t[:datos.MAX_TEXTO], area, None, fecha, origen="Mappy")
+        en = (energia if energia is not None else prop.get("energia")) or None
+        mi = minutos if minutos is not None else (prop.get("minutos") or None)
+        hecho = datos.tarea_nueva(ctx, t[:datos.MAX_TEXTO], area, mi, fecha, origen="Mappy", energia=en)
         resultado = "tarea: %s" % hecho["x"]
     elif accion == "apunte":
         texto = t if not item["texto"] or item["texto"].startswith(t) else "%s · %s" % (t, item["texto"])

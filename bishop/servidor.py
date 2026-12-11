@@ -374,10 +374,11 @@ def _p_mappy_proponer(ctx, d):
 
 
 def _p_mappy_resolver(ctx, d):
-    for nombre in ("titulo", "area", "fecha"):
+    for nombre in ("titulo", "area", "fecha", "energia"):
         if d.get(nombre) is not None and not isinstance(d.get(nombre), str):
             raise ErrorHTTP(400, "%s debe ser un texto" % nombre)
-    r = mappy.resolver(ctx, _texto(d, "id"), _texto(d, "accion"), d.get("titulo"), d.get("area") or None, d.get("fecha"))
+    r = mappy.resolver(ctx, _texto(d, "id"), _texto(d, "accion"), d.get("titulo"), d.get("area") or None, d.get("fecha"),
+                       d.get("energia"), d.get("minutos"))
     return _propio(ctx, resultado=r, mappy=mappy.listar(ctx))
 
 
