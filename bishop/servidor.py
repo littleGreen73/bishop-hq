@@ -197,6 +197,15 @@ def _p_habito(ctx, d):
     return _propio(ctx, habito=datos.habito_marcar(ctx, _campo(d, "id"), _logico(d, "hecho")))
 
 
+def _p_bloque_nuevo(ctx, d):
+    return _propio(ctx, bloque=datos.bloque_nuevo(ctx, d.get("fecha"), d.get("ini"), d.get("minutos"), d.get("texto"),
+                                                  d.get("area"), d.get("tarea")))
+
+
+def _p_bloque_borrar(ctx, d):
+    return _propio(ctx, bloque=datos.bloque_borrar(ctx, d.get("id")))
+
+
 def _p_equilibrio(ctx, d):
     return _propio(ctx, equilibrio=datos.equilibrio_guardar(ctx, d.get("puntos")))
 
@@ -334,7 +343,7 @@ POSTS = {"/api/tarea": _p_tarea, "/api/decidir": _p_decidir, "/api/compilar": _p
          "/api/foco": _p_foco, "/api/habito": _p_habito, "/api/habito/nuevo": _p_habito_nuevo, "/api/habito/borrar": _p_habito_borrar,
          "/api/area/objetivos": _p_area_objetivos, "/api/area/objetivo": _p_objetivo, "/api/tarea/nueva": _p_tarea_nueva,
          "/api/tarea/propia": _p_tarea_propia, "/api/tarea/prioridad": _p_tarea_prioridad, "/api/apunte": _p_apunte, "/api/apunte/borrar": _p_apunte_borrar,
-         "/api/capsula": _p_capsula, "/api/semana/foco": _p_foco_semana, "/api/semana/equilibrio": _p_equilibrio, "/api/mappy/proponer": _p_mappy_proponer, "/api/mappy/resolver": _p_mappy_resolver,
+         "/api/capsula": _p_capsula, "/api/semana/foco": _p_foco_semana, "/api/semana/equilibrio": _p_equilibrio, "/api/bloque/nuevo": _p_bloque_nuevo, "/api/bloque/borrar": _p_bloque_borrar, "/api/mappy/proponer": _p_mappy_proponer, "/api/mappy/resolver": _p_mappy_resolver,
          "/api/boveda/preparar": _p_boveda_preparar, "/api/boveda/crear": _p_boveda_crear,
          "/api/chats/recoger": _p_chats_recoger,
          "/api/ollama": _p_ollama, "/api/music": _p_music, "/api/claude": _p_claude, "/api/ia": _p_ia,

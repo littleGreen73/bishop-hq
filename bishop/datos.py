@@ -691,6 +691,89 @@ def equilibrio_guardar(ctx, puntos):
     return actualizar(ctx, cambiar)
 
 
+# ---------------------------------------------------------------- bloques de tiempo (vista Día; solo en estado.json, nunca en un calendario)
+
+MAX_BLOQUES, DIAS_BLOQUES = 500, 60
+
+
+def _min_de(hhmm):
+    return int(hhmm[:2]) * 60 + int(hhmm[3:])
+
+
+def _hhmm(m):
+    return "%02d:%02d" % divmod(m, 60)
+
+
+def _bloques(v, hoy=None):
+    out, vistos = [], set()
+    for b in v if isinstance(v, list) else []:
+        if not isinstance(b, dict):
+            continue
+        f, ini, fin = _fecha(b.get("fecha")), b.get("ini"), b.get("fin")
+        texto = _texto(b.get("texto"), MAX_TEXTO)
+        if not (f and texto and isinstance(ini, str) and isinstance(fin, str) and RE_HORA.match(ini) and RE_HORA.match(fin)
+                and ini < fin and isinstance(b.get("id"), str) and b["id"] not in vistos):
+            continue
+        if hoy is not None and f < (hoy - timedelta(days=DIAS_BLOQUES)).isoformat():
+            continue
+        vistos.add(b["id"])
+        x = {"id": b["id"], "fecha": f, "ini": ini, "fin": fin, "texto": texto, "ar": _en(b.get("ar"), AREAS, "personal")}
+        if isinstance(b.get("tarea"), str) and b["tarea"]:
+            x["tarea"] = b["tarea"][:120]
+        out.append(x)
+    out.sort(key=lambda x: (x["fecha"], x["ini"]))
+    return out[-MAX_BLOQUES:]
+
+
+def bloques(d, ahora):
+    """{lista: bloques de ayer a 13 días vista, activo: el que está en curso ahora (con «restante» en segundos) o None}."""
+    hoy = ahora.date()
+    desde, hasta = (hoy - timedelta(days=1)).isoformat(), (hoy + timedelta(days=13)).isoformat()
+    lista = [b for b in _bloques(d.get("bloques")) if desde <= b["fecha"] <= hasta]
+    ya = ahora.hour * 60 + ahora.minute
+    activo = next((dict(b) for b in lista if b["fecha"] == hoy.isoformat() and _min_de(b["ini"]) <= ya < _min_de(b["fin"])), None)
+    if activo:
+        activo["restante"] = (_min_de(activo["fin"]) - ya) * 60 - ahora.second
+    return {"lista": lista, "activo": activo}
+
+
+def bloque_nuevo(ctx, fecha, ini, minutos, texto, area=None, tarea=None):
+    """Reserva una franja para una tarea. Solo se guarda aquí: no toca ningún calendario."""
+    f = _pedir_fecha(fecha)
+    if not f:
+        raise ValueError("Falta la fecha.")
+    if not isinstance(ini, str) or not RE_HORA.match(ini):
+        raise ValueError("La hora tiene que ser hh:mm.")
+    m = _pedir_minutos(minutos, 30, 240)
+    if _min_de(ini) + m > 24 * 60:
+        raise ValueError("El bloque no puede pasar de medianoche.")
+    t = _pedir_texto(texto, MAX_TEXTO, "qué vas a hacer")
+    ar = _pedir_area(area, "personal")
+    fin = _hhmm(_min_de(ini) + m)
+
+    def cambiar(d):
+        lista = _bloques(d.get("bloques"), ctx.hoy())
+        if any(b["fecha"] == f and b["ini"] < fin and ini < b["fin"] for b in lista):
+            raise ValueError("Ya hay un bloque en esa franja.")
+        b = {"id": _id_nuevo("b-", {x["id"] for x in lista}, ctx.ahora()), "fecha": f, "ini": ini, "fin": fin, "texto": t, "ar": ar}
+        if isinstance(tarea, str) and tarea:
+            b["tarea"] = tarea[:120]
+        lista.append(b)
+        d["bloques"] = _bloques(lista)
+        return b
+    return actualizar(ctx, cambiar)
+
+
+def bloque_borrar(ctx, bid):
+    def cambiar(d):
+        lista = _bloques(d.get("bloques"))
+        if not isinstance(bid, str) or not any(b["id"] == bid for b in lista):
+            raise ValueError("Ese bloque no existe.")
+        d["bloques"] = [b for b in lista if b["id"] != bid]
+        return {"id": bid}
+    return actualizar(ctx, cambiar)
+
+
 # ---------------------------------------------------------------- tareas propias (las que no están en ninguna nota)
 
 def tarea_nueva(ctx, texto, area=None, minutos=None, due=None, origen=None, voz=False, prioridad=None):

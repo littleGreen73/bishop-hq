@@ -436,6 +436,14 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line2);border-
 .ruedac{display:flex;flex-direction:column;gap:8px}.rbody{display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;align-items:center}.rueda{width:170px;height:158px}
 .rsels{display:flex;flex-direction:column;gap:4px}.rsel{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}.rsel .fld{width:64px;padding:3px 6px;font-size:12.5px}
 .rhist{display:flex;align-items:flex-end;gap:3px;height:26px}.rhist>span:not(.mono){flex:1;height:100%;display:flex;align-items:flex-end}.rhist i{display:block;width:100%;background:var(--ac);opacity:.6;border-radius:2px}
+.dia{display:grid;grid-template-columns:260px minmax(0,1fr);gap:12px;min-height:0}.dtareas{gap:6px}.dtareas #bmin{width:130px}
+.dtk{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:6px 8px;color:var(--fg);font-size:13px;cursor:grab}.dtk.on{border-color:var(--ac)}
+.dline{display:grid;grid-template-columns:44px minmax(0,1fr);grid-template-rows:repeat(var(--filas),minmax(16px,1fr));padding:8px 12px;min-height:0;position:relative}
+.dh{grid-column:1;font-size:11px;color:var(--mu);align-self:start;transform:translateY(-6px)}
+.dfr{grid-column:2;border:0;border-top:1px solid var(--line);background:transparent;margin:0;padding:0;min-height:0;cursor:pointer}.dfr:hover,.dfr.over{background:var(--card2)}
+.devt{grid-column:2;justify-self:end;align-self:start;z-index:1;pointer-events:none;font-size:11.5px;color:var(--mu);border-left:2px solid var(--c);padding:1px 6px;margin-top:2px}
+.blq{grid-column:2;z-index:2;margin:1px 90px 1px 2px;border-radius:8px;background:color-mix(in srgb,var(--c) 22%,var(--card));border-left:3px solid var(--c);padding:3px 8px;display:flex;gap:8px;align-items:flex-start;font-size:12.5px;overflow:hidden;min-height:0}.blq b{flex:1;font-weight:500;overflow:hidden;text-overflow:ellipsis}
+.bloqfoco{margin-bottom:6px}.dockbq{font-size:12px;white-space:nowrap}
 .lnk{background:none;border:0;padding:0;color:var(--mu);cursor:pointer;text-align:left;font:inherit}.lnk:hover{color:var(--fg)}
 .obj{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 8px;align-items:center;font-size:13px}.obj .ot{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .obj .obar{grid-column:1/-1;height:4px;border-radius:2px;background:var(--line2);overflow:hidden}.obj .obar i{display:block;height:100%}
@@ -775,6 +783,7 @@ let SEMANA_RESUMEN = {titular:'Buena semana, con dos frenos',   // modelo.semana
   atascado:['Conectar FatSecret a n8n','Propuesta 3RG · parada 9 días'],
   aprendido:['Bases no ve tareas: Dataview para eso','Long polling evita exponer el Mac','Whisper turbo cabe con Qwen 7B en 16 GB']};
 let EQUI = {semana:'', actual:{trabajo:7,cliente:6,salud:8,estudio:5,personal:6}, anterior:{trabajo:6,cliente:6,salud:6,estudio:7,personal:5}, historico:[{semana:'2026-W48',media:5.8},{semana:'2026-W49',media:6},{semana:'2026-W50',media:6.4}], areas:['trabajo','cliente','salud','estudio','personal']};   // modelo.equilibrio; esto, solo de ejemplo
+let BLOQ = [{id:'b-ej1', fecha:HOY, ini:'09:00', fin:'10:30', texto:'Test de paridad PS vs Python', ar:'trabajo'},{id:'b-ej2', fecha:HOY, ini:'18:00', fin:'19:00', texto:'Entreno · pierna', ar:'salud'}];   // modelo.bloques.lista; esto, solo de ejemplo
 let FOCO_SEMANA = {semana:'', items:['Cerrar la Fase 2 de BISHOP','Entrenar 4 días'], anterior:[]};      // modelo.foco_semana; esto, solo de ejemplo
 let CAPSULA = null;           // modelo.capsula: estado de la cápsula del tiempo; null = sin servidor (se calcula una sin escribir)
 let SEMANA_TITULO = '';        // modelo.semana.titulo; vacío = se calcula con la fecha
@@ -1258,8 +1267,9 @@ function dock(cur){
     return `<a href="#${v}" data-grupo="${g.id}" aria-label="${g.nombre}" title="${g.nombre}"${activo===g?' aria-current="page"':''}>${svg(g.icono)}<span class="dock-label">${g.nombre}</span>${b?`<span class="dock-badge${w?' warn':''}">${b}</span>`:''}</a>` };
   const a = F.activa;
   const cap = (v,txt,extra='') => `<a href="#${v}" ${v===cur?'aria-current="page"':''}${extra}>${svg(ICON[v])}${txt}</a>`;
-  const reloj = a ? `<span class="vhid">Foco </span><span id="dockfoco" class="mono">${mmss(F.restante)}</span>` : 'Foco';
-  const titulo = a ? `Foco en marcha${a.origen==='telegram'?' (desde Telegram)':''} · ${esc(a.t)}` : 'Foco (pomodoro)';
+  const bq = a ? null : bloqueActivo();
+  const reloj = a ? `<span class="vhid">Foco </span><span id="dockfoco" class="mono">${mmss(F.restante)}</span>` : bq ? `<span class="dockbq" data-dock-bloque>${esc(recortar(bq.texto,12))}<span class="mono"> ${bq.queda}′</span></span>` : 'Foco';
+  const titulo = a ? `Foco en marcha${a.origen==='telegram'?' (desde Telegram)':''} · ${esc(a.t)}` : bq ? `Bloque en curso: ${esc(bq.texto)} · quedan ${bq.queda} min` : 'Foco (pomodoro)';
   const centro = `<div class="now" role="group" aria-label="Foco">${cap('foco',reloj,` title="${titulo}"`)}</div>`;
   $('#dock').innerHTML = [item(GRUPOS_DOCK[0]),item(GRUPOS_DOCK[1]),item(GRUPOS_DOCK[2]),`<span class="vsep"></span>`,centro,`<span class="vsep"></span>`,item(GRUPOS_DOCK[3]),item(GRUPOS_DOCK[4]),`<span class="vsep"></span>`,`<a href="#musica" role="button" data-act="musica" aria-pressed="${M.abierto}" ${M.abierto?'aria-current="page"':''}>${M.suena?'<span class="eq"><i></i><i></i><i></i></span>':svg(ICON.musica)}<span class="dock-label">Música</span></a>`,item(GRUPOS_DOCK[5])].join('');
 }
@@ -1764,6 +1774,7 @@ V.foco = () => {
     <span class="eb" style="color:var(--ac)">${a?`En marcha · sesión ${F.hist.length+1} de hoy${tele?' · desde Telegram':''}`:`Listo para empezar · ${F.minutos} min`}</span>
     <div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" style="stroke:var(--line2)"/><circle id="fring" cx="50" cy="50" r="46" style="stroke:var(--ac);stroke-linecap:round;stroke-dasharray:${c};stroke-dashoffset:${c*(1-prog)};transition:stroke-dashoffset 1s linear"/></svg>
      <div class="t"><b id="ftime">${mmss(F.restante)}</b></div></div>
+    ${!a&&bloqueActivo()?(b=>`<button class="btn sm bloqfoco" data-act="bloque-foco">Bloque en curso hasta las ${b.fin}: ${esc(recortar(b.texto,40))} · empezar ${Math.min(240,b.queda)} min</button>`)(bloqueActivo()):''}
     <div class="ftask"><b>${a?esc(a.t):tk?esc(tk.x):'Sesión libre'}</b><span class="muted sm2">${sub}</span></div>
     <div class="acts">
      ${a?`<button class="btn pri" data-foco="terminar">Terminar</button><button class="btn" data-foco="descartar">Descartar</button>`:`<button class="btn pri" data-foco="empezar">Empezar</button>`}</div>
@@ -2090,6 +2101,51 @@ let EV = {      // eventos por día {'aaaa-mm-dd': [[título, hora | 'tarea' | '
 const irAHoy = () => { S.cal.y=+HOY.slice(0,4); S.cal.m=+HOY.slice(5,7)-1; S.cal.sel=HOY };
 S.cal = { y:0, m:0, sel:HOY, modo:'Mes' }; irAHoy();
 const ev = (k,lim) => (EV[k]||[]).slice(0,lim??9).map(([t,h,a])=>`<span class="ev"><span class="dot" style="background:${colorArea(a)}"></span><span>${esc(t)}</span></span>`).join('');
+/* Vista Día con bloques: una tarea en una franja crea un bloque (solo en estado.json, nunca en el calendario) */
+const DIA_INI = 7, DIA_FIN = 23;          // franjas de 30 min de 07:00 a 23:00
+S.diaTarea = null;
+const minDe = h => +h.slice(0,2)*60 + +h.slice(3,5);
+const horaDe = m => `${pad(Math.floor(m/60))}:${pad(m%60)}`;
+function bloqueActivo(){
+  const d=new Date(), k=kdate(d), ya=d.getHours()*60+d.getMinutes();
+  const b=BLOQ.find(x=>x.fecha===k&&minDe(x.ini)<=ya&&ya<minDe(x.fin));
+  return b ? {...b, queda:minDe(b.fin)-ya} : null;
+}
+function diaHTML(k){
+  const filas=(DIA_FIN-DIA_INI)*2, fila=h=>Math.max(1,Math.min(filas+1,Math.round((minDe(h)-DIA_INI*60)/30)+1));
+  const tareas=candidatas().concat(D.tareas.filter(t=>t.col==='s'&&!t.ro&&!S.hecho.has(t.id))).slice(0,12);
+  const sel=S.diaTarea&&tareas.find(t=>t.id===S.diaTarea);
+  const franjas=[...Array(filas)].map((_,i)=>{ const h=horaDe(DIA_INI*60+i*30);
+    return `${i%2?'':`<span class="dh mono" style="grid-row:${i+1}">${h}</span>`}<button class="dfr" style="grid-row:${i+1}" data-franja="${h}" aria-label="Franja de las ${h}"></button>` }).join('');
+  const eventos=(EV[k]||[]).filter(e=>/^\d{2}:\d{2}$/.test(e[1])&&minDe(e[1])>=DIA_INI*60&&minDe(e[1])<DIA_FIN*60)
+    .map(([t,h,a])=>`<span class="devt" style="grid-row:${fila(h)}/span 2;--c:${colorArea(a)}"><span class="mono">${esc(h)}</span> ${esc(t)}</span>`).join('');
+  const bloques=BLOQ.filter(b=>b.fecha===k).map(b=>`<div class="blq" data-bloque="${esc(b.id)}" style="grid-row:${fila(b.ini)}/${fila(b.fin)};--c:${colorArea(b.ar)}"><span class="mono xs">${b.ini}–${b.fin}</span><b>${esc(b.texto)}</b><button class="lnk xs" data-bloquedel="${esc(b.id)}" aria-label="Quitar el bloque ${esc(b.texto)}">×</button></div>`).join('');
+  return `<div class="dia grow"><div class="card col dtareas sc"><span class="eb">Tareas</span>
+    <span class="muted sm">${sel?`Elige la franja para «${esc(recortar(sel.x,40))}»`:'Arrastra una tarea a una franja, o pulsa la tarea y luego la franja.'}</span>
+    ${tareas.map(t=>`<button class="dtk${S.diaTarea===t.id?' on':''}" draggable="true" data-diatarea="${esc(t.id)}" aria-pressed="${S.diaTarea===t.id}"><span class="dot" style="background:${colorArea(t.ar)}"></span><span>${esc(t.x)}</span><span class="mono muted xs">${t.min} min</span></button>`).join('') || '<span class="muted sm">Nada pendiente</span>'}
+    <label class="rsel"><span class="sm">Duración</span><select class="fld" id="bmin" aria-label="Duración del bloque">${[15,30,45,60,90,120].map(v=>`<option value="${v}"${v===(S.bmin||0)?' selected':''}>${v} min</option>`).join('')}<option value=""${S.bmin?'':' selected'}>la de la tarea</option></select></label>
+    <span class="muted xs">Los bloques solo se guardan en BISHOP: no se escriben en ningún calendario.</span></div>
+   <div class="card dline sc" style="--filas:${filas}">${franjas}${eventos}${bloques}</div></div>`;
+}
+async function crearBloque(h, tid){
+  const t=D.tareas.find(x=>x.id===(tid||S.diaTarea));
+  if(!t){ toast('Elige primero una tarea a la izquierda'); return }
+  const sel=$('#bmin'), m=sel&&sel.value?+sel.value:Math.max(15,Math.min(240,t.min||30));
+  S.bmin=sel&&sel.value?+sel.value:0;
+  const r=await escribir('/api/bloque/nuevo',{fecha:S.cal.sel, ini:h, minutos:m, texto:String(t.x).slice(0,200), area:t.ar, ...(t.id?{tarea:t.id}:{})});
+  if(r&&r.ok){ S.diaTarea=null; toast(`Bloque de ${m} min a las ${h}: ${recortar(t.x,40)}`); render() }
+}
+function borrarBloque(id){
+  if(sinServidor()){ avisoEjemplo(); return }
+  BLOQ=BLOQ.filter(b=>b.id!==id); render();
+  escribir('/api/bloque/borrar',{id});
+}
+function focoConBloque(){
+  const b=bloqueActivo(); if(!b) return;
+  F.task = D.tareas.find(t=>t.id===b.tarea) || {id:'', x:b.texto, ar:b.ar, p:'', min:b.queda, col:'', d:'', sintetica:true};
+  F.minutos = Math.max(1,Math.min(240,b.queda));
+  iniciarFoco(F.task);
+}
 V.calendario = () => {
   const {y,m,sel,modo}=S.cal;
   const first=new Date(y,m,1), off=(first.getDay()+6)%7;
@@ -2102,15 +2158,15 @@ V.calendario = () => {
   const lista=EV[sel]||[];
   const real=!sinServidor(), cal=FUENTES?FUENTES.calendario:undefined;      // con servidor, el calendario solo se lee
   const sub = !real ? 'Google Calendar + tareas + entrenos' : cal===true ? 'Calendario conectado + tareas con fecha' : `Calendario ${typeof cal==='string'&&cal?esc(cal):'sin conectar'} · solo tareas con fecha`;
-  const titulo = modo==='Mes' ? `${mayus(MESES[m])} ${y}` : `Semana del ${semana[0].getDate()} de ${MESES[semana[0].getMonth()]}`;
+  const titulo = modo==='Mes' ? `${mayus(MESES[m])} ${y}` : modo==='Día' ? fechaLarga(sel) : `Semana del ${semana[0].getDate()} de ${MESES[semana[0].getMonth()]}`;
   return cabecera('Calendario',sub) +
   `<div class="vh">
     <div class="calnav"><h1>${titulo}</h1>
      <button class="ic" data-cal="-1" aria-label="Anterior">‹</button><button class="ic" data-cal="1" aria-label="Siguiente">›</button>
      <button class="btn" data-cal="hoy">Hoy</button></div>
-    <div class="seg2" role="group" aria-label="Vista">${['Mes','Semana'].map(n=>`<button data-calmodo="${n}" aria-pressed="${modo===n}">${n}</button>`).join('')}</div></div>
+    <div class="seg2" role="group" aria-label="Vista">${['Mes','Semana','Día'].map(n=>`<button data-calmodo="${n}" aria-pressed="${modo===n}">${n}</button>`).join('')}</div></div>
   <div class="calwrap grow"><div class="calmain">
-   ${modo==='Mes' ? `<div class="cal">${LUN_DOM.map(d=>`<div class="h">${d}</div>`).join('')}${celdas}</div>`
+   ${modo==='Día' ? diaHTML(sel) : modo==='Mes' ? `<div class="cal">${LUN_DOM.map(d=>`<div class="h">${d}</div>`).join('')}${celdas}</div>`
    : `<div class="wkcols">${semana.map(d=>{const k=kdate(d); return `<button class="card wkc${k===sel?' sel':''}" data-day="${k}"><span class="eb${k===HOY?' ac':''}">${LUN_DOM[(d.getDay()+6)%7]} ${d.getDate()}</span>${(EV[k]||[]).map(([t,h,a])=>`<span class="evc"><span class="mono" style="color:${colorArea(a)}">${esc(h)}</span><span>${esc(t)}</span></span>`).join('') || '<span class="muted sm">Libre</span>'}</button>`}).join('')}</div>`}
    <div class="legend">${Object.entries(AREAS).map(([id,[n,c]])=>`<span><span class="dot" style="background:${c}"></span>${n}</span>`).join('')}</div>
   </div>
@@ -2810,6 +2866,8 @@ function aplicarModelo(m, forzar, t){
   const fs = m.foco_semana && typeof m.foco_semana==='object' ? m.foco_semana : {};
   const frases = v => lista(v).filter(x=>typeof x==='string'&&x.trim()).slice(0,3).map(x=>x.trim());
   FOCO_SEMANA = {semana:txt(fs.semana), items:frases(fs.items), anterior:frases(fs.anterior)};
+  const hh=/^([01]\d|2[0-3]):[0-5]\d$/, bl=m.bloques&&typeof m.bloques==='object'?m.bloques:{};
+  BLOQ = lista(bl.lista).filter(b=>b&&typeof b==='object'&&hh.test(b.ini)&&hh.test(b.fin)).map(b=>({id:txt(b.id), fecha:txt(b.fecha), ini:b.ini, fin:b.fin, texto:txt(b.texto), ar:AREAS[b.ar]?b.ar:'personal', tarea:txt(b.tarea)}));
   const eq=m.equilibrio&&typeof m.equilibrio==='object'?m.equilibrio:{}, pts=o=>{ const r={}; if(o&&typeof o==='object') Object.keys(o).forEach(k=>{ const n=Math.round(num(o[k])); if(AREAS[k]&&n>=1&&n<=10) r[k]=n }); return r };
   EQUI = {semana:txt(eq.semana), actual:pts(eq.actual), anterior:pts(eq.anterior), historico:lista(eq.historico).filter(h=>h&&typeof h==='object').map(h=>({semana:txt(h.semana), media:num(h.media)})), areas:lista(eq.areas).filter(a=>AREAS[a])};
   const cp = m.capsula && typeof m.capsula==='object' ? m.capsula : null;
@@ -3088,7 +3146,7 @@ document.addEventListener('click',e=>{
   else if(d.ses){ const s=SES.find(x=>String(x.id)===d.ses); if(!s||!sinServidor()) return;
     if(d.r==='ok'){ SES=SES.filter(x=>x!==s); toast('Datos de ejemplo: no se responde a ninguna sesión de Claude Code'); render() } else toast('Datos de ejemplo: no se abre Warp') }
   else if(d.day){ S.cal.sel=d.day; const x=fechaDe(d.day); if(S.cal.modo==='Mes'&&x.getMonth()!==S.cal.m){S.cal.m=x.getMonth();S.cal.y=x.getFullYear()} render() }
-  else if(d.cal){ if(d.cal==='hoy') irAHoy(); else if(S.cal.modo==='Mes'){ const x=new Date(S.cal.y,S.cal.m+ +d.cal,1); S.cal.y=x.getFullYear(); S.cal.m=x.getMonth(); S.cal.sel=kdate(x) } else { const x=fechaDe(S.cal.sel); x.setDate(x.getDate()+7*d.cal); S.cal.sel=kdate(x); S.cal.y=x.getFullYear(); S.cal.m=x.getMonth() } render() }
+  else if(d.cal){ if(d.cal==='hoy') irAHoy(); else if(S.cal.modo==='Mes'){ const x=new Date(S.cal.y,S.cal.m+ +d.cal,1); S.cal.y=x.getFullYear(); S.cal.m=x.getMonth(); S.cal.sel=kdate(x) } else { const x=fechaDe(S.cal.sel); x.setDate(x.getDate()+(S.cal.modo==='Día'?1:7)*d.cal); S.cal.sel=kdate(x); S.cal.y=x.getFullYear(); S.cal.m=x.getMonth() } render() }
   else if(d.calmodo){ S.cal.modo=d.calmodo; render() }
   else if('proy' in d){ S.proy=d.proy||null; render() }
   else if(d.act==='ahora') abrirAhora();
@@ -3106,6 +3164,10 @@ document.addEventListener('click',e=>{
   else if(d.act==='crear-boveda') crearBoveda();
   else if(d.act==='foco-semana-guardar') guardarFocoSemana();
   else if(d.act==='equi-guardar') guardarRueda();
+  else if(d.diatarea){ S.diaTarea = S.diaTarea===d.diatarea ? null : d.diatarea; render() }
+  else if(d.franja) crearBloque(d.franja);
+  else if(d.bloquedel) borrarBloque(d.bloquedel);
+  else if(d.act==='bloque-foco') focoConBloque();
   else if(d.objedit){ if(sinServidor()) return avisoEjemplo(); S.objEdit=d.objedit; render(); const c=$('#ot0'); if(c) c.focus() }
   else if(d.act==='obj-cancelar'){ S.objEdit=null; render() }
   else if(d.objmas) sumarObjetivo(d.objmas);
@@ -3119,6 +3181,9 @@ document.addEventListener('click',e=>{
   else if(d.act==='resueltas'){ S.filtroDV='Resueltas'; ir('decidir'); cargarResueltas() }
   else if(d.act==='revisar'){ S.filtroDV='Por decidir'; S.filtroD=D.decidir.some(x=>x.tipo==='Wiki')?'Wiki':'Todo'; ir('decidir') }
 });
+document.addEventListener('dragstart',e=>{ const t=e.target.closest&&e.target.closest('[data-diatarea]'); if(!t) return; S.diaTarea=t.dataset.diatarea; try{ e.dataTransfer.setData('text/plain',t.dataset.diatarea); e.dataTransfer.effectAllowed='copy' }catch(_){} });
+document.addEventListener('dragover',e=>{ const f=e.target.closest&&e.target.closest('[data-franja]'); if(!f) return; e.preventDefault(); document.querySelectorAll('.dfr.over').forEach(x=>x!==f&&x.classList.remove('over')); f.classList.add('over') });
+document.addEventListener('drop',e=>{ const f=e.target.closest&&e.target.closest('[data-franja]'); if(!f) return; e.preventDefault(); let id=''; try{ id=e.dataTransfer.getData('text/plain') }catch(_){} crearBloque(f.dataset.franja, id||S.diaTarea) });
 document.addEventListener('change',e=>{
   const t=e.target, d=t.dataset||{};
   if(d.task) marcarTarea(d.task, t.checked);
