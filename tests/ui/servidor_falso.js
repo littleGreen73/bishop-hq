@@ -230,6 +230,12 @@ function crearServidor(op = {}) {
       if (!Array.isArray(c.messages) || !c.messages.length) throw new ErrorHTTP(400, 'messages debe ser una lista');
       return { text: typeof srv.textoIA === 'function' ? srv.textoIA(c) : srv.textoIA };
     },
+    '/api/ia': c => {           // enrutador de bishop: srv.respuestaIA (objeto o función) decide quién responde
+      if (typeof c.prompt !== 'string' || !c.prompt.trim()) throw new ErrorHTTP(400, 'falta el texto de la pregunta');
+      const r = typeof srv.respuestaIA === 'function' ? srv.respuestaIA(c) : srv.respuestaIA;
+      if (r instanceof ErrorHTTP) throw r;
+      return { text: srv.textoIA, proveedor: 'claude', nombre: 'Claude', motivo: '', saltados: [], ...(r || {}) };
+    },
     '/api/claude': c => {
       if (typeof c.prompt !== 'string' || !c.prompt.trim()) throw new ErrorHTTP(400, 'prompt debe ser un texto');
       return { text: typeof srv.textoIA === 'function' ? srv.textoIA(c) : srv.textoIA };
@@ -301,4 +307,4 @@ function crearServidor(op = {}) {
   return srv;
 }
 
-module.exports = { crearServidor, modeloDemo, copia };
+module.exports = { ErrorHTTP, crearServidor, modeloDemo, copia };

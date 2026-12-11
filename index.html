@@ -710,6 +710,7 @@ const CONFIG = {
   refrescoMs: 20000,                           // refresco mientras la pestaña está visible
   ollamaBridge: '/api/ollama',                 // bishop habla con Ollama y usa el modelo configurado; aquí solo se envía {messages}
   claudeBridge: '/api/claude',                 // bishop ejecuta `claude -p`
+  iaBridge: '/api/ia',                         // enrutador de bishop: cadena Claude → ChatGPT → Antigravity → Ollama con respaldo
   mcp: '/mcp',                                 // servidor MCP de BISHOP (lo lee Claude Code), en el mismo servidor
   musicBridge: '/api/music',                   // bishop ejecuta osascript contra la app Música (Apple Music)
   appleListas: ['Lo-fi para concentrarse','Ambient','Chill Mix']    // nombres de tus listas en Música
@@ -1868,14 +1869,14 @@ V.decidir = () => {
 const colorSeguro = c => /^(var\(--[a-z0-9-]+\)|#[0-9a-fA-F]{3,8})$/.test(txt(c)) ? txt(c) : 'var(--mu)';      // el servidor manda colores: solo se aceptan variables CSS o hex
 function iaReal(){
   const mot=MOTORES||[], fu=FUENTES||{}, bov=lista(fu.bovedas).map(txt);
-  const vivos=[fu.ollama===true?'Ollama':'', fu.claude===true?'Claude':''].filter(Boolean);
+  const vivos=['Claude','ChatGPT','Antigravity','Ollama'].filter(n=>estadoMotor(n)==='listo');
   return cabecera('La IA', CONECTADO ? 'Servidor en línea' : 'Sin conexión') + `<h1 class="vhid">La IA</h1>` +
   (mot.length ? `<section class="grid5 gn" style="--n:${Math.min(5,mot.length)}">${mot.map(([n,v,d,c])=>{ const col=colorSeguro(c); return `<div class="card mcard"><div class="mh"><span class="dot" style="background:${col}"></span>${esc(n)}</div><div class="big">${esc(v)}</div><div class="muted sm">${esc(d)}</div></div>` }).join('')}</section>` : '') +
   `<section class="grid2 grow">
    <div class="card col sc"><div class="mrow"><h2>Bóvedas conectadas</h2><span class="mono muted sm">${bov.length}</span></div>
     ${bov.map(b=>`<div class="row"><span>${esc(b)}</span></div>`).join('') || '<span class="muted sm">No hay ninguna bóveda configurada.</span>'}</div>
    <div class="card col sc"><h2>Usar BISHOP</h2>
-    <div class="muted sm2">${vivos.length ? `Disponible ahora: ${vivos.join(' y ')}. El modo Auto elige entre ellos según la pregunta.` : 'Ahora mismo no hay ningún modelo disponible. Enciende Ollama en este equipo o el puente de Claude y recarga la página.'}</div>
+    <div class="muted sm2">${vivos.length ? `Disponible ahora: ${vivos.length>1?vivos.slice(0,-1).join(', ')+' y '+vivos[vivos.length-1]:vivos[0]}. El modo Auto sigue la cadena y salta lo agotado; con /uso en Telegram ves cómo va cada uno.` : 'Ahora mismo no hay ningún modelo disponible. Enciende Ollama en este equipo o activa Claude, ChatGPT o Antigravity en Configuración y recarga la página.'}</div>
     <div class="acts"><a class="btn pri" href="#prompt">Abrir Prompt</a></div></div>
   </section>`;
 }
@@ -1905,20 +1906,21 @@ function runHTML(r){
 }
 V.prompt = () => {
   const real=!sinServidor(), fu=FUENTES||{};
-  const mods = real ? [['Auto','var(--ac)'],['Ollama',fu.ollama===false?'var(--mu2)':'var(--ok)'],['Claude',fu.claude===false?'var(--mu2)':'var(--ok)']]
+  const color = n => ({listo:'var(--ok)', agotado:'var(--warn)'})[estadoMotor(n)] || 'var(--mu2)';
+  const mods = real ? [['Auto','var(--ac)'], ...['Claude','ChatGPT','Antigravity','Ollama'].map(n=>[n,color(n)])]
                     : [['Auto','var(--ac)'],['Ollama · Qwen 7B','var(--ok)'],['Claude · Pro','var(--warn)']];
-  const nada = real && fu.ollama===false && fu.claude===false;      // con servidor, avisa si ningún modelo responde
+  const nada = real && !['Claude','ChatGPT','Antigravity','Ollama'].some(n=>estadoMotor(n)!=='apagado');      // con servidor, avisa si ningún modelo responde
   const dest = D.destinos.length>1;
   const ayuda = D.biblia.length || !real ? 'Escribe o dicta… la Biblia de prompts y las skills están en el dock de abajo' : 'Escribe tu prompt…';
-  return cabecera('Prompt','Claude u Ollama, tú eliges') + `<h1 class="vhid">Prompt</h1><section class="chatwrap grow">
+  return cabecera('Prompt', real ? 'Claude, ChatGPT, Antigravity u Ollama' : 'Claude u Ollama, tú eliges') + `<h1 class="vhid">Prompt</h1><section class="chatwrap grow">
   <div class="card chat"><div class="chathead"><h2>Prompt</h2><div class="seg" role="group" aria-label="Modelo">${mods.map(([n,c])=>`<button data-mod="${esc(n)}" aria-pressed="${S.modelo===n}"><span class="dot s7" style="background:${c}"></span>${esc(n)}</button>`).join('')}</div></div>
-   <div class="msgs" id="msgs">${S.chat.map(m=>`<div class="msg${m.me?' me':''}"><span class="eb">${m.me?'Tú':esc(m.who)}</span><div class="bub">${esc(m.t)}</div></div>`).join('')}</div>
+   <div class="msgs" id="msgs">${S.chat.map(m=>`<div class="msg${m.me?' me':''}"><span class="eb">${m.me?'Tú':esc(m.who)}</span>${m.motivo?`<span class="muted sm" data-motivo>${esc(m.motivo)}</span>`:''}<div class="bub">${esc(m.t)}</div></div>`).join('')}</div>
    <form class="composer" id="form"><div class="chips"><span class="eb">Contexto</span>${D.ctx.map(c=>`<button type="button" class="chip" data-ctx="${esc(c)}" aria-pressed="${S.ctx===c}">${esc(c)}</button>`).join('')}
      ${dest?`<span class="eb gap">Guardar en</span>${D.destinos.map(d=>`<button type="button" class="chip" data-dest="${esc(d)}" aria-pressed="${S.dest===d}">${esc(d)}</button>`).join('')}`:''}</div>
     <div class="box"><label for="p" class="vhid">Escribe tu prompt</label><textarea id="p" rows="2" placeholder="${ayuda}"></textarea>
      ${real?'':`<button type="button" class="ic" data-act="voz" aria-label="Dictar">${svg('M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3')}</button>`}
      <button class="btn pri" type="submit">Enviar</button></div>
-    <span class="muted sm"${nada?' role="status"':''}>${nada ? 'Ahora mismo no hay ningún modelo disponible: enciende Ollama en este equipo o el puente de Claude y recarga la página.' : 'Modo Auto: Ollama para lo rápido y privado, Claude para lo difícil (código, análisis largos, documentos).'}</span></form></div>
+    <span class="muted sm"${nada?' role="status"':''}>${nada ? 'Ahora mismo no hay ningún modelo disponible: enciende Ollama en este equipo o activa Claude, ChatGPT o Antigravity en Configuración y recarga la página.' : real ? 'Modo Auto: lo rápido y privado, antes a Ollama; código y documentos, por la cadena Claude → ChatGPT → Antigravity → Ollama. Si uno está agotado o falla, responde el siguiente y se dice aquí.' : 'Modo Auto: Ollama para lo rápido y privado, Claude para lo difícil (código, análisis largos, documentos).'}</span></form></div>
   </section>` + skillsDock(true);
 };
 
@@ -2352,7 +2354,14 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='Enter'){ e.preventDefault(); ejecutar(P.sel) }
 });
 
-/* ====== IA: Ollama o Claude, a través de bishop ====== */
+/* ====== IA: con servidor, todo pasa por el enrutador de bishop (/api/ia); sin servidor, respuestas de ejemplo ====== */
+const PROVEEDOR_DE = {'Claude':'claude','ChatGPT':'chatgpt','Antigravity':'antigravity','Ollama':'ollama'};
+const tipoPregunta = t => /c[oó]digo|refactor|spec|arquitectura|script|funci[oó]n|bug/i.test(t) ? 'codigo'
+  : /documento|propuesta|informe|analiza|resumen largo/i.test(t) || t.length>400 ? 'documento' : 'rapido';   // rápido y privado: antes Ollama
+function estadoMotor(n){      // de modelo.motores: 'listo', 'agotado' o 'apagado'
+  const m=(MOTORES||[]).find(x=>x[0]===n); if(!m) return 'apagado';
+  return /^agotado/.test(m[1]) ? 'agotado' : /^(apagado|sin |no )/.test(m[1]) ? 'apagado' : 'listo';      // Ollama enseña el nombre del modelo
+}
 function elegir(texto){
   if(S.modelo!=='Auto') return S.modelo.startsWith('Claude')?'claude':'ollama';
   const fu=sinServidor()?null:FUENTES;      // con servidor, Auto solo elige entre lo que está disponible
@@ -2374,11 +2383,11 @@ async function preguntar(texto){
     resp.t=`(Datos de ejemplo: no hay servidor conectado, así que BISHOP no puede responder de verdad.)\n\nRespuesta de ejemplo: he entendido "${texto.slice(0,80)}"${ctx?' con '+ctx.slice(0,60).replace(/\.\s*$/,'').toLowerCase():''}. Lo haría en 3 pasos${S.dest==='No guardar'?'.':` y lo guardaría en ${S.dest}.`}`;
     if(S.dest!=='No guardar') toast('Datos de ejemplo: no se guarda en '+S.dest);
   } else {
-    const r = motor==='ollama'
-      ? await peticion('POST', CONFIG.ollamaBridge, {messages:[{role:'system',content:'Eres BISHOP, el asistente personal del usuario de BISHOP. Responde en español, breve y directo.'},{role:'user',content:ctx+texto}]}, 180000)
-      : await peticion('POST', CONFIG.claudeBridge, {prompt:ctx+texto}, 180000);
+    const prov = PROVEEDOR_DE[S.modelo] || 'auto';
+    const r = await peticion('POST', CONFIG.iaBridge, {prompt:ctx+texto, tipo:tipoPregunta(texto), proveedor:prov}, 600000);
     resp.t = r.ok ? (r.j && typeof r.j.text==='string' && r.j.text.trim() ? r.j.text : 'Sin respuesta.') : r.error;
-    if(!r.ok) resp.who = who+' · sin respuesta';
+    if(r.ok){ resp.who = txt(r.j.nombre) || who; resp.motivo = txt(r.j.motivo) }
+    else resp.who = (prov==='auto' ? 'BISHOP' : S.modelo)+' · sin respuesta';
     if(r.red){ CONECTADO=false; pintarEtiqueta() }
   }
   render();
