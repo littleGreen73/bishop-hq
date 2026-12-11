@@ -186,11 +186,14 @@ def _pedir_prompt(prompt):
     return prompt
 
 
-def preguntar_codex(ctx, prompt, cwd=None):
+def preguntar_codex(ctx, prompt, cwd=None, imagenes=()):
     """ChatGPT con la cuenta de la suscripción: `codex exec` sin escribir nada (sandbox de solo lectura), prompt por stdin."""
     prompt = _pedir_prompt(prompt)
     modelo = (ctx.conf.get("codex") or {}).get("modelo") or ""
-    args = ["exec", "--skip-git-repo-check", "--sandbox", "read-only"] + (["-m", modelo] if modelo else []) + ["-"]
+    args = ["exec", "--skip-git-repo-check", "--sandbox", "read-only"] + (["-m", modelo] if modelo else [])
+    for i in imagenes:              # adjuntos: `--image ruta` (por verificar en el equipo con `codex exec --help`)
+        args += ["--image", str(i)]
+    args += ["-"]
     return _lanzar(ctx, "codex", args, prompt, cwd)
 
 

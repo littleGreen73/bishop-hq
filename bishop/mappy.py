@@ -22,7 +22,7 @@ from datetime import date, datetime, timedelta
 from html.parser import HTMLParser
 from pathlib import Path
 
-from . import datos, ia, registro
+from . import datos, enrutador, ia, registro
 from .md import leer
 
 ARCHIVO_CACHE = "mappy.json"
@@ -266,8 +266,39 @@ def _prompt(item, hoy, proyectos):
             % (", ".join(datos.AREAS), ", ".join(proyectos) or "ninguno", hoy.isoformat(), item["t"], item["texto"][:3000]))
 
 
+def _prompt_foto(hoy, proyectos):
+    return ("Esta foto es una nota capturada en el móvil (una página de agenda, una pizarra, una captura de pantalla…). "
+            "Responde SOLO con un objeto JSON con las claves: texto (lo que pone, transcrito tal cual; vacío si no hay texto), "
+            "accion (tarea, apunte, obsidian o archivar), area (%s), titulo (corto, en español), fecha (aaaa-mm-dd o vacío; nunca "
+            "adivines), proyecto (uno de: %s; o vacío), confianza (0 a 100) y motivo (una frase). Hoy es %s."
+            % (", ".join(datos.AREAS), ", ".join(proyectos) or "ninguno", hoy.isoformat()))
+
+
+def _proponer_foto(ctx, item, proyectos):
+    """Una foto de la carpeta, leída por el modelo de visión local (lo de la bandeja no sale del equipo). None si no se puede."""
+    c = _carpeta(ctx)
+    if c is None or item["origen"] != "carpeta":
+        return None
+    try:
+        r = enrutador.preguntar(ctx, _prompt_foto(ctx.hoy(), list(proyectos)), imagenes=[c / item["id"][2:]], solo_local=True)
+        m = re.search(r"\{.*\}", r["text"], re.S)
+        d = json.loads(m.group(0)) if m else None
+    except (ia.MotorApagado, RuntimeError, ValueError, OSError, subprocess.TimeoutExpired):
+        return None
+    p = _validar(d, item, ctx.hoy())
+    if p is None:
+        return None
+    p["texto"] = " ".join(str(d.get("texto") or "").split())[:MAX_TEXTO] if isinstance(d, dict) else ""
+    p["origen"] = "ollama-vision"
+    return p
+
+
 def proponer_uno(ctx, item, proyectos=()):
     hoy = ctx.hoy()
+    if item.get("imagen") and not item["texto"]:
+        p = _proponer_foto(ctx, item, proyectos)
+        if p:
+            return p
     if item["texto"] or not item.get("imagen"):
         try:
             r = ia.preguntar_ollama(ctx, [{"role": "user", "content": _prompt(item, hoy, list(proyectos))}])
@@ -367,6 +398,8 @@ def resolver(ctx, nid, accion, titulo=None, area=None, fecha=None):
     if titulo is not None and not isinstance(titulo, str):
         raise ValueError("titulo debe ser un texto")
     prop = item["propuesta"] or {}
+    if not item["texto"] and isinstance(prop.get("texto"), str) and prop["texto"]:
+        item = dict(item, texto=prop["texto"])          # una foto ya leída: se usa lo transcrito
     t = " ".join((titulo if titulo and titulo.strip() else prop.get("titulo") or item["t"]).split())
     area = area if area is not None else prop.get("area")
     fecha = (fecha if fecha is not None else prop.get("fecha")) or None      # "" = sin fecha, aunque la propuesta tuviera

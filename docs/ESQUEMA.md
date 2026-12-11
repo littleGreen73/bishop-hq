@@ -15,6 +15,7 @@ Tres capas, de menos a más prioridad: los valores por defecto del programa, `bi
 | `ollama.activo` | `true` | Permite hablar con el modelo local |
 | `ollama.url` | `"http://localhost:11434"` | Dirección de Ollama |
 | `ollama.modelo` | `"qwen2.5:7b"` | Modelo por defecto |
+| `ollama.modelo_vision` | `""` | Modelo de Ollama que ve imágenes (por ejemplo `qwen2.5vl:7b`). Vacío = Ollama no lee fotos. Con imágenes, el enrutador prueba este, luego ChatGPT (`codex exec --image`) y luego Claude; Mappy solo usa este, porque lo de la bandeja no sale del equipo. Los HEIC del iPhone se convierten a JPEG con `sips` (solo en el Mac) |
 | `claude.activo` | `false` | Permite lanzar Claude Code en local (compilar y `/api/claude`) |
 | `claude.comando` | `"claude"` | Orden o ruta completa de Claude Code |
 | `claude.carpeta` | `"Knowledge-vault"` | Carpeta, dentro de `raiz`, desde la que se lanzan las preguntas |
@@ -186,7 +187,7 @@ El servidor solo escucha en `127.0.0.1`, por defecto en el puerto 8770.
 | `/api/decidir/item` | `id` | Contenido UTF-8 completo (máximo 1 MB) y huella SHA-256 del original para detectar cambios concurrentes |
 | `/api/decidir/resueltas` | | `resueltas`: hasta 200 decisiones ya tomadas, las más recientes primero. Cada una trae `id`, `t` (título), `aprobado`, `resultado`, `cuando`, `tipo` (`Wiki` o `Revisar`) y `existe` (si el fichero sigue en la bóveda, y por tanto se puede releer con `/api/decidir/item`) |
 | `/api/uso` | | El enrutador de IA: `cadena` y `proveedores`, cada uno con `id`, `n`, `listo`, `orden`, `agotado_hasta` (vacío si no lo está), `ultimo_error`, `hoy` y `ultimas_5h` (llamadas); Claude suma `uso_pct`, `reserva` y `tope` |
-| `/api/mappy` | | La bandeja de Mappy: `activo`, `fuentes` (`id`, `n`, `ok`, `motivo`), `items` (la más reciente primero: `id` —`a:` Notas de Apple, `f:` carpeta—, `origen`, `t`, `texto`, `fecha`, `imagen` y `propuesta`, o `null` si aún no se ha calculado), `pendientes` y `sin_propuesta`. La `propuesta` trae `accion`, `area`, `titulo`, `fecha`, `proyecto`, `confianza` (0–100), `motivo` y `origen` (`ollama` o `reglas`) |
+| `/api/mappy` | | La bandeja de Mappy: `activo`, `fuentes` (`id`, `n`, `ok`, `motivo`), `items` (la más reciente primero: `id` —`a:` Notas de Apple, `f:` carpeta—, `origen`, `t`, `texto`, `fecha`, `imagen` y `propuesta`, o `null` si aún no se ha calculado), `pendientes` y `sin_propuesta`. La `propuesta` trae `accion`, `area`, `titulo`, `fecha`, `proyecto`, `confianza` (0–100), `motivo` y `origen` (`ollama`, `ollama-vision` o `reglas`). Una foto leída por el modelo de visión trae además `texto` (lo transcrito), que se usa al resolverla |
 | `/api/bovedas` | | `bovedas`: la principal (la de conocimiento) y las de `bovedas`, cada una con `id`, `principal`, `contexto` (si tiene `CONTEXTO.md`), `enlaces` (`CLAUDE.md`, `AGENTS.md` y `GEMINI.md`, cada uno `enlace`, `importa`, `copia`, `propio`, `roto` o `falta`) y `listo` |
 | `/api/chats` | | El recolector: `activo`, `fuente` (carpeta), `existe`, `pendientes` (sesiones terminadas sin recoger) y `ultimas` (hasta 20: `sesion`, `titulo`, `fecha`, `boveda`, `nota`, `destilado`, `revisar` y `conocimiento`) |
 | `/api/configuracion` | | `capas` (`comun` y `equipo`), `revisiones` para detectar ediciones concurrentes y el estado booleano de la URL ICS (`ics`); nunca devuelve la URL |
