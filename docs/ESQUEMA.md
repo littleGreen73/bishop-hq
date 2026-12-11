@@ -1,10 +1,10 @@
-# Esquema técnico de Madre CG
+# Esquema técnico de BISHOP
 
 Referencia para quien toca el código o conecta algo con él: configuración, ficheros de datos, API HTTP, los modelos JSON que pinta el panel y las herramientas MCP. Para el uso diario, ver el [README](../README.md) y la [guía del piloto](../GUIA-PILOTO.md); para lo que cambió respecto a la versión anterior, [MIGRACION.md](MIGRACION.md).
 
 ## 1. Configuración
 
-Tres capas, de menos a más prioridad: los valores por defecto del programa, `mother_hq.json` (común, va en git) y `mother_hq.local.json` (de cada máquina, fuera de git). Los diccionarios se mezclan un nivel —`gmail` se completa clave a clave— y el resto se sustituye. Los dos ficheros se releen en cada petición del panel (salvo `raiz`, `puerto` y `telegram.activo`, que solo se leen al arrancar); si uno de ellos no es un JSON válido se conserva la configuración anterior y el error sale en `error_conf` de `/api/diagnostico`. Al arrancar, un JSON roto impide el arranque («No puedo arrancar: …», código de salida 2).
+Tres capas, de menos a más prioridad: los valores por defecto del programa, `bishop.json` (común, va en git) y `bishop.local.json` (de cada máquina, fuera de git). Los diccionarios se mezclan un nivel —`gmail` se completa clave a clave— y el resto se sustituye. Los dos ficheros se releen en cada petición del panel (salvo `raiz`, `puerto` y `telegram.activo`, que solo se leen al arrancar); si uno de ellos no es un JSON válido se conserva la configuración anterior y el error sale en `error_conf` de `/api/diagnostico`. Al arrancar, un JSON roto impide el arranque («No puedo arrancar: …», código de salida 2).
 
 | Clave | Por defecto | Para qué sirve |
 |---|---|---|
@@ -31,22 +31,22 @@ Tres capas, de menos a más prioridad: los valores por defecto del programa, `mo
 | `telegram.activo` | `false` | Arranca el bot de Telegram (se lee solo al arrancar) |
 | `telegram.chat_ids` | `[]` | Números de los chats a los que contesta. El bot los consulta en cada mensaje; el fichero se vuelve a leer cuando el panel hace una petición (recargarlo basta) |
 
-`mother_hq.json` fija las bóvedas de este proyecto, sube `claude.segundos` a 300 y deja Gmail, calendario y Telegram desactivados. `mother_hq.local.ejemplo.json` es la plantilla para copiar a `mother_hq.local.json`.
+`bishop.json` fija las bóvedas de este proyecto, sube `claude.segundos` a 300 y deja Gmail, calendario y Telegram desactivados. `bishop.local.ejemplo.json` es la plantilla para copiar a `bishop.local.json`.
 
 **Carpetas y secretos**
 
 | Qué | Orden de preferencia |
 |---|---|
-| Carpeta de las bóvedas | `--raiz`, variable `MOTHER_HQ_RAIZ`, clave `raiz`, la carpeta que contiene a la del programa |
-| Carpeta de datos propios | `--datos`, variable `MOTHER_HQ_DATOS`, `datos/` junto al programa |
-| Clave de aplicación de Gmail | variable `MOTHER_HQ_GMAIL_CLAVE`, fichero `.gmail_clave` junto al programa |
-| Token del bot | variable `MOTHER_HQ_TELEGRAM_TOKEN`, fichero `.telegram_token` junto al programa |
+| Carpeta de las bóvedas | `--raiz`, variable `BISHOP_RAIZ`, clave `raiz`, la carpeta que contiene a la del programa |
+| Carpeta de datos propios | `--datos`, variable `BISHOP_DATOS`, `datos/` junto al programa |
+| Clave de aplicación de Gmail | variable `BISHOP_GMAIL_CLAVE`, fichero `.gmail_clave` junto al programa |
+| Token del bot | variable `BISHOP_TELEGRAM_TOKEN`, fichero `.telegram_token` junto al programa |
 
-Los ficheros de secretos, `mother_hq.local.json` y `datos/` están en `.gitignore`.
+Los ficheros de secretos, `bishop.local.json` y `datos/` están en `.gitignore`.
 
 ### Editor del panel
 
-En **Configuración → Aplicación** se puede editar `mother_hq.json` (común) o `mother_hq.local.json` (este equipo). Se conservan las capas y su precedencia; cada guardado modifica solo la capa seleccionada y compara una revisión SHA-256 para rechazar cambios concurrentes (`409`). Los valores se validan por tipo y rango y el fichero se reemplaza atómicamente. Cambiar `raiz`, `puerto` o `telegram.activo` muestra un aviso de reinicio.
+En **Configuración → Aplicación** se puede editar `bishop.json` (común) o `bishop.local.json` (este equipo). Se conservan las capas y su precedencia; cada guardado modifica solo la capa seleccionada y compara una revisión SHA-256 para rechazar cambios concurrentes (`409`). Los valores se validan por tipo y rango y el fichero se reemplaza atómicamente. Cambiar `raiz`, `puerto` o `telegram.activo` muestra un aviso de reinicio.
 
 `GET /api/configuracion` devuelve las opciones conocidas y las revisiones de ambas capas. La URL `calendario.ics` nunca se devuelve; solo se informa si está configurada. En `POST /api/configuracion` se envían `capa` (`comun` o `equipo`), `revision`, el objeto `valores` editado y opcionalmente `borrar_ics: true`. Un valor ICS vacío conserva la URL existente salvo que se marque su eliminación explícita. Las credenciales y los tokens continúan fuera de estos JSON.
 
@@ -66,7 +66,7 @@ Lo que la app guarda por su cuenta y no vive en ninguna bóveda. Un ejemplo con 
     {"id": 1, "n": "Entreno", "ar": "salud", "dias": ["2026-11-03", "2026-11-05"], "entreno": true, "meta_semana": 4}
   ],
   "tareas": [
-    {"id": "u-mw4qug00", "x": "Llamar al gestor", "p": "Madre CG", "ar": "personal", "min": 25,
+    {"id": "u-mw4qug00", "x": "Llamar al gestor", "p": "BISHOP", "ar": "personal", "min": 25,
      "due": "2026-11-07", "hecha": false, "hecha_en": "", "voz": false, "creada": "2026-11-06"}
   ],
   "foco": {
@@ -145,8 +145,8 @@ El servidor solo escucha en `127.0.0.1`, por defecto en el puerto 8770.
 
 | Ruta | Sirve |
 |---|---|
-| `/`, `/index.html` y `/madre` | El panel (`index.html`) |
-| `/legado` | El panel anterior (`mother-hq.html`) |
+| `/`, `/index.html` y `/panel` | El panel (`index.html`) |
+| `/legado` | El panel anterior (`bishop-legado.html`) |
 | `/estado.js` | Un comentario vacío: en modo servidor los datos llegan por la API |
 | `/favicon.ico` | 204 |
 
@@ -154,7 +154,7 @@ El servidor solo escucha en `127.0.0.1`, por defecto en el puerto 8770.
 
 | Ruta | Parámetros | Devuelve |
 |---|---|---|
-| `/api/madre` | `forzar` (sin valor) | El modelo de la pantalla principal (§4.1) |
+| `/api/panel` | `forzar` (sin valor) | El modelo de la pantalla principal (§4.1) |
 | `/api/estado` | `forzar` | El modelo del panel anterior (§4.2) |
 | `/api/diagnostico` | | `version`, `python`, `raiz`, `datos`, `bovedas`, `bovedas_sin_encontrar`, `claude`, `claude_activo`, `ollama`, `gmail`, `calendario`, `dashboard_py` y `error_conf` |
 | `/api/trabajo` | | La compilación: `estado` (`libre`, `corriendo`, `hecho`, `error` o `cancelado`), `fuentes`, `inicio`, `fin`, `antes`, `despues`, `salida` y `segundos` mientras corre |
@@ -167,9 +167,9 @@ El estado de las bóvedas se guarda en caché 20 segundos; `forzar` lo vuelve a 
 
 ### 3.4 Cambios (POST)
 
-Los cambios sobre datos propios devuelven `{"ok": true, "madre": …}` con el modelo ya recalculado, más el campo de la tabla. Los que tocan ficheros de las bóvedas devuelven además `"estado": …`, ya releído, para el panel anterior.
+Los cambios sobre datos propios devuelven `{"ok": true, "panel": …}` con el modelo ya recalculado, más el campo de la tabla. Los que tocan ficheros de las bóvedas devuelven además `"estado": …`, ya releído, para el panel anterior.
 
-| Ruta | Cuerpo | Respuesta (además de `ok` y `madre`) |
+| Ruta | Cuerpo | Respuesta (además de `ok` y `panel`) |
 |---|---|---|
 | `/api/foco` | `accion` (`iniciar`, `terminar` o `descartar`) y, al iniciar, `texto`, `area` y `minutos` (todos opcionales: «Sesión libre», `trabajo`, 25) | `sesion`: la sesión en marcha al iniciar; la sesión anotada al terminar (`null` si llevaba menos de 30 s o no había ninguna); `null` al descartar |
 | `/api/habito` | `id` y `hecho` | `habito`, con su `racha`, `hoy` y `mes` |
@@ -178,7 +178,7 @@ Los cambios sobre datos propios devuelven `{"ok": true, "madre": …}` con el mo
 | `/api/apunte` | `texto` y, opcional, `area` (`personal`) | `apunte` |
 | `/api/apunte/borrar` | `id` | `borrado`: `true` si existía |
 
-| Ruta | Cuerpo | Respuesta (además de `ok`, `estado` y `madre`) |
+| Ruta | Cuerpo | Respuesta (además de `ok`, `estado` y `panel`) |
 |---|---|---|
 | `/api/tarea` | `archivo`, `linea` y `texto` (la línea tal como la vio el panel) | Marca o desmarca la casilla. Si la nota cambió en el disco, 400 «la nota ha cambiado; recarga el panel» |
 | `/api/decidir` | `id` y `ok`; solo al aprobar una edición, también `texto` y `revision` | `resultado`: `registrado`, `copiado a …` o `actualizado · original conservado en …`. Una edición aprobada se respalda antes de escribirse; en `_para_conocimiento/` se copia el borrador a `raw/inbox/` y se conserva la fuente. Un conflicto de versión devuelve 409; al rechazar nunca se guarda el borrador |
@@ -203,7 +203,7 @@ En **Decidir**, leer y editar no escriben en las bóvedas. Si cambia el borrador
 
 ## 4. Modelos
 
-### 4.1 `/api/madre`
+### 4.1 `/api/panel`
 
 Todo lo que pinta la pantalla principal, ya con la forma que necesita. Se calcula al vuelo y no escribe nada.
 
@@ -237,10 +237,10 @@ Es lo que lee `/legado` y lo que imprime `--json`: `generado`, `hoy`, `fuentes`,
 
 ## 5. MCP
 
-`/mcp` implementa MCP sobre HTTP (Streamable HTTP, respuestas JSON y sin sesiones). El servidor se presenta como `madre-cg`. Para añadirlo a Claude Code:
+`/mcp` implementa MCP sobre HTTP (Streamable HTTP, respuestas JSON y sin sesiones). El servidor se presenta como `bishop`. Para añadirlo a Claude Code:
 
 ```
-claude mcp add --transport http madre-cg http://127.0.0.1:8770/mcp
+claude mcp add --transport http bishop http://127.0.0.1:8770/mcp
 ```
 
 | Herramienta | Qué hace |
@@ -262,7 +262,7 @@ Opcional y apagado por defecto. El bot pregunta a Telegram («long polling»): n
 
 | Mensaje | Respuesta |
 |---|---|
-| `/status` o «Roboti, dime status» | La fecha, la puntuación del día, las tareas vencidas y de hoy, el próximo evento, las decisiones pendientes, los correos sin leer y los proyectos estancados. Solo cifras: ni títulos ni nada del correo |
+| `/status` o «BISHOP, dime status» | La fecha, la puntuación del día, las tareas vencidas y de hoy, el próximo evento, las decisiones pendientes, los correos sin leer y los proyectos estancados. Solo cifras: ni títulos ni nada del correo |
 | `/ahora` | La siguiente acción y por qué |
 | `/foco [minutos] [texto]` | Empieza una sesión de foco (25 minutos por defecto, de 1 a 240) y avisa en el mismo chat cuando termina. Con otra en marcha, no empieza una segunda |
 | `/foco parar` | Para la sesión y apunta los minutos reales (§2.1) |

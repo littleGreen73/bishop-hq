@@ -1,6 +1,6 @@
 import unittest
 
-from mother_hq import registro, tareas
+from bishop import registro, tareas
 
 from .ayuda import contexto_vacio, escribir
 
@@ -68,7 +68,7 @@ class TestAlternar(unittest.TestCase):
     def test_no_deja_temporales(self):
         p = self._nota(TAREA + "\n")
         tareas.alternar(self.ctx, NOTA, 0, TAREA)
-        self.assertEqual(list(p.parent.glob(".mother-hq-*")), [])
+        self.assertEqual(list(p.parent.glob(".bishop-*")), [])
 
     def test_rechaza_y_no_toca_nada(self):
         p = self._nota(TAREA + "\ntexto\n")

@@ -14,7 +14,7 @@ import urllib.error
 import urllib.request
 from datetime import date, datetime, timedelta
 
-from . import datos, madre
+from . import datos, panel
 from .config import ENV_TELEGRAM
 
 API = "https://api.telegram.org"
@@ -34,14 +34,14 @@ RE_TOKEN = re.compile(r"^[0-9]+:[A-Za-z0-9_-]+$")
 RE_ID = re.compile(r"^-?[0-9]{1,18}$")
 RE_INTENTO = re.compile(r"^[+-]?[0-9]")
 RE_MINUTOS = re.compile(r"^\+?[0-9]{1,6}$")
-RE_ESTADO = re.compile(r"^\s*roboti[\s,:;.!¡¿?]*dime\s+(?:el\s+)?status\W*$", re.I)
+RE_ESTADO = re.compile(r"^\s*bishop[\s,:;.!¡¿?]*dime\s+(?:el\s+)?status\W*$", re.I)
 
-AYUDA = ("Soy Roboti. Puedes pedirme:\n"
+AYUDA = ("Soy BISHOP. Puedes pedirme:\n"
          "/status · cómo va tu día\n"
          "/ahora · qué hacer ahora\n"
          "/foco [minutos] [texto] · empezar una sesión de foco (25 min por defecto)\n"
          "/foco parar · parar la sesión en marcha\n"
-         "También entiendo «Roboti, dime status».")
+         "También entiendo «BISHOP, dime status».")
 DURACION_MAL = ("La duración tiene que ser un número entero de minutos, de 1 a %d. Por ejemplo: /foco 25 revisar propuesta."
                 % datos.FOCO_MAX)
 
@@ -119,7 +119,7 @@ def _queda(segundos):
 
 
 def _fecha_corta(d):
-    return "%s %d %s" % (madre.LUN_DOM[d.weekday()], d.day, madre.MESES[d.month - 1])
+    return "%s %d %s" % (panel.LUN_DOM[d.weekday()], d.day, panel.MESES[d.month - 1])
 
 
 def _proximo_evento(eventos, ahora):
@@ -266,7 +266,7 @@ class Bot:
         if detalle:
             texto += " (%s)" % detalle[:120]
         if codigo == 409:
-            texto += "; puede que haya otra copia de Madre CG usando este mismo bot"
+            texto += "; puede que haya otra copia de BISHOP usando este mismo bot"
         return ErrorTelegram(_limpiar(texto, self._token), codigo, espera, fatal=codigo in (401, 404))
 
     @staticmethod
@@ -335,7 +335,7 @@ class Bot:
             self._extranos.clear()
         self._extranos[chat] = ahora
         self._decir("Telegram: ha escrito el chat %d, que no está autorizado, y no le contesto. Para autorizarlo, añade %d a "
-                    "telegram.chat_ids en mother_hq.local.json (se aplica al recargar el panel)." % (chat, chat))
+                    "telegram.chat_ids en bishop.local.json (se aplica al recargar el panel)." % (chat, chat))
 
     def procesar(self, u):
         """Atiende una novedad de Telegram: ignora lo que no sea un mensaje de un chat autorizado y contesta a lo demás."""
@@ -377,7 +377,7 @@ class Bot:
 
     def _status(self):
         """Solo cifras y la hora del próximo evento: ni títulos ni nada del correo (SPEC-004, privacidad)."""
-        m = madre.modelo(self._ctx)
+        m = panel.modelo(self._ctx)
         hoy = date.fromisoformat(m["hoy"])
         pendientes = [t for t in m["tareas"] if not t["hecha"] and not t.get("ro")]
         p, c = m["puntuacion"], m["correo"]
@@ -391,10 +391,10 @@ class Bot:
             "Próximo evento: %s" % (_cuando(proximo, hoy) if proximo else "ninguno"),
             "Decisiones pendientes: %d" % len(m["decidir"]),
             "Correos por responder: %s" % correos,
-            "Proyectos estancados: %d" % sum(1 for x in m["proyectos"] if madre.estancado(x))))
+            "Proyectos estancados: %d" % sum(1 for x in m["proyectos"] if panel.estancado(x))))
 
     def _ahora(self):
-        a = madre.modelo(self._ctx)["ahora"]
+        a = panel.modelo(self._ctx)["ahora"]
         if a["tarea"] is None:
             return a["motivo"]
         texto = "Ahora: %s\n%s" % (" ".join(str(a["tarea"]["x"]).split()), a["motivo"])
@@ -511,7 +511,7 @@ def arrancar(ctx, salida=print, entorno=None, **opciones):
             salida("Telegram: bot activado (%d %s)." % (n, "chat autorizado" if n == 1 else "chats autorizados"))
         else:
             salida("Telegram: bot activado, pero sin chats autorizados: no contestará a nadie. Escríbele al bot y añade el "
-                   "número de chat que saldrá aquí a telegram.chat_ids en mother_hq.local.json.")
+                   "número de chat que saldrá aquí a telegram.chat_ids en bishop.local.json.")
         return bot.iniciar()
     except Exception as e:
         salida("Telegram: no he podido arrancar el bot (%s). El panel sigue sin él." % type(e).__name__)

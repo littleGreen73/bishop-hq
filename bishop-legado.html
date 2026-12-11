@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Madre CG · panel anterior</title>
+<title>BISHOP · panel anterior</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
 <style>
@@ -250,13 +250,13 @@ const D = {
     {id:2,x:'Enviar cuestionario a 3RG',p:'3RG',d:'2 nov',col:'v',a:'Clientes'},
     {id:3,x:'Revisar PR #14 de CribaPro',p:'CribaPro',d:'10:30',col:'h',a:'Profesional'},
     {id:4,x:'Llamada con Orbitex',p:'Orbitex',d:'13:00',col:'h',a:'Clientes'},
-    {id:5,x:'Crear bot con BotFather',p:'Roboti',d:'tarde',col:'h',a:'Profesional',voz:true},
+    {id:5,x:'Crear bot con BotFather',p:'BISHOP',d:'tarde',col:'h',a:'Profesional',voz:true},
     {id:6,x:'Entreno · modo Volumen',p:'app de entreno',d:'17:30',col:'h',a:'Personal'},
     {id:7,x:'30 min de estudio',p:'Agentes con Claude Code',d:'22:00',col:'h',a:'Personal'},
     {id:8,x:'Test de paridad PS vs Python',p:'factoría',d:'vie',col:'s',a:'Profesional'},
-    {id:9,x:'Instalar whisper.cpp',p:'Roboti',d:'sáb',col:'s',a:'Profesional',voz:true},
+    {id:9,x:'Instalar whisper.cpp',p:'BISHOP',d:'sáb',col:'s',a:'Profesional',voz:true},
     {id:10,x:'Exportar chats de ChatGPT',p:'conocimiento',d:'dom',col:'s',a:'Personal'},
-    {id:11,x:'Voz en casa con palabra clave',p:'Roboti',d:'—',col:'a',a:'Profesional'},
+    {id:11,x:'Voz en casa con palabra clave',p:'BISHOP',d:'—',col:'a',a:'Profesional'},
     {id:12,x:'Dashboard de finanzas',p:'Notion',d:'—',col:'a',a:'Personal',voz:true}
   ],
   decidir: [
@@ -277,7 +277,7 @@ const D = {
   ],
   conocimiento: [
     {t:'Claude Code',b:'bóveda conocimiento',items:[['Subagentes y worktrees para trabajar en paralelo','Resumen IA 7:30','03/11',1],['Skill para crear vistas de Bases','Captura de Instagram','02/11',1],['Hooks que guardan la sesión al cerrar','Chat exportado','01/11',0],['Comparativa de orquestadores de agentes','Web','31/10',0]]},
-    {t:'Roboti y automatización',b:'bóveda proyectos',items:[['Obsidian como backend con una bandeja única','Vídeo de YouTube','04/11',1],['Whisper local en Apple Silicon','Resumen IA 7:30','03/11',1],['Bot de Telegram con long polling','Nota de voz','02/11',0],['n8n: lectura de Gmail con etiquetas','Chat exportado','30/10',1]]}
+    {t:'BISHOP y automatización',b:'bóveda proyectos',items:[['Obsidian como backend con una bandeja única','Vídeo de YouTube','04/11',1],['Whisper local en Apple Silicon','Resumen IA 7:30','03/11',1],['Bot de Telegram con long polling','Nota de voz','02/11',0],['n8n: lectura de Gmail con etiquetas','Chat exportado','30/10',1]]}
   ],
   biblia: [
     ['INV-01','Investigar un tema a fondo','Actúa como investigador. Investiga a fondo {tema}: contrasta al menos tres fuentes, separa hechos de opiniones y termina con una conclusión y las fuentes.'],
@@ -294,7 +294,7 @@ const S = { filtroT:'Todas', filtroD:'Todo', filtroK:'Por revisar', modelo:'Auto
   chat:[{me:1,t:'Resúmeme qué quedó pendiente con Orbitex esta semana'},
         {who:'Ollama · Qwen 7B · local',t:'Con Orbitex tienes 3 cosas abiertas:\n1. Carpetas por semana en números romanos (R-007, esperando tu aprobación).\n2. Responder al correo de esta mañana sobre la estructura del piloto.\n3. Llamada hoy a las 13:00.'}],
   hecho:new Set(), area:1, dia:2 };
-try{ const a=localStorage.getItem('roboti-ac'); if(a) document.documentElement.style.setProperty('--ac',a) }catch(e){}
+try{ const a=localStorage.getItem('bishop-ac'); if(a) document.documentElement.style.setProperty('--ac',a) }catch(e){}
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -319,7 +319,7 @@ function dock(cur){
     return `<a href="#${v}" ${v===cur?'aria-current="page"':''}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[v]}"/></svg>${n}${b?`<span class="badge">${b}</span>`:''}</a>` }).join('');
 }
 function cabecera(crumb, right){
-  return `<div class="top"><span class="crumb"><a href="#inicio" style="color:var(--fg);font-weight:600;text-decoration:none">Madre CG</a> / ${crumb}</span><span class="crumb" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px"><button class="srch" data-act="buscar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Buscar <kbd>⌘K</kbd></button><span class="mono" style="font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--line2);color:${LIVE.modo?'var(--ok)':'var(--mu)'};margin-right:8px">${LIVE.modo?('datos reales · '+(D.generado||'').slice(11,16)):'datos de ejemplo'}</span>${right}</span></div>`;
+  return `<div class="top"><span class="crumb"><a href="#inicio" style="color:var(--fg);font-weight:600;text-decoration:none">BISHOP</a> / ${crumb}</span><span class="crumb" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px"><button class="srch" data-act="buscar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Buscar <kbd>⌘K</kbd></button><span class="mono" style="font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--line2);color:${LIVE.modo?'var(--ok)':'var(--mu)'};margin-right:8px">${LIVE.modo?('datos reales · '+(D.generado||'').slice(11,16)):'datos de ejemplo'}</span>${right}</span></div>`;
 }
 function pills(list, cur, key){
   return `<div class="pills">${list.map(([n,c])=>`<button class="pill" data-f="${key}" data-v="${esc(n)}" aria-pressed="${n===cur}">${esc(n)}${c!==''?`<span class="c">${c}</span>`:''}</button>`).join('')}</div>`;
@@ -394,17 +394,17 @@ V.decidir = () => {
   const cnt=n=>D.decidir.filter(d=>n==='Todo'||d.tipo===n).length;
   const it=D.decidir.filter(d=>S.filtroD==='Todo'||d.tipo===S.filtroD);
   return cabecera('Decidir','Cola de validación') +
-  `<div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px"><div><h1>Te toca decidir</h1><div class="muted">Roboti no hace nada de esto sin tu visto bueno.</div></div><span class="big" style="font-size:40px;color:var(--ac)">${D.decidir.length}</span></div>` +
+  `<div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px"><div><h1>Te toca decidir</h1><div class="muted">BISHOP no hace nada de esto sin tu visto bueno.</div></div><span class="big" style="font-size:40px;color:var(--ac)">${D.decidir.length}</span></div>` +
   pills(tipos.map(n=>[n,cnt(n)]), S.filtroD, 'D') +
   `<section class="col grow sc" style="padding-right:4px">${it.map(d=>`<div class="card dec" style="flex:none"><span class="eb" style="color:${d.c}">${d.tipo}</span>
-   <span style="display:flex;flex-direction:column;gap:3px;min-width:0"><b>${esc(d.t)}</b><span class="muted" style="font-size:13.5px">Roboti propone: ${esc(d.p)}</span><span class="mono" style="font-size:12px;color:var(--mu2)">${d.o}</span></span>
+   <span style="display:flex;flex-direction:column;gap:3px;min-width:0"><b>${esc(d.t)}</b><span class="muted" style="font-size:13.5px">BISHOP propone: ${esc(d.p)}</span><span class="mono" style="font-size:12px;color:var(--mu2)">${d.o}</span></span>
    <span style="display:flex;gap:8px"><button class="btn" data-dec="${d.id}" data-ok="0">Rechazar</button><button class="btn pri" data-dec="${d.id}" data-ok="1">Aprobar</button></span></div>`).join('') || '<div class="card muted">Todo decidido. Buen trabajo.</div>'}</section>`;
 };
 V.ia = () => {
   const m=D.ia?D.ia.motores:[['Ollama','Qwen 7B','38 órdenes hoy · 64K contexto','var(--ok)'],['Claude Pro','62 %','de la ventana actual','var(--warn)'],['Whisper','turbo','11 notas de voz hoy','var(--ok)'],['n8n','7 / 7','flujos correctos','var(--ok)'],['Mac Mini','9,1 GB','de 16 GB de RAM en uso','var(--ok)']];
   const pipe=D.ia?D.ia.pipe:[['Pendiente','3'],['Spec','1'],['Build','1'],['Review','2'],['Hecho','14']];
   const fl=D.ia?D.ia.flujos:[['Resumen IA y metal','07:30','OK','var(--ok)'],['Gmail → bandeja CG','cada 15 min','OK','var(--ok)'],['HealthKit → Notion','23:59','OK','var(--ok)'],['Ollama revisa raw/','03:00','OK','var(--ok)'],['Hevy → app de entreno','22:00','Reintento','var(--warn)']];
-  const ord=D.ia?D.ia.ordenes.map(o=>[o.t,o.x,o.r]):[['07:41','Roboti, dime status','Resumen enviado'],['07:52','Nota de voz: gasolina 45 €','A Decidir · gasto'],['08:15','Lanza la factoría en CribaPro','Esperando tu aprobación'],['09:30','¿Qué falta en la app de entreno?','3 tareas abiertas']];
+  const ord=D.ia?D.ia.ordenes.map(o=>[o.t,o.x,o.r]):[['07:41','BISHOP, dime status','Resumen enviado'],['07:52','Nota de voz: gasolina 45 €','A Decidir · gasto'],['08:15','Lanza la factoría en CribaPro','Esperando tu aprobación'],['09:30','¿Qué falta en la app de entreno?','3 tareas abiertas']];
   return cabecera('La IA',D.live?'Estado de las conexiones':'Mac Mini en línea') + `<h1>La IA</h1>
   <section class="grid5" style="grid-template-columns:repeat(${m.length},minmax(0,1fr))">${m.map(([n,v,d,c])=>`<div class="card"><div style="display:flex;gap:8px;align-items:center;font-weight:600"><span class="dot" style="background:${c}"></span>${n}</div><div class="big" style="font-size:26px">${v}</div><div class="muted" style="font-size:13px">${d}</div></div>`).join('')}</section>
   <section class="card col"><div style="display:flex;justify-content:space-between"><h2>${D.live?'Tareas de la factoría':'Software Factory'}</h2><span class="mono muted" style="font-size:12px">${D.live?'tasks/ de las bóvedas':'factory-piloto'}</span></div>
@@ -432,7 +432,7 @@ V.prompt = () => {
 /* ====== Calendario ====== */
 const AREAS = {trabajo:['Trabajo','#9DB4FF'],cliente:['Clientes','#5EEAD4'],salud:['Salud','#4ADE80'],estudio:['Estudio','#A78BFA'],personal:['Personal','#FBBF24']};
 const EV = {
- '2026-10-28':[['Spec de Roboti','19:00','trabajo']],
+ '2026-10-28':[['Spec de BISHOP','19:00','trabajo']],
  '2026-10-31':[['Ruta del club de motos','10:00','personal']],
  '2026-11-02':[['Oficina','08:00','trabajo'],['Entreno · pecho','18:00','salud']],
  '2026-11-03':[['Oficina','08:00','trabajo'],['Curso de agentes','22:00','estudio']],
@@ -446,7 +446,7 @@ const EV = {
  '2026-11-13':[['Entrega R-007','todo el día','cliente']],
  '2026-11-15':[['Revisión semanal','19:00','personal']],
  '2026-11-18':[['Reunión con 3RG','10:00','cliente']],
- '2026-11-20':[['Hito: Roboti fase 1','todo el día','trabajo']],
+ '2026-11-20':[['Hito: BISHOP fase 1','todo el día','trabajo']],
  '2026-11-21':[['Ruta del club de motos','10:00','personal']],
  '2026-11-22':[['Revisión semanal','19:00','personal']],
  '2026-11-25':[['Factura a Orbitex','todo el día','cliente']],
@@ -497,7 +497,7 @@ const PROY = [
  {id:'cribapro',n:'CribaPro',a:'Orbitex',f:'Revisión',w:55,repo:'cribapro',b:'proyectos/cribapro',c:'PR #14 · carpetas por semana',hace:'hace 5 h',
   hitos:[['Prototipo','hecho'],['Plan técnico','hecho'],['Piloto Orbitex','ahora'],['Demo','próximo'],['Venta','luego']],
   tareas:['Revisar PR #14','Semanas en números romanos (R-007)','Preparar la demo del 10 nov'],adr:['ADR-001 Embeddings en local','ADR-002 Edición única CribaLocal y CribaPro']},
- {id:'roboti',n:'Roboti',a:'Proyectos',f:'Especificando',w:15,repo:'roboti',b:'proyectos/roboti',c:'Diseño del panel CG',hace:'hoy',
+ {id:'bishop',n:'BISHOP',a:'Proyectos',f:'Especificando',w:15,repo:'bishop',b:'proyectos/bishop',c:'Diseño del panel CG',hace:'hoy',
   hitos:[['Diseño','ahora'],['Lector','próximo'],['Entrada por voz','luego'],['Acción','luego'],['Jarvis completo','luego']],
   tareas:['Crear bot con BotFather','Instalar whisper.cpp','Puente local para Claude'],adr:['ADR-001 Telegram con long polling','ADR-002 Ollama para intención, Claude para lo pesado']},
  {id:'entreno',n:'App de entreno',a:'Personal',f:'Construcción',w:40,repo:'modos-gym',b:'personal/app-entreno',c:'Modo Finde',hace:'ayer',
@@ -557,7 +557,7 @@ V.revision = () => {
   <div style="display:flex;flex-direction:column;gap:14px;min-height:0">
   <section class="card col" style="flex:none"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><h2>Constancia · últimas 16 semanas</h2><span class="muted" style="font-size:12px;display:inline-flex;gap:4px;align-items:center">menos ${['','l1','l2','l3','l4'].map(c=>`<i class="hq ${c}" style="width:12px;height:12px;border-radius:3px;display:inline-block;background:${c?'var(--ac)':'#1A1D22'};opacity:${({'':1,l1:.28,l2:.5,l3:.75,l4:1})[c]}"></i>`).join('')} más</span></div><div class="heat">${heat}</div><span class="muted" style="font-size:13px">${SW?'Cada cuadro es un día: notas tocadas en tus bóvedas.':'Cada cuadro es un día: estudio, entrenos y commits juntos.'}</span></section>
   <section class="grid4" style="grid-template-columns:repeat(3,minmax(0,1fr));flex:1 1 0;min-height:0">
-   ${lst('Cerrado','var(--ok)',SW?SW.cerrado.map(esc):['Diseño del panel de Roboti','Motor Python: fase build','Propuesta a 3RG enviada','Script de status de las bóvedas','3 entrenos en modo Volumen'])}
+   ${lst('Cerrado','var(--ok)',SW?SW.cerrado.map(esc):['Diseño del panel de BISHOP','Motor Python: fase build','Propuesta a 3RG enviada','Script de status de las bóvedas','3 entrenos en modo Volumen'])}
    ${lst('Atascado','var(--warn)',SW?SW.atascado.map(esc):['Conectar FatSecret a n8n','Cuestionario de 3RG sin respuesta'])}
    ${lst('Aprendido','#A78BFA',SW?SW.aprendido.map(esc):['Bases no ve tareas: Dataview para eso','Long polling evita exponer el Mac','Whisper turbo cabe con Qwen 7B en 16 GB'])}
   </section>
@@ -570,7 +570,7 @@ V.revision = () => {
 const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 function indice(){
   return [
-    ...[['Roboti, dime status','prompt'],['Nueva tarea','nueva'],['Ir a hoy en el calendario','hoy']].map(([t,a])=>({k:'Orden',t,go:()=>{ if(a==='prompt'){ir('prompt');setTimeout(()=>preguntar(t),50)} else if(a==='hoy'){S.cal.sel=HOY;{const h=new Date(HOY+'T12:00');S.cal.y=h.getFullYear();S.cal.m=h.getMonth()};ir('calendario')} else toast('Nueva tarea: se crearía en la bóveda (prototipo)') }})),
+    ...[['BISHOP, dime status','prompt'],['Nueva tarea','nueva'],['Ir a hoy en el calendario','hoy']].map(([t,a])=>({k:'Orden',t,go:()=>{ if(a==='prompt'){ir('prompt');setTimeout(()=>preguntar(t),50)} else if(a==='hoy'){S.cal.sel=HOY;{const h=new Date(HOY+'T12:00');S.cal.y=h.getFullYear();S.cal.m=h.getMonth()};ir('calendario')} else toast('Nueva tarea: se crearía en la bóveda (prototipo)') }})),
     ...VISTAS.map(([v,n])=>({k:'Pantalla',t:n,go:()=>ir(v)})),
     ...PROY.map(p=>({k:'Proyecto',t:p.n,d:p.f,go:()=>{S.proy=p.id;ir('proyectos');render()}})),
     ...D.tareas.map(t=>({k:'Tarea',t:t.x,d:t.p,go:()=>ir('tareas')})),
@@ -584,7 +584,7 @@ function pintarPal(){
   const q=norm($('#q').value.trim());
   P.res = indice().filter(r=>!q || norm(r.t+' '+(r.d||'')+' '+r.k).includes(q)).slice(0,12);
   if(P.sel>=P.res.length) P.sel=0;
-  $('#res').innerHTML = P.res.map((r,i)=>`<li class="${i===P.sel?'sel':''}"><button data-pal="${i}"><span class="k">${r.k}</span><span>${esc(r.t)}</span><span class="muted" style="font-size:12px">${esc(r.d||'')}</span></button></li>`).join('') || '<li class="muted" style="padding:14px">Sin resultados. Pulsa ↵ para preguntárselo a Roboti.</li>';
+  $('#res').innerHTML = P.res.map((r,i)=>`<li class="${i===P.sel?'sel':''}"><button data-pal="${i}"><span class="k">${r.k}</span><span>${esc(r.t)}</span><span class="muted" style="font-size:12px">${esc(r.d||'')}</span></button></li>`).join('') || '<li class="muted" style="padding:14px">Sin resultados. Pulsa ↵ para preguntárselo a BISHOP.</li>';
 }
 function abrirPal(){ P.abierto=true; P.sel=0; $('#ov').classList.add('on'); $('#q').value=''; pintarPal(); $('#q').focus() }
 function cerrarPal(){ P.abierto=false; $('#ov').classList.remove('on') }
@@ -619,10 +619,10 @@ async function preguntar(texto){
   S.chat.push({me:1,t:texto}); const resp={who,t:'…'}; S.chat.push(resp); render();
   try{
     if(LIVE.modo==='servidor'){
-      const r=await fetch(motor==='ollama'?'/api/ollama':'/api/claude',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(motor==='ollama'?{messages:[{role:'system',content:'Eres Roboti, el asistente personal de Luis Miguel. Responde en español, breve y directo.'},{role:'user',content:ctx+texto}]}:{prompt:ctx+texto})});
+      const r=await fetch(motor==='ollama'?'/api/ollama':'/api/claude',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(motor==='ollama'?{messages:[{role:'system',content:'Eres BISHOP, el asistente personal de Luis Miguel. Responde en español, breve y directo.'},{role:'user',content:ctx+texto}]}:{prompt:ctx+texto})});
       const j=await r.json(); if(j.error) throw new Error(j.error); resp.t=j.text;
     } else if(motor==='ollama'){
-      const r=await fetch(CONFIG.ollama+'/api/chat',{method:'POST',body:JSON.stringify({model:CONFIG.ollamaModel,stream:false,messages:[{role:'system',content:'Eres Roboti, el asistente personal de Luis Miguel. Responde en español, breve y directo.'},{role:'user',content:ctx+texto}]})});
+      const r=await fetch(CONFIG.ollama+'/api/chat',{method:'POST',body:JSON.stringify({model:CONFIG.ollamaModel,stream:false,messages:[{role:'system',content:'Eres BISHOP, el asistente personal de Luis Miguel. Responde en español, breve y directo.'},{role:'user',content:ctx+texto}]})});
       resp.t=(await r.json()).message.content;
     } else {
       const r=await fetch(CONFIG.claudeBridge,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:ctx+texto})});
@@ -642,7 +642,7 @@ let ACTUAL = (()=>{ try{ const v=(location.hash||'').slice(1); return V[v]?v:'in
 function vista(){ return ACTUAL }
 function ir(v){ if(!V[v]) v='inicio'; ACTUAL=v; try{ if(location.hash!=='#'+v) history.replaceState(null,'','#'+v) }catch(e){} render(); try{ scrollTo(0,0) }catch(e){} }
 function render(){
-  const v=vista(); $('#app').innerHTML = V[v]() + '<p class="foot">Prototipo con datos de ejemplo · Madre CG</p>'; dock(v);
+  const v=vista(); $('#app').innerHTML = V[v]() + '<p class="foot">Prototipo con datos de ejemplo · BISHOP</p>'; dock(v);
   const m=$('#msgs'); if(m) m.scrollTop=m.scrollHeight;
 }
 window.addEventListener('hashchange',()=>{ const v=(location.hash||'').slice(1); if(V[v]&&v!==ACTUAL) ir(v) });
@@ -658,7 +658,7 @@ document.addEventListener('click',e=>{
   else if(d.mod){ S.modelo=d.mod; render() }
   else if(d.ctx){ S.ctx=d.ctx; render() }
   else if(d.bib){ const t=$('#p'); t.value=D.biblia[d.bib][2]; t.focus(); }
-  else if(d.ac){ document.documentElement.style.setProperty('--ac',d.ac); try{localStorage.setItem('roboti-ac',d.ac)}catch(e){} render() }
+  else if(d.ac){ document.documentElement.style.setProperty('--ac',d.ac); try{localStorage.setItem('bishop-ac',d.ac)}catch(e){} render() }
   else if(d.day){ S.cal.sel=d.day; const x=new Date(d.day+'T12:00'); if(S.cal.modo==='Mes'&&x.getMonth()!==S.cal.m){S.cal.m=x.getMonth();S.cal.y=x.getFullYear()} render() }
   else if(d.cal){ S._calTocado=true; if(d.cal==='hoy'){const h=new Date(HOY+'T12:00'); S.cal={...S.cal,y:h.getFullYear(),m:h.getMonth(),sel:HOY}} else if(S.cal.modo==='Mes'){ const x=new Date(S.cal.y,S.cal.m+ +d.cal,1); S.cal.y=x.getFullYear(); S.cal.m=x.getMonth(); S.cal.sel=kdate(x) } else { const x=new Date(S.cal.sel+'T12:00'); x.setDate(x.getDate()+7*d.cal); S.cal.sel=kdate(x); S.cal.y=x.getFullYear(); S.cal.m=x.getMonth() } render() }
   else if(d.calmodo){ S.cal.modo=d.calmodo; render() }
@@ -783,7 +783,7 @@ document.addEventListener('keydown',e=>{ if(!N.abierto) return;
   else if(e.key==='Escape'){ cerrarNota() } });
 /* ====== Conocimiento: revisar una a una y compilar al wiki ====== */
 const R = { abierto:false, i:0, lista:[], marca:{}, texto:{}, salida:null };
-function necesitaServidor(){ if(LIVE.modo==='servidor') return false; toast(LIVE.modo==='estatico'?'Esto solo funciona con el servidor: abre «Abrir Mother HQ»':'Datos de ejemplo: arranca el servidor para usarlo'); return true }
+function necesitaServidor(){ if(LIVE.modo==='servidor') return false; toast(LIVE.modo==='estatico'?'Esto solo funciona con el servidor: abre «Abrir BISHOP»':'Datos de ejemplo: arranca el servidor para usarlo'); return true }
 function abrirRev(archivo){
   if(necesitaServidor()) return;
   R.lista=(D.kbPend||[]).slice(); R.salida=null;
@@ -839,7 +839,7 @@ document.addEventListener('keydown',e=>{ if(!R.abierto) return;
   else if(e.key==='ArrowLeft'&&R.i>0){ R.i--; pintarRev() } });
 async function compilarWiki(archivos){
   if(necesitaServidor()) return;
-  if(!D.puedeCompilar){ toast('Para compilar hace falta Claude Code: activa «claude» en mother_hq.json'); return }
+  if(!D.puedeCompilar){ toast('Para compilar hace falta Claude Code: activa «claude» en bishop.json'); return }
   const n=archivos&&archivos.length?archivos.length:(D.kbPend||[]).length;
   if(!archivos&&!confirm(`Claude Code va a compilar ${n} ${n===1?'captura':'capturas'} de raw/ al wiki siguiendo AGENTS.md (escribe en wiki/, index.md y log.md y hace commit). ¿Sigo?`)) return;
   try{ const j=await api('/api/compilar',{archivos:archivos||[]}); D.trabajo=j.trabajo; toast('Compilando '+n+(n===1?' captura':' capturas')+' con Claude…'); render(); vigilarTrabajo() }catch(e){}
@@ -874,7 +874,7 @@ function aplicar(E){
   D.ctx=['Bóveda conocimiento',...E.proyectos.map(p=>p.n),'Tareas de hoy','Sin contexto']; if(!D.ctx.includes(S.ctx)) S.ctx='Bóveda conocimiento';
   if(!S._calTocado){ const d=new Date(HOY+'T12:00'); S.cal={...S.cal,y:d.getFullYear(),m:d.getMonth(),sel:HOY} }
   S.area=0;
-  S.chat=[{who:'Roboti',t:'Estoy leyendo '+E.fuentes.bovedas.join(' y ')+'. '+E.inicio.resumen+'. Pregúntame lo que quieras.'}];
+  S.chat=[{who:'BISHOP',t:'Estoy leyendo '+E.fuentes.bovedas.join(' y ')+'. '+E.inicio.resumen+'. Pregúntame lo que quieras.'}];
 }
 async function api(url,body){
   const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -885,7 +885,7 @@ D.columnas=[['v','Vencidas','var(--bad)'],['h','Hoy','var(--ac)'],['s','Esta sem
 async function cargar(){
   const local=/^https?:$/.test(location.protocol) && /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
   if(local){ try{ const r=await fetch('/api/estado'); if(r.ok){ aplicar(await r.json()); LIVE.modo='servidor' } }catch(e){} }
-  else if(window.MOTHER_HQ_ESTADO){ aplicar(window.MOTHER_HQ_ESTADO); LIVE.modo='estatico' }
+  else if(window.BISHOP_ESTADO){ aplicar(window.BISHOP_ESTADO); LIVE.modo='estatico' }
   render();
 }
 setInterval(async()=>{ if(LIVE.modo!=='servidor'||P.abierto||R.abierto||N.abierto||document.activeElement&&document.activeElement.id==='p') return;

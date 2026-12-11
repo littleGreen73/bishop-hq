@@ -50,19 +50,19 @@ test('las notas del servidor salen en la lista, en la tarjeta de Inicio y en el 
   assert.match(a.$('#hub-panel .hub-links').textContent, /6 notas/);
   a.ir('mapa');
   assert.deepEqual([...idsMapa(a)].sort(), [...DEMO].sort());
-  assert.equal(a.almacen.leer('madre-notas'), null);
+  assert.equal(a.almacen.leer('bishop-notas'), null);
   assert.deepEqual(sinErrores(a), []);
 });
 
 test('las notas que quedaron en este navegador (modo ejemplo) no se mezclan con las del servidor ni se tocan', async () => {
   const viejas = JSON.stringify([{ id: 'nlocal1', t: 'Nota local de otra sesión', ar: 'salud', c: '2026-11-01T10:00' }]);
-  const a = await abrir({ almacen: { 'madre-notas': viejas } });
+  const a = await abrir({ almacen: { 'bishop-notas': viejas } });
   assert.deepEqual(ids(a), DEMO);
   escribirNota(a, 'Nueva con servidor', 'trabajo');
   await a.asentar();
   a.click('[data-nborrar="ndemo06"]');
   await a.asentar();
-  assert.equal(a.almacen.leer('madre-notas'), viejas, 'sigue como estaba');
+  assert.equal(a.almacen.leer('bishop-notas'), viejas, 'sigue como estaba');
   assert.ok(!ids(a).includes('nlocal1'));
 });
 
@@ -86,7 +86,7 @@ test('alta: aparece al instante, viaja a /api/apunte con {texto, area} y se conf
   assert.equal(toast(a), 'Nota guardada en Clientes');
   assert.equal(a.doc.activeElement.id, 'nt', 'el foco sigue en la captura');
   assert.equal(a.$('#nt').value, '');
-  assert.equal(a.almacen.leer('madre-notas'), null, 'con servidor no se escribe en localStorage');
+  assert.equal(a.almacen.leer('bishop-notas'), null, 'con servidor no se escribe en localStorage');
   assert.equal(a.leer('CONECTADO'), true);
   assert.equal(etiqueta(a), 'Datos de demostración');
   assert.deepEqual(sinErrores(a), []);
@@ -228,7 +228,7 @@ test('alta rechazada ({error} 400): la nota desaparece, el texto vuelve al campo
   assert.equal(a.leer('S.nota'), null);
   assert.equal(a.leer('CONECTADO'), true, 'un 400 no es una caída del servidor');
   assert.equal(etiqueta(a), 'Datos de demostración');
-  assert.equal(a.almacen.leer('madre-notas'), null);
+  assert.equal(a.almacen.leer('bishop-notas'), null);
   assert.deepEqual(sinErrores(a), []);
 });
 
@@ -343,7 +343,7 @@ test('borrar: se quita al instante, viaja a /api/apunte/borrar con el id como te
   assert.deepEqual(idsLista(a), quedan);
   assert.match(a.$('.top .rt').textContent, /5 notas/);
   assert.equal(toast(a), 'Nota borrada', 'un éxito no añade más avisos');
-  assert.equal(a.almacen.leer('madre-notas'), null);
+  assert.equal(a.almacen.leer('bishop-notas'), null);
   a.ir('inicio');
   a.click('#tab-notas');
   assert.deepEqual(idsHub(a), ['ndemo05', 'ndemo04', 'ndemo02']);

@@ -20,7 +20,7 @@ description: Centro de mando personal en local. Bóvedas de Markdown, correo, ca
   <a class="card" href="docs/ESQUEMA.html"><b>Esquema técnico</b><small>Todas las claves de configuración, los ficheros de datos, la API HTTP y las herramientas MCP.</small></a>
   <a class="card" href="TRASPASO.html"><b>Traspaso</b><small>Qué es, estado del MVP, decisiones de diseño que no se tocan, pantallas, arquitectura y siguientes pasos.</small></a>
   <a class="card" href="docs/MIGRACION.html"><b>Migración</b><small>Qué cambió de nombre y cómo pasar de la versión anterior en el PC y en el Mac Mini.</small></a>
-  <a class="card" href="panel/"><b>Panel de demostración</b><small>El panel abierto sin servidor, con datos de ejemplo. El real se arranca en local con <code>python -m mother_hq</code>.</small></a>
+  <a class="card" href="panel/"><b>Panel de demostración</b><small>El panel abierto sin servidor, con datos de ejemplo. El real se arranca en local con <code>python -m bishop</code>.</small></a>
 </div>
 
 ## Empezar
@@ -28,16 +28,16 @@ description: Centro de mando personal en local. Bóvedas de Markdown, correo, ca
 Solo necesita **Python 3.9 o posterior**, sin nada que instalar. Para verlo con datos de ejemplo, sin tocar nada tuyo:
 
 ```
-python -m mother_hq --demo
+python -m bishop --demo
 ```
 
-Abre `http://127.0.0.1:8770`. Para usarlo con tus bóvedas, crea `mother_hq.local.json` con la carpeta que las contiene y arráncalo con `python -m mother_hq`, `Abrir Mother HQ.bat` (Windows) o `abrir-mother-hq.command` (Mac):
+Abre `http://127.0.0.1:8770`. Para usarlo con tus bóvedas, crea `bishop.local.json` con la carpeta que las contiene y arráncalo con `python -m bishop`, `Abrir BISHOP.bat` (Windows) o `abrir-bishop.command` (Mac):
 
 ```json
 { "raiz": "C:/ruta/a/tus/bovedas" }
 ```
 
-Si algo no aparece, `python -m mother_hq --diagnostico` dice qué bóvedas encuentra y qué fuentes están activas. Los pasos completos están en la [guía piloto](GUIA-PILOTO.html).
+Si algo no aparece, `python -m bishop --diagnostico` dice qué bóvedas encuentra y qué fuentes están activas. Los pasos completos están en la [guía piloto](GUIA-PILOTO.html).
 
 ## Qué tiene
 

@@ -4,8 +4,8 @@
 .env
 .env.*
 
-# Configuración local (correo, chats de Telegram, rutas): se mezcla sobre mother_hq.json
-mother_hq.local.json
+# Configuración local (correo, chats de Telegram, rutas): se mezcla sobre bishop.json
+bishop.local.json
 
 # Datos de uso: se generan al ejecutar
 /datos/

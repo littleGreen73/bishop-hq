@@ -12,9 +12,9 @@ import urllib.error
 from pathlib import Path
 from unittest import mock
 
-from mother_hq import compilar, conocimiento, ia, musica, registro
-from mother_hq.config import CONF_DEF
-from mother_hq.ia import MotorApagado
+from bishop import compilar, conocimiento, ia, musica, registro
+from bishop.config import CONF_DEF
+from bishop.ia import MotorApagado
 
 from .ayuda import ApiFalsa, carpeta_temporal, contexto_demo, contexto_vacio, escribir, esperar, programa_falso
 
@@ -297,7 +297,7 @@ class TestOllamaChat(unittest.TestCase):
 
     def test_envia_el_modelo_y_los_mensajes_y_devuelve_el_texto(self):
         ctx = self.preparar()
-        mensajes = [{"role": "system", "content": "Eres Roboti"}, {"role": "user", "content": "¿Qué toca hoy? ñ"}]
+        mensajes = [{"role": "system", "content": "Eres BISHOP"}, {"role": "user", "content": "¿Qué toca hoy? ñ"}]
         self.assertEqual(ia.preguntar_ollama(ctx, mensajes), "Hola")
         (p,) = self.api.a("/api/chat")
         self.assertEqual((p["metodo"], p["cuerpo"]), ("POST", {"model": "modelo-por-defecto", "stream": False, "messages": mensajes}))
@@ -537,7 +537,7 @@ class TestCompilar(unittest.TestCase):
         compilar.lanzar(self.ctx, None)
         apunte, trabajo = self.esperar_fin()
         self.assertEqual((trabajo["estado"], apunte["estado"]), ("error", "error"))
-        self.assertRegex(trabajo["salida"], r"^Se pasó de \d+ min y lo he parado\. Sube compilar\.segundos en mother_hq\.json\.$")
+        self.assertRegex(trabajo["salida"], r"^Se pasó de \d+ min y lo he parado\. Sube compilar\.segundos en bishop\.json\.$")
         self.assertEqual((trabajo["despues"], self.pendientes()), (trabajo["antes"], antes))
 
     def test_cancelar(self):

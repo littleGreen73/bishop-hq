@@ -1,7 +1,7 @@
 'use strict';
 /*
- * Servidor falso de Madre CG para las pruebas de la interfaz. Imita GET /api/madre y las rutas POST de mother_hq
- * (servidor.py y datos.py) sobre tests/ui/madre_demo.json, una copia del ejemplo real de /api/madre en modo demo.
+ * Servidor falso de BISHOP para las pruebas de la interfaz. Imita GET /api/panel y las rutas POST de bishop
+ * (servidor.py y datos.py) sobre tests/ui/bishop_demo.json, una copia del ejemplo real de /api/panel en modo demo.
  * No abre ningún puerto: `servidor.fetch` es una función suelta (sin `this`) que cargarApp({ servidor }) instala como el `fetch`
  * de la página, y `servidor.reloj` (que cargarApp sustituye por el reloj falso) marca la hora del servidor.
  * Este fichero no se llama *.test.js para que `node --test tests/ui` no lo ejecute como prueba.
@@ -9,7 +9,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const RUTA_DEMO = path.join(__dirname, 'madre_demo.json');
+const RUTA_DEMO = path.join(__dirname, 'bishop_demo.json');
 const AREAS = ['trabajo', 'cliente', 'salud', 'estudio', 'personal', 'finanzas'];
 const ORDEN_COL = { v: 0, h: 1, s: 2, a: 3 };
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -27,7 +27,7 @@ class ErrorHTTP extends Error {
   constructor(status, mensaje) { super(mensaje); this.status = status; }
 }
 
-/* Validaciones con los mismos mensajes que mother_hq/datos.py */
+/* Validaciones con los mismos mensajes que bishop/datos.py */
 function pedirTexto(v, tope, que, defecto) {
   const t = typeof v === 'string' ? v.trim() : '';
   if (!t) { if (defecto !== undefined) return defecto; throw new ErrorHTTP(400, `Escribe ${que}.`); }
@@ -77,7 +77,7 @@ function crearServidor(op = {}) {
 
   const publica = (a, ahora) => ({ t: a.t, ar: a.ar, min: a.min, ini: momento(a.iniMs), fin: momento(a.finMs), origen: a.origen, restante: Math.max(0, Math.trunc((a.finMs - ahora) / 1000)) });
 
-  // Deja el modelo como lo devolvería mother_hq ahora mismo: consolida la sesión vencida y recalcula lo derivado.
+  // Deja el modelo como lo devolvería bishop ahora mismo: consolida la sesión vencida y recalcula lo derivado.
   function componer() {
     const ahora = srv.reloj(), f = modelo.foco;
     if (activa && !srv.sinConsolidar && ahora >= activa.finMs) {
@@ -103,7 +103,7 @@ function crearServidor(op = {}) {
       : { tarea: null, pendientes: 0, motivo: VACIO };
     return modelo;
   }
-  const salida = (extra = {}) => ({ ...extra, ok: true, madre: copia(componer()) });
+  const salida = (extra = {}) => ({ ...extra, ok: true, panel: copia(componer()) });
   const ordenarNotas = () => modelo.notas.sort((a, b) => (a.c < b.c ? 1 : a.c > b.c ? -1 : 0));
   const etiquetaDia = due => {
     const [y, m, d] = due.split('-').map(Number), dia = new Date(y, m - 1, d, 12);
@@ -111,7 +111,7 @@ function crearServidor(op = {}) {
   };
 
   const GETS = {
-    '/api/madre': () => copia(componer()),
+    '/api/panel': () => copia(componer()),
     '/api/decidir/item': q => {
       const id = q.get('id') || '';
       if (!modelo.decidir.some(d => d.id === id)) throw new ErrorHTTP(404, 'Esa propuesta ya no está en la cola.');
@@ -152,7 +152,7 @@ function crearServidor(op = {}) {
       if (c.voz !== undefined && typeof c.voz !== 'boolean') throw new ErrorHTTP(400, 'voz debe ser verdadero o falso');
       const hoy = modelo.hoy, lunes = new Date(hoy + 'T12:00:00'), dom = fecha(lunes.getTime() + (6 - ((lunes.getDay() + 6) % 7)) * 86400000);
       const col = !due ? 'a' : due < hoy ? 'v' : due === hoy ? 'h' : due <= dom ? 's' : 'a';
-      const t = { id: `u-srv-${++contador}`, x, p: 'Madre CG', d: due ? etiquetaDia(due) : '—', col, ar, min, voz: !!c.voz, due, hecha: false, propia: true };
+      const t = { id: `u-srv-${++contador}`, x, p: 'BISHOP', d: due ? etiquetaDia(due) : '—', col, ar, min, voz: !!c.voz, due, hecha: false, propia: true };
       modelo.tareas.push(t);
       const clave = u => [ORDEN_COL[u.col], u.ro ? 1 : 0, u.due || '9999'];
       modelo.tareas = modelo.tareas.map((u, i) => [u, i]).sort(([a, i], [b, j]) => {
@@ -194,7 +194,7 @@ function crearServidor(op = {}) {
     '/api/apunte': c => {
       const t = pedirTexto(c.texto, 500, 'la nota'), ar = pedirArea(c.area, 'personal'), ahora = srv.reloj();
       const n = { id: 'nsrv' + (++contador), t, ar, c: `${fecha(ahora)}T${hora(ahora)}` };
-      modelo.notas.push(n);      // como mother_hq: se guardan por orden de alta y el modelo las ordena por fecha descendente (estable: a la misma hora sale antes la más antigua)
+      modelo.notas.push(n);      // como bishop: se guardan por orden de alta y el modelo las ordena por fecha descendente (estable: a la misma hora sale antes la más antigua)
       ordenarNotas();
       return salida({ apunte: copia(n) });
     },

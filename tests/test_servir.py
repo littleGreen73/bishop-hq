@@ -6,8 +6,8 @@ import unittest
 import urllib.request
 from unittest import mock
 
-from mother_hq import servidor
-from mother_hq.config import HOST
+from bishop import servidor
+from bishop.config import HOST
 
 from .ayuda import ServidorPrueba, contexto_demo, esperar
 
@@ -97,7 +97,7 @@ class TestServir(Base):
         self.assertTrue(i.terminada())
         self.assertEqual(i.resultado, [0])
         self.assertFalse(escucha(i.puerto))
-        self.assertIn("Madre CG en %s  (Ctrl+C para parar)" % self.url(i.puerto), self.mensajes())
+        self.assertIn("BISHOP en %s  (Ctrl+C para parar)" % self.url(i.puerto), self.mensajes())
         self.navegador.assert_not_called()
 
     def test_abre_el_navegador_una_vez_arrancado(self):
@@ -120,7 +120,7 @@ class TestServir(Base):
             puerto = ocupante.getsockname()[1]
             r = servidor.servir(self.ctx, abrir=False, siempre=True, puerto=puerto)
         self.assertEqual(r, 0)
-        self.assertEqual(self.mensajes(), ["El puerto %d ya está en uso (¿Madre CG ya está en marcha?)." % puerto])
+        self.assertEqual(self.mensajes(), ["El puerto %d ya está en uso (¿BISHOP ya está en marcha?)." % puerto])
         self.navegador.assert_not_called()
 
     def test_puerto_ocupado_abre_la_pagina_del_que_ya_esta_en_marcha(self):
@@ -136,7 +136,7 @@ class TestServir(Base):
         nuevo = Instancia(self, self.ctx, esperar_a_que_escuche=False, puerto=viejo.puerto, reiniciar=True)
         self.assertTrue(viejo.terminada(15))
         self.assertEqual(viejo.resultado, [0])
-        arrancados = lambda: [m for m in self.mensajes() if m.startswith("Madre CG en")]
+        arrancados = lambda: [m for m in self.mensajes() if m.startswith("BISHOP en")]
         self.assertTrue(esperar(lambda: len(arrancados()) == 2, 15))
         self.assertEqual(pedir(nuevo.puerto, "/api/diagnostico")[0], 200)
         self.assertTrue(nuevo.hilo.is_alive())
@@ -219,7 +219,7 @@ class TestServir(Base):
         with mock.patch.object(servidor, "Servidor", falso):
             self.assertEqual(servidor.servir(self.ctx, abrir=False, siempre=True, puerto=9), 0)
         self.assertEqual((falso.direccion, falso.cerrado), ((HOST, 9), True))
-        self.assertIn("Madre CG en %s  (Ctrl+C para parar)" % self.url(9), self.mensajes())
+        self.assertIn("BISHOP en %s  (Ctrl+C para parar)" % self.url(9), self.mensajes())
 
     def test_un_error_al_servir_tambien_cierra_el_servidor(self):
         falso = self.servidor_falso(RuntimeError)

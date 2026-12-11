@@ -33,7 +33,7 @@ const marcar = (a, el, valor) => { el.checked = valor; return a.cambiar(el); };
 const texto = a => a.$('#app').textContent;
 const sinErrores = a => a.consola.filter(c => c[0] === 'error').map(c => c[1].map(String).join(' '));
 
-/** Peticiones de escritura al servidor falso (todo lo que no es GET /api/madre ni música). */
+/** Peticiones de escritura al servidor falso (todo lo que no es GET /api/panel ni música). */
 const escrituras = a => a.servidor.llamadas.filter(l => l.metodo === 'POST' && l.ruta !== '/api/music');
 
 /** Modelo del servidor (copia del demo) con cambios a medida. */

@@ -35,7 +35,7 @@ test('el montaje copia diseño, guías y panel, y nada más del repositorio', as
   }
   assert.ok(!fs.existsSync(path.join(destino, 'build.mjs')));
   assert.ok(!fs.existsSync(path.join(destino, 'build.test.js')));
-  assert.ok(!fs.existsSync(path.join(destino, 'mother_hq')));
+  assert.ok(!fs.existsSync(path.join(destino, 'bishop')));
   fs.rmSync(destino, { recursive: true, force: true });
 });
 

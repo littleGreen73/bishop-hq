@@ -11,11 +11,11 @@ from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent.parent
 HOST, PUERTO = "127.0.0.1", 8770                     # 8765 ya lo usa dashboard.py
-FICHERO = "mother_hq.json"
-FICHERO_LOCAL = "mother_hq.local.json"               # privado de cada máquina; no se versiona
+FICHERO = "bishop.json"
+FICHERO_LOCAL = "bishop.local.json"               # privado de cada máquina; no se versiona
 REGISTRO = "decisiones.jsonl"
-ENV_RAIZ, ENV_DATOS, ENV_GMAIL = "MOTHER_HQ_RAIZ", "MOTHER_HQ_DATOS", "MOTHER_HQ_GMAIL_CLAVE"
-ENV_TELEGRAM = "MOTHER_HQ_TELEGRAM_TOKEN"
+ENV_RAIZ, ENV_DATOS, ENV_GMAIL = "BISHOP_RAIZ", "BISHOP_DATOS", "BISHOP_GMAIL_CLAVE"
+ENV_TELEGRAM = "BISHOP_TELEGRAM_TOKEN"
 
 CONF_DEF = {
     "raiz": "",
@@ -53,7 +53,7 @@ def leer_json(ruta):
 
 
 def cargar(carpeta=None):
-    """Valores por defecto < mother_hq.json < mother_hq.local.json. Lanza ValueError si un JSON está roto."""
+    """Valores por defecto < bishop.json < bishop.local.json. Lanza ValueError si un JSON está roto."""
     carpeta = Path(carpeta) if carpeta else AQUI
     conf = copy.deepcopy(CONF_DEF)
     for nombre in (FICHERO, FICHERO_LOCAL):
@@ -273,7 +273,7 @@ def guardar_editor(ctx, capa, valores, revision, borrar_ics=False):
 
 
 def resolver_raiz(conf, raiz=None, entorno=None, aqui=None):
-    """Carpeta que contiene las bóvedas: --raiz, MOTHER_HQ_RAIZ, «raiz» de la configuración o la carpeta superior."""
+    """Carpeta que contiene las bóvedas: --raiz, BISHOP_RAIZ, «raiz» de la configuración o la carpeta superior."""
     entorno = os.environ if entorno is None else entorno
     aqui = Path(aqui) if aqui else AQUI
     for valor in (raiz, entorno.get(ENV_RAIZ), (conf or {}).get("raiz")):
@@ -284,7 +284,7 @@ def resolver_raiz(conf, raiz=None, entorno=None, aqui=None):
 
 
 def resolver_datos(datos=None, entorno=None, aqui=None):
-    """Carpeta de datos propios (registro de decisiones, estado): --datos, MOTHER_HQ_DATOS o «datos» junto al código."""
+    """Carpeta de datos propios (registro de decisiones, estado): --datos, BISHOP_DATOS o «datos» junto al código."""
     entorno = os.environ if entorno is None else entorno
     aqui = Path(aqui) if aqui else AQUI
     for valor in (datos, entorno.get(ENV_DATOS)):

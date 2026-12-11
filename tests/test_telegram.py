@@ -11,8 +11,8 @@ import urllib.error
 from datetime import date, datetime, timedelta
 from unittest import mock
 
-from mother_hq import datos, madre, telegram
-from mother_hq.config import ENV_TELEGRAM
+from bishop import datos, panel, telegram
+from bishop.config import ENV_TELEGRAM
 
 from .ayuda import ApiFalsa, Reloj, contexto_demo, contexto_vacio, escribir, esperar, instantanea
 
@@ -184,17 +184,17 @@ class TestTexto(unittest.TestCase):
 class TestOrden(unittest.TestCase):
     def test_las_ordenes_que_entiende(self):
         casos = (("/status", ("status", "")), ("/STATUS", ("status", "")), ("  /ahora  ", ("ahora", "")),
-                 ("/status@MadreBot", ("status", "")), ("/foco", ("foco", "")),
+                 ("/status@BishopBot", ("status", "")), ("/foco", ("foco", "")),
                  ("/foco 25 revisar la propuesta", ("foco", "25 revisar la propuesta")),
-                 ("/foco@MadreBot   parar ", ("foco", "parar")),
-                 ("Roboti, dime status", ("status", "")), ("roboti dime el status", ("status", "")),
-                 ("ROBOTI: dime status!", ("status", "")))
+                 ("/foco@BishopBot   parar ", ("foco", "parar")),
+                 ("BISHOP, dime status", ("status", "")), ("bishop dime el status", ("status", "")),
+                 ("BISHOP: dime status!", ("status", "")))
         for texto, esperado in casos:
             with self.subTest(texto=texto):
                 self.assertEqual(telegram._orden(texto), esperado)
 
     def test_todo_lo_demas_no_es_una_orden(self):
-        for texto in ("", "hola", "/", "/start", "/otra cosa", "/status2", "status", "dime status", "Roboti, dime status por favor"):
+        for texto in ("", "hola", "/", "/start", "/otra cosa", "/status2", "status", "dime status", "BISHOP, dime status por favor"):
             with self.subTest(texto=texto):
                 self.assertIsNone(telegram._orden(texto))
 
@@ -321,11 +321,11 @@ class TestProcesar(Base):
             with self.subTest(n=n):
                 self.bot.procesar(caso)
         self.assertEqual(self.tg.textos(), [telegram.AYUDA] * len(casos))
-        for trozo in ("/status", "/ahora", "/foco [minutos] [texto]", "/foco parar", "Roboti, dime status"):
+        for trozo in ("/status", "/ahora", "/foco [minutos] [texto]", "/foco parar", "BISHOP, dime status"):
             self.assertIn(trozo, telegram.AYUDA)
 
-    def test_roboti_dime_status_es_lo_mismo_que_status(self):
-        self.assertEqual(self.bot.atender(CHAT, "Roboti, dime status"), self.bot.atender(CHAT, "/status"))
+    def test_bishop_dime_status_es_lo_mismo_que_status(self):
+        self.assertEqual(self.bot.atender(CHAT, "BISHOP, dime status"), self.bot.atender(CHAT, "/status"))
 
     def test_los_asteriscos_y_los_guiones_bajos_llegan_tal_cual(self):
         titulo = "Revisar *negrita* y _cursiva_ [enlace](http://x) <b>x</b>"
@@ -357,7 +357,7 @@ class TestProcesar(Base):
         self.assertTrue(c.exception.fatal)
 
     def test_si_atender_falla_se_contesta_algo_amable_sin_contar_el_detalle(self):
-        with mock.patch.object(madre, "modelo", side_effect=RuntimeError("secreto-xyz")):
+        with mock.patch.object(panel, "modelo", side_effect=RuntimeError("secreto-xyz")):
             self.bot.procesar(mensaje(CHAT, "/status"))
         self.assertEqual(self.tg.textos(), ["Ahora mismo no puedo leer tus datos. Inténtalo de nuevo en un momento."])
         self.assertEqual(self.salida, ["Telegram: no he podido atender un mensaje (RuntimeError)."])
@@ -380,7 +380,7 @@ class TestProcesar(Base):
 
     def test_status_ahora_y_la_ayuda_no_escriben_nada(self):
         foto = instantanea(self.ctx.raiz, self.ctx.datos)
-        for texto in ("/status", "/ahora", "hola", "/start", "Roboti, dime status", "/foco parar", "/foco 0"):
+        for texto in ("/status", "/ahora", "hola", "/start", "BISHOP, dime status", "/foco parar", "/foco 0"):
             self.bot.procesar(mensaje(CHAT, texto))
         self.bot.procesar(mensaje(999, "/foco 25"))
         self.assertEqual(instantanea(self.ctx.raiz, self.ctx.datos), foto)
@@ -406,16 +406,16 @@ class TestEstado(unittest.TestCase):
             "Proyectos estancados: 1")))
 
     def test_las_cifras_son_las_del_panel(self):
-        m, texto = madre.modelo(self.ctx), self.bot.atender(CHAT, "/status")
+        m, texto = panel.modelo(self.ctx), self.bot.atender(CHAT, "/status")
         p = m["puntuacion"]
         for linea in ("Puntuación del día: %d/100 (tareas %d · foco %d · hábitos %d · entreno %d)" % (p["total"], p["tareas"], p["foco"], p["hab"], p["ent"]),
                       "Decisiones pendientes: %d" % len(m["decidir"]), "Correos por responder: %d" % m["correo"]["no_leidos"],
-                      "Proyectos estancados: %d" % sum(1 for x in m["proyectos"] if madre.estancado(x)),
+                      "Proyectos estancados: %d" % sum(1 for x in m["proyectos"] if panel.estancado(x)),
                       "hechas hoy: %d" % len(m["hechas_hoy"])):
             self.assertIn(linea, texto)
 
     def test_no_cuenta_nada_de_lo_que_hay_dentro(self):
-        m, texto = madre.modelo(self.ctx), self.bot.atender(CHAT, "/status")
+        m, texto = panel.modelo(self.ctx), self.bot.atender(CHAT, "/status")
         secretos = [t["x"] for t in m["tareas"]] + [p["n"] for p in m["proyectos"]]
         secretos += [e[0] for dia in m["eventos"].values() for e in dia]
         secretos += [c[k] for c in m["correo"]["items"] for k in ("de", "as")]
@@ -829,7 +829,7 @@ class TestFallos(Base):
         self.arrancar()
         self.assertTrue(esperar(lambda: len(self.salida) >= 2, 10))
         self.assertIn("responde con el error 409 (Conflict: terminated by other getUpdates request); puede que haya otra copia "
-                      "de Madre CG usando este mismo bot. Lo reintento solo.", self.salida[0])
+                      "de BISHOP usando este mismo bot. Lo reintento solo.", self.salida[0])
         self.assertEqual(self.salida[1], "Telegram: conexión recuperada.")
 
     def test_un_429_espera_lo_que_pide_telegram(self):
@@ -953,7 +953,7 @@ class TestDescribir(unittest.TestCase):
     def test_sin_token_o_con_un_token_raro_avisa(self):
         linea = telegram.describir(self.contexto(), {})
         self.assertEqual(linea, "activado · 1 chat autorizado · FALTA EL TOKEN (archivo .telegram_token o variable "
-                                "MOTHER_HQ_TELEGRAM_TOKEN)")
+                                "BISHOP_TELEGRAM_TOKEN)")
         linea = telegram.describir(self.contexto(), {ENV_TELEGRAM: "esto-no-es-un-token"})
         self.assertEqual(linea, "activado · 1 chat autorizado · EL TOKEN NO TIENE EL FORMATO ESPERADO")
         self.assertNotIn("esto-no-es-un-token", linea)
@@ -1014,7 +1014,7 @@ class TestArrancar(unittest.TestCase):
     def test_sin_token_avisa_y_el_panel_sigue(self):
         self.assertIsNone(self.arrancar(self.contexto(), entorno={}))
         self.assertEqual(self.salida, ["Telegram: está activado pero falta el token (archivo .telegram_token o variable "
-                                       "MOTHER_HQ_TELEGRAM_TOKEN). El panel sigue sin el bot."])
+                                       "BISHOP_TELEGRAM_TOKEN). El panel sigue sin el bot."])
         self.sin_peticiones()
 
     def test_un_token_mal_formado_avisa_sin_repetirlo(self):
@@ -1046,7 +1046,7 @@ class TestArrancar(unittest.TestCase):
     def test_sin_chats_explica_como_emparejarlo_y_sigue_en_marcha(self):
         bot = self.arrancar(self.contexto(chat_ids=[]))
         self.assertEqual(len(self.salida), 1)
-        for trozo in ("bot activado, pero sin chats autorizados", "no contestará a nadie", "telegram.chat_ids", "mother_hq.local.json"):
+        for trozo in ("bot activado, pero sin chats autorizados", "no contestará a nadie", "telegram.chat_ids", "bishop.local.json"):
             self.assertIn(trozo, self.salida[0])
         self.assertTrue(bot._hilo.is_alive())
 

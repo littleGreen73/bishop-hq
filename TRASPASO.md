@@ -1,16 +1,16 @@
-# Madre CG — traspaso a Claude Code
+# BISHOP — traspaso a Claude Code
 
-> Contexto para continuar en Claude Code. Este fichero está en la raíz del repo `madre-cg` (rama `feat/mvp`): pásale este texto a Claude Code al empezar. La guía de uso es `GUIA-PILOTO.md`; el detalle técnico (configuración, datos, rutas HTTP, MCP y Telegram), `docs/ESQUEMA.md`; y lo que cambió respecto al piloto anterior, `docs/MIGRACION.md`.
+> Contexto para continuar en Claude Code. Este fichero está en la raíz del repo `bishop` (rama `feat/mvp`): pásale este texto a Claude Code al empezar. La guía de uso es `GUIA-PILOTO.md`; el detalle técnico (configuración, datos, rutas HTTP, MCP y Telegram), `docs/ESQUEMA.md`; y lo que cambió respecto al piloto anterior, `docs/MIGRACION.md`.
 
 ## Qué es
 
-Madre CG es el centro de mando personal de Luis Miguel: correo, trabajo, tareas, calendario, conocimiento e IA. **Roboti** es el asistente que vive detrás. Corre en el **Mac Mini M4 (16 GB)**, con entrada por **Telegram** cuando no está en casa. Los nombres que usaba el proyecto antes, y cómo pasar de ellos a los actuales, están en `docs/MIGRACION.md`.
+BISHOP es el centro de mando personal de Luis Miguel: correo, trabajo, tareas, calendario, conocimiento e IA. El asistente que vive detrás se llama igual. Corre en el **Mac Mini M4 (16 GB)**, con entrada por **Telegram** cuando no está en casa. Los nombres anteriores del proyecto y cómo pasar a BISHOP están en `docs/MIGRACION.md`.
 
 ## Estado actual
 
-- **MVP en la rama `feat/mvp`.** El servidor es el paquete `mother_hq/` (`python -m mother_hq`; solo biblioteca estándar, Python 3.9 o posterior). El panel es `index.html`: una sola página, HTML + CSS + JS vanilla, sin dependencias ni build, que pinta lo que calcula `/api/madre`.
+- **MVP en la rama `feat/mvp`.** El servidor es el paquete `bishop/` (`python -m bishop`; solo biblioteca estándar, Python 3.9 o posterior). El panel es `index.html`: una sola página, HTML + CSS + JS vanilla, sin dependencias ni build, que pinta lo que calcula `/api/panel`.
 - Lo propio del panel (tareas creadas ahí, hábitos, notas rápidas y sesiones de foco) se guarda en `datos/estado.json`, junto al programa; el Markdown de las bóvedas solo se toca cuando se aprueba o se marca algo.
-- Sin servidor, o con `python -m mother_hq --demo`, el panel usa datos de ejemplo y lo avisa junto al buscador.
+- Sin servidor, o con `python -m bishop --demo`, el panel usa datos de ejemplo y lo avisa junto al buscador.
 - Bot de Telegram real y opcional (`/status`, `/ahora`, `/foco`), apagado por defecto.
 - Pruebas: `python -m unittest discover -s tests -t .` y `node --test tests/ui`.
 - Prototipo original (diseño anterior, solo con datos de ejemplo): https://claude.ai/artifact/KBDJwpiRMuHM9kmXkWqSJg
@@ -18,7 +18,7 @@ Madre CG es el centro de mando personal de Luis Miguel: correo, trabajo, tareas,
 
 ## Decisiones de diseño (no cambiar sin preguntar)
 
-- **Graphite Data, solo tema oscuro** (no hay tema claro): minimalista, por widgets (rejilla bento). Sin melocotón como acento. Configuración separa **Acentos** y **Aplicación**. Acentos ofrece Gris `#E5E7EB`, Limón `#E6F06A` (por defecto), tres tríos de colores y paleta editable; lo personalizado se persiste en `localStorage['madre-acentos']`. Aplicación permite editar `mother_hq.json` y `mother_hq.local.json` con validación y revisión de concurrencia; las credenciales se mantienen fuera de esos JSON. El icono de Inicio y el dock abren Configuración.
+- **Graphite Data, solo tema oscuro** (no hay tema claro): minimalista, por widgets (rejilla bento). Sin melocotón como acento. Configuración separa **Acentos** y **Aplicación**. Acentos ofrece Gris `#E5E7EB`, Limón `#E6F06A` (por defecto), tres tríos de colores y paleta editable; lo personalizado se persiste en `localStorage['bishop-acentos']`. Aplicación permite editar `bishop.json` y `bishop.local.json` con validación y revisión de concurrencia; las credenciales se mantienen fuera de esos JSON. El icono de Inicio y el dock abren Configuración.
 - **Sin scroll vertical de página** en escritorio: como mucho, scroll dentro de las tarjetas. Aprovechar el ancho. Excepción: en ventanas bajas (menos de unos 700 px), si una pantalla no cabe, se desplaza el contenido en vez de aplastar o solapar las tarjetas.
 - Las tarjetas miden lo que su contenido, sin estirarse para llenar la pantalla. En Inicio se muestran pocos elementos y el detalle queda en cada pantalla.
 - Navegación con **dock agrupado** abajo, nunca con panel lateral: Hoy (Inicio y Calendario), Trabajo (Tareas, Proyectos, Áreas, Decidir y Semana), Información (Correo, Notas, Mapa y Conocimiento), IA (Prompt y La IA), Sistema (Sistema, Salud y Terminal) y Ajustes (Configuración). Cada grupo conserva la última vista visitada y las pestañas de cabecera permiten cambiar entre sus pantallas. La cápsula central conserva el acceso a Foco; Música sigue siendo un control independiente. Los lanzadores van también en un dock dentro de Prompt: la Biblia de prompts (y, solo con datos de ejemplo, unas skills de muestra).
@@ -58,21 +58,21 @@ Trabajo · Clientes · Salud · Estudio · Personal · **Finanzas (pendiente)**.
 
 ## Arquitectura
 
-- **Dos orígenes de datos.** El Markdown de las bóvedas (casillas con 📅, `00_STATUS_CLIENTE.md`, `tasks/`, `wiki/`, `raw/`, `revisar/`) sigue siendo la fuente de lo que ya vivía allí: el programa lo lee en cada petición y solo lo escribe cuando se lo pides. Lo propio del panel (hábitos, tareas creadas en él, notas rápidas y sesiones de foco) va en `datos/estado.json`, con escritura atómica y copia `.bak`. El modelo que pinta el panel (`/api/madre`) se calcula al momento con las dos cosas. (La idea inicial era que `estado.json` fuese la única fuente de verdad y el Markdown solo la vista, tomada del Jarvis de Sid Bharath; cambió para no duplicar lo que ya vive en las bóvedas.)
+- **Dos orígenes de datos.** El Markdown de las bóvedas (casillas con 📅, `00_STATUS_CLIENTE.md`, `tasks/`, `wiki/`, `raw/`, `revisar/`) sigue siendo la fuente de lo que ya vivía allí: el programa lo lee en cada petición y solo lo escribe cuando se lo pides. Lo propio del panel (hábitos, tareas creadas en él, notas rápidas y sesiones de foco) va en `datos/estado.json`, con escritura atómica y copia `.bak`. El modelo que pinta el panel (`/api/panel`) se calcula al momento con las dos cosas. (La idea inicial era que `estado.json` fuese la única fuente de verdad y el Markdown solo la vista, tomada del Jarvis de Sid Bharath; cambió para no duplicar lo que ya vive en las bóvedas.)
 - Bóvedas de Obsidian: Knowledge-vault y Hodie-vault, con Bases y Dataview. Tareas como casillas de Markdown con campos dentro de la línea.
 - Cerebro: **Ollama local** (`qwen2.5:7b`, contexto 64K) para lo rápido y privado; **Claude Code con la cuenta Pro** (`claude -p`) para lo difícil. Sin API de pago.
-- **Un solo servidor, el paquete `mother_hq/`, en `http://127.0.0.1:8770`** (`python -m mother_hq`). Sin Docker: Música y Ollama con GPU tienen que ejecutarse en el Mac.
-  - Para el panel: `/` (`index.html`; también responde en `/madre`), `/legado` (el panel anterior), `GET /api/madre`, `POST /api/foco`, `POST /api/habito`, `POST /api/tarea/nueva`, `POST /api/tarea/propia`, `POST /api/apunte`, `POST /api/claude` → `{text}`, `POST /api/ollama` → `{text}` y `POST /api/music` con `{cmd: play|pause|next|prev, lista}` → `{pista}`. Todas las rutas están en `docs/ESQUEMA.md`.
+- **Un solo servidor, el paquete `bishop/`, en `http://127.0.0.1:8770`** (`python -m bishop`). Sin Docker: Música y Ollama con GPU tienen que ejecutarse en el Mac.
+  - Para el panel: `/` (`index.html`; también responde en `/panel`), `/legado` (el panel anterior), `GET /api/panel`, `POST /api/foco`, `POST /api/habito`, `POST /api/tarea/nueva`, `POST /api/tarea/propia`, `POST /api/apunte`, `POST /api/claude` → `{text}`, `POST /api/ollama` → `{text}` y `POST /api/music` con `{cmd: play|pause|next|prev, lista}` → `{pista}`. Todas las rutas están en `docs/ESQUEMA.md`.
   - Para Claude Code: `POST /mcp` con `tareas_listar`, `proyectos_estado`, `decidir_listar`, `calendario_hoy`, `correo_triado`, `conocimiento_buscar`, `ollama_preguntar` y `musica_control`.
   - A propósito no hay herramientas MCP para resolver Decidir, crear tareas ni escribir en las bóvedas: una IA no debe aprobar sus propias acciones. `claude -p` tampoco se expone por MCP.
-- **Telegram** con long polling (no se expone el Mac). El bot ya existe (`mother_hq/telegram.py`), es opcional y viene apagado. Comandos: `/status`, `/ahora`, `/foco` y «Roboti, dime status». Las notas de voz con Whisper quedan para más adelante.
+- **Telegram** con long polling (no se expone el Mac). El bot ya existe (`bishop/telegram.py`), es opcional y viene apagado. Comandos: `/status`, `/ahora`, `/foco` y «BISHOP, dime status». Las notas de voz con Whisper quedan para más adelante.
 - Automatizaciones previstas, todavía sin hacer: resumen de las 7:30, Gmail → bandeja cada 15 min, Ollama revisa `raw/` a las 03:00, **traspaso de lo vencido a las 23:59** (lo aprueba Decidir).
 - Integración con la Software Factory (spec-writer → builder → reviewer).
 
 ## Pendiente
 
-- **Probar en el Mac Mini:** Música, el arranque automático con launchd (`madre-cg.plist`) y el emparejamiento con un bot de Telegram de verdad.
-- **Decisiones por defecto aprobadas por Luis Miguel el 2026-12-02** (las specs de la bóveda `Mother-hq-vault` siguen en Borrador y hay que trasladar esta aprobación a ellas): terminar una sesión de foco antes de tiempo apunta los minutos que llevaba; `/status` solo da números; el tope de 240 minutos; rechazar un segundo `/foco` mientras hay una sesión en marcha; ignorar lo escrito al bot mientras estaba apagado; cada equipo con su propio `datos/`; el Pomodoro no tiene pausa; y que «Mapa» sea un mapa mental de las notas.
+- **Probar en el Mac Mini:** Música, el arranque automático con launchd (`bishop.plist`) y el emparejamiento con un bot de Telegram de verdad.
+- **Decisiones por defecto aprobadas por Luis Miguel el 2026-12-02** (las specs de la bóveda `Bishop-vault` siguen en Borrador y hay que trasladar esta aprobación a ellas): terminar una sesión de foco antes de tiempo apunta los minutos que llevaba; `/status` solo da números; el tope de 240 minutos; rechazar un segundo `/foco` mientras hay una sesión en marcha; ignorar lo escrito al bot mientras estaba apagado; cada equipo con su propio `datos/`; el Pomodoro no tiene pausa; y que «Mapa» sea un mapa mental de las notas.
 - **Finanzas:** aparcado. Antes hay que repensar cómo está organizado Notion y cómo encaja con las bóvedas y las páginas de Obsidian.
 - Descartado: reproductor de YouTube; Kanban, finanzas y notas propios (ya los cubren Proyectos, Notion y Obsidian).
 - Opcional más adelante: resumen del correo de las últimas 24 h, revisión mensual y trimestral, vencimientos (entregas y facturas) en el calendario, energía del 1 al 10 para "¿Qué hago?".
@@ -80,8 +80,8 @@ Trabajo · Clientes · Salud · Estudio · Personal · **Finanzas (pendiente)**.
 ## Siguientes pasos propuestos (en este orden)
 
 1. ~~Definir el esquema de `estado.json`~~: hecho, está en `docs/ESQUEMA.md`.
-2. ~~Lector~~: hecho. `mother_hq/` llena el modelo desde las bóvedas, Gmail y Calendar, y `index.html` lo lee de `/api/madre` en lugar de los datos de ejemplo.
-3. ~~Puente local~~ y ~~servidor MCP de Madre CG~~: ya están en `mother_hq/`. Falta probar Música y launchd en el Mac Mini.
+2. ~~Lector~~: hecho. `bishop/` llena el modelo desde las bóvedas, Gmail y Calendar, y `index.html` lo lee de `/api/panel` en lugar de los datos de ejemplo.
+3. ~~Puente local~~ y ~~servidor MCP de BISHOP~~: ya están en `bishop/`. Falta probar Música y launchd en el Mac Mini.
 4. Conectar del todo la pantalla La IA a datos reales: con servidor ya enseña los motores, las fuentes y las bóvedas; faltan las sesiones de Claude Code, las ejecuciones en directo y los flujos n8n.
 5. ~~Bot de Telegram (BotFather) con `/status`, `/ahora` y `/foco`~~: hecho. Falta emparejarlo con un bot real en el Mac Mini.
 6. Whisper para notas de voz.

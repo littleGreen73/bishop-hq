@@ -7,29 +7,29 @@ const VISTAS = ['inicio', 'tareas', 'calendario', 'correo', 'proyectos', 'areas'
 const COLORES_ANTIGUOS = ['#7C9CFF', '#9DB4FF', '#5EEAD4', '#A78BFA', '#6FB3E0', '#B894E0', '#E8735A'];
 const AVISO = 'Datos de ejemplo: no hay servidor conectado, el cambio no se guarda';
 const insignias = a => Object.fromEntries(a.$$('#dock a[data-grupo]').map(x => [x.dataset.grupo, x.querySelector('.dock-badge')]).filter(([, b]) => b).map(([k, b]) => [k, b.textContent]));
-const peticionesEscritura = a => a.llamadasFetch.filter(l => /\/api\/(foco|habito|tarea|decidir|apunte|ollama|claude|madre)/.test(l.url));
+const peticionesEscritura = a => a.llamadasFetch.filter(l => /\/api\/(foco|habito|tarea|decidir|apunte|ollama|claude|panel)/.test(l.url));
 
 /* ---------- Carga inicial con servidor ---------- */
-test('con servidor: una sola petición GET /api/madre, aplica el modelo y rotula los datos de demostración', async () => {
+test('con servidor: una sola petición GET /api/panel, aplica el modelo y rotula los datos de demostración', async () => {
   const a = await abrir();
-  assert.deepEqual(a.servidor.llamadas.map(l => `${l.metodo} ${l.ruta}`), ['GET /api/madre']);
-  assert.equal(a.llamadasFetch[0].url, '/api/madre', 'mismo origen, ruta relativa');
+  assert.deepEqual(a.servidor.llamadas.map(l => `${l.metodo} ${l.ruta}`), ['GET /api/panel']);
+  assert.equal(a.llamadasFetch[0].url, '/api/panel', 'mismo origen, ruta relativa');
   assert.equal(a.llamadasFetch[0].init.cache, 'no-store');
   assert.equal(a.leer('SERVIDOR'), true);
   assert.equal(a.leer('FUENTE'), 'demo');
   assert.equal(etiqueta(a), 'Datos de demostración');
-  assert.equal(a.$('.pie').textContent, 'Madre CG · datos de demostración');
+  assert.equal(a.$('.pie').textContent, 'BISHOP · datos de demostración');
   assert.doesNotMatch(texto(a), /Datos de ejemplo|Conectando/);
   assert.deepEqual(sinErrores(a), []);
 });
 
-test('con un modelo real no se rotula nada y el pie es solo «Madre CG»', async () => {
+test('con un modelo real no se rotula nada y el pie es solo «BISHOP»', async () => {
   const a = await abrir({ modelo: modeloCon(m => { m.fuente = 'real'; }) });
   assert.equal(a.leer('FUENTE'), 'real');
   assert.equal(a.$('#src').hidden, true);
   assert.equal(a.$('#src').textContent, '');
-  assert.equal(a.$('.pie').textContent, 'Madre CG');
-  assert.equal(a.doc.title, 'Madre CG');
+  assert.equal(a.$('.pie').textContent, 'BISHOP');
+  assert.equal(a.doc.title, 'BISHOP');
 });
 
 test('la etiqueta de origen está en la cabecera de todas las vistas', async () => {
@@ -232,8 +232,8 @@ test('sin servidor (file://): datos de ejemplo, etiqueta visible y ninguna petic
   assert.equal(a.leer('FUENTE'), '');
   assert.equal(etiqueta(a), 'Datos de ejemplo');
   assert.ok(a.$('#src').classList.contains('warn'));
-  assert.equal(a.$('.pie').textContent, 'Madre CG · datos de ejemplo');
-  assert.equal(a.doc.title, 'Madre CG · datos de ejemplo');
+  assert.equal(a.$('.pie').textContent, 'BISHOP · datos de ejemplo');
+  assert.equal(a.doc.title, 'BISHOP · datos de ejemplo');
   assert.equal(a.llamadasFetch.length, 0);
   assert.equal(a.eval('D.tareas.length'), 13);
   assert.equal(a.$$('#dock a').length, 8);
@@ -274,7 +274,7 @@ test('sin servidor las notas solo quedan en este navegador y se dice', async () 
   a.escribir('#nt', 'Una nota de prueba');
   a.click('[data-act="guardarnota"]');
   assert.match(toast(a), /^Nota guardada en .* · solo en este navegador \(datos de ejemplo\)$/);
-  assert.equal(JSON.parse(a.almacen.leer('madre-notas')).some(n => n.t === 'Una nota de prueba'), true);
+  assert.equal(JSON.parse(a.almacen.leer('bishop-notas')).some(n => n.t === 'Una nota de prueba'), true);
   assert.deepEqual(peticionesEscritura(a), []);
 });
 
@@ -308,11 +308,11 @@ test('mientras conecta se ve «Conectando con el servidor…» y el dock está v
 
 test('con la red caída reintenta 3 veces y arranca con los datos de ejemplo, avisando', async () => {
   const servidor = crearServidor();
-  servidor.fallar('GET /api/madre', { red: true });
+  servidor.fallar('GET /api/panel', { red: true });
   const a = cargarApp({ servidor });
   await a.asentar(3000);
   await a.arranque;
-  assert.equal(servidor.de('/api/madre').length, 4, '1 intento + 3 reintentos');
+  assert.equal(servidor.de('/api/panel').length, 4, '1 intento + 3 reintentos');
   assert.equal(a.leer('SERVIDOR'), false);
   assert.equal(a.leer('REINTENTA'), true);
   assert.equal(etiqueta(a), 'Datos de ejemplo');
@@ -325,35 +325,35 @@ test('con la red caída reintenta 3 veces y arranca con los datos de ejemplo, av
 
 test('un error 5xx se reintenta y un 4xx no', async () => {
   const s5 = crearServidor();
-  s5.fallar('GET /api/madre', { status: 503, error: 'Servidor ocupado' }, 2);
+  s5.fallar('GET /api/panel', { status: 503, error: 'Servidor ocupado' }, 2);
   const a5 = cargarApp({ servidor: s5 });
   await a5.asentar(3000);
   await a5.arranque;
-  assert.equal(s5.de('/api/madre').length, 3);
+  assert.equal(s5.de('/api/panel').length, 3);
   assert.equal(a5.leer('SERVIDOR'), true);
   assert.equal(etiqueta(a5), 'Datos de demostración');
 
   const s4 = crearServidor();
-  s4.fallar('GET /api/madre', { status: 404, error: 'no encuentro /api/madre' });
+  s4.fallar('GET /api/panel', { status: 404, error: 'no encuentro /api/panel' });
   const a4 = cargarApp({ servidor: s4 });
   await a4.asentar(3000);
   await a4.arranque;
-  assert.equal(s4.de('/api/madre').length, 1, 'un 404 no se reintenta');
+  assert.equal(s4.de('/api/panel').length, 1, 'un 404 no se reintenta');
   assert.equal(a4.leer('SERVIDOR'), false);
   assert.equal(a4.leer('REINTENTA'), false);
   assert.equal(etiqueta(a4), 'Datos de ejemplo');
   a4.avanzar(60000);
   await a4.asentar();
-  assert.equal(s4.de('/api/madre').length, 1, 'si contestó otra cosa no se vuelve a preguntar');
+  assert.equal(s4.de('/api/panel').length, 1, 'si contestó otra cosa no se vuelve a preguntar');
 });
 
-test('si algo que no es Madre CG contesta 200 sin modelo, se queda en datos de ejemplo', async () => {
+test('si algo que no es BISHOP contesta 200 sin modelo, se queda en datos de ejemplo', async () => {
   const servidor = crearServidor();
-  servidor.fallar('GET /api/madre', { status: 200, texto: '<html>otra cosa</html>' });
+  servidor.fallar('GET /api/panel', { status: 200, texto: '<html>otra cosa</html>' });
   const a = cargarApp({ servidor });
   await a.asentar(3000);
   await a.arranque;
-  assert.equal(servidor.de('/api/madre').length, 1);
+  assert.equal(servidor.de('/api/panel').length, 1);
   assert.equal(a.leer('SERVIDOR'), false);
   assert.equal(a.leer('REINTENTA'), false);
   assert.equal(etiqueta(a), 'Datos de ejemplo');
@@ -361,12 +361,12 @@ test('si algo que no es Madre CG contesta 200 sin modelo, se queda en datos de e
 
 test('si el servidor aparece más tarde, el refresco lo conecta y avisa', async () => {
   const servidor = crearServidor();
-  servidor.fallar('GET /api/madre', { red: true });
+  servidor.fallar('GET /api/panel', { red: true });
   const a = cargarApp({ servidor });
   await a.asentar(3000);
   await a.arranque;
   assert.equal(a.leer('SERVIDOR'), false);
-  servidor.fallar('GET /api/madre', null);
+  servidor.fallar('GET /api/panel', null);
   a.avanzar(20000);
   await a.asentar();
   assert.equal(a.leer('SERVIDOR'), true);
@@ -379,7 +379,7 @@ test('si el servidor aparece más tarde, el refresco lo conecta y avisa', async 
 
 test('si el servidor se cae después de conectar, se siguen viendo los últimos datos y se avisa', async () => {
   const a = await abrir();
-  a.servidor.fallar('GET /api/madre', { red: true });
+  a.servidor.fallar('GET /api/panel', { red: true });
   a.avanzar(20000);
   await a.asentar();
   assert.equal(a.leer('SERVIDOR'), true);
@@ -387,7 +387,7 @@ test('si el servidor se cae después de conectar, se siguen viendo los últimos 
   assert.equal(etiqueta(a), 'Sin conexión');
   assert.ok(a.$('#src').classList.contains('bad'));
   assert.equal(a.eval('D.tareas.length'), 23, 'los últimos datos siguen ahí');
-  a.servidor.fallar('GET /api/madre', null);
+  a.servidor.fallar('GET /api/panel', null);
   a.avanzar(20000);
   await a.asentar();
   assert.equal(a.leer('CONECTADO'), true);

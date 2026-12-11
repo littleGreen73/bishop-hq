@@ -34,7 +34,7 @@ function tokensCss() {
   return tokens;
 }
 const variables = a => Object.fromEntries(a.doc.documentElement.style._v);
-const guardado = a => a.almacen.leer('madre-ac');
+const guardado = a => a.almacen.leer('bishop-ac');
 const activo = a => a.leer('S.ac');
 
 /* ---------- ACCENTS ---------- */
@@ -71,7 +71,6 @@ test('el acento por defecto es Limón, se aplica al arrancar y se guarda como cl
   assert.equal(v['--ac'], '#E6F06A');
   assert.equal(v['--ink'], '#0B0B0B');
   assert.equal(guardado(a), 'limon');
-  assert.equal(a.almacen.leer('roboti-ac'), null);
   assert.equal(a.$('.acc[data-ac="limon"]').attrs['aria-pressed'], 'true');
   assert.equal(v['--glow'].toUpperCase(), tokensCss()['--glow'].toUpperCase(), 'el halo del CSS coincide con el calculado');
 });
@@ -204,8 +203,8 @@ const CASOS_NUEVA_CLAVE = [
   ['', 'limon']
 ];
 for (const [valor, clave] of CASOS_NUEVA_CLAVE) {
-  test(`migración de madre-ac = ${JSON.stringify(valor)} → ${clave}`, () => {
-    const a = cargarApp({ almacen: { 'madre-ac': valor } });
+  test(`migración de bishop-ac = ${JSON.stringify(valor)} → ${clave}`, () => {
+    const a = cargarApp({ almacen: { 'bishop-ac': valor } });
     assert.equal(activo(a), clave);
     assert.equal(guardado(a), clave, 'tras migrar se vuelve a guardar la clave nueva');
     assert.equal(variables(a)['--ac'], ESPERADOS.find(e => e[0] === clave)[1]);
@@ -213,33 +212,14 @@ for (const [valor, clave] of CASOS_NUEVA_CLAVE) {
   });
 }
 
-const CASOS_HEREDADOS = [
-  ['onyx', 'limon'],
-  ['#E6F06A', 'limon'],
-  ['#7C9CFF', 'limon'],
-  ['#5EEAD4', 'limon'],
-  ['#A78BFA', 'limon'],
-  ['#123456', 'limon'],
-  ['#E5E7EB', 'gris'],
-  ['desconocido', 'limon']
-];
-for (const [valor, clave] of CASOS_HEREDADOS) {
-  test(`migración de la clave heredada roboti-ac = ${JSON.stringify(valor)} → ${clave}`, () => {
-    const a = cargarApp({ almacen: { 'roboti-ac': valor } });
-    assert.equal(activo(a), clave);
-    assert.equal(guardado(a), clave, 'se guarda la clave nueva en madre-ac');
-    assert.equal(variables(a)['--ac'], ESPERADOS.find(e => e[0] === clave)[1]);
-  });
-}
-
-test('si existen madre-ac y roboti-ac manda madre-ac; sin ninguno se usa Limón', () => {
-  let a = cargarApp({ almacen: { 'madre-ac': 'verde', 'roboti-ac': '#7C9CFF' } });
+test('con bishop-ac guardado manda; sin ninguno se usa Limón', () => {
+  let a = cargarApp({ almacen: { 'bishop-ac': 'verde' } });
   assert.equal(activo(a), 'verde');
   assert.equal(guardado(a), 'verde');
   a = cargarApp({ almacen: {} });
   assert.equal(activo(a), 'limon');
   assert.equal(guardado(a), 'limon');
-  a = cargarApp({ almacen: { 'madre-ac': 'naranja' } });
+  a = cargarApp({ almacen: { 'bishop-ac': 'naranja' } });
   assert.equal(activo(a), 'naranja');
   assert.equal(variables(a)['--ac'], '#FF8A3D');
 });
@@ -333,7 +313,7 @@ test('el icono de inicio abre Configuración y elegir un trío actualiza y persi
   a.click('#app [data-trio="b"]');
   assert.deepEqual(a.eval('ACCENTS.map(x=>x[0])'), ['gris', 'limon', 'verde', 'rosa', 'arena']);
   assert.equal(a.eval('TRIO_ACENTO'), 'b');
-  assert.equal(a.almacen.leer('madre-trio'), 'b');
+  assert.equal(a.almacen.leer('bishop-trio'), 'b');
   assert.equal(a.$('#app [data-trio="b"]').attrs['aria-pressed'], 'true');
   assert.equal(a.$$('#app .accents .acc').length, 5);
   const recargada = cargarApp({ almacen: a.almacen.volcado() });
@@ -380,7 +360,7 @@ test('Aplicación carga las capas y guarda desde la interfaz, señalando el rein
   a.click('#app [data-config-tab="aplicacion"]');
   await a.asentar();
   assert.ok(a.$('#app #config-form'));
-  assert.match(a.$('#app').textContent, /mother_hq\.local\.json/);
+  assert.match(a.$('#app').textContent, /bishop\.local\.json/);
   assert.equal(a.$('#conf-puerto').value, '8770');
   a.cambiar('[data-config-layer]', 'comun');
   a.escribir('#conf-puerto', '8781');
@@ -402,9 +382,9 @@ test('añadir un color personalizado lo aplica y persiste la paleta y la selecci
   assert.deepEqual(a.eval("ACCENTS.find(x=>x[0]==='custom-coral').slice(0,3)"), ['custom-coral', '#FF9966', 'Coral']);
   assert.equal(variables(a)['--ac'], '#FF9966');
   assert.equal(a.$('#app [data-acselect="custom-coral"][aria-pressed="true"]').attrs['aria-pressed'], 'true');
-  const persistidos = JSON.parse(a.almacen.leer('madre-acentos'));
+  const persistidos = JSON.parse(a.almacen.leer('bishop-acentos'));
   assert.equal(persistidos.length, 6);
-  assert.equal(a.almacen.leer('madre-ac'), 'custom-coral');
+  assert.equal(a.almacen.leer('bishop-ac'), 'custom-coral');
   const recargada = cargarApp({ almacen: a.almacen.volcado() });
   assert.equal(activo(recargada), 'custom-coral');
   assert.equal(recargada.eval('ACCENTS.length'), 6);
@@ -431,8 +411,8 @@ test('la paleta rechaza nombres vacíos y colores duplicados, y permite borrar c
   a.click('#app [data-acdelete="custom-coral"]');
   assert.equal(a.eval('ACCENTS.length'), 5);
   assert.equal(activo(a), 'limon');
-  assert.equal(a.almacen.leer('madre-ac'), 'limon');
-  assert.equal(JSON.parse(a.almacen.leer('madre-acentos')).some(x => x[0] === 'custom-coral'), false);
+  assert.equal(a.almacen.leer('bishop-ac'), 'limon');
+  assert.equal(JSON.parse(a.almacen.leer('bishop-acentos')).some(x => x[0] === 'custom-coral'), false);
 });
 
 test('no se puede dejar la paleta vacía y restaurar recupera los cinco acentos originales', () => {
@@ -447,7 +427,7 @@ test('no se puede dejar la paleta vacía y restaurar recupera los cinco acentos 
   a.enviar('#acform');
   a.click('#app [data-acrestart]');
   assert.deepEqual(a.eval('ACCENTS.map(x=>x[0])'), CLAVES);
-  assert.deepEqual(JSON.parse(a.almacen.leer('madre-acentos')).map(x => x[0]), CLAVES);
+  assert.deepEqual(JSON.parse(a.almacen.leer('bishop-acentos')).map(x => x[0]), CLAVES);
   assert.equal(a.$$('#app .palette-row').length, 5);
 });
 
@@ -459,10 +439,10 @@ test('la paleta almacenada se sanea y conserva al menos una opción válida', ()
     ['bad', 'rgb(1,2,3)', 'Inválido'],
     ['custom-blue', '#3366FF', 'Azul']
   ]);
-  const a = cargarApp({ almacen: { 'madre-acentos': guardada, 'madre-ac': 'custom-teal' } });
+  const a = cargarApp({ almacen: { 'bishop-acentos': guardada, 'bishop-ac': 'custom-teal' } });
   assert.deepEqual(a.eval('ACCENTS.map(x=>x[0])'), ['custom-teal', 'custom-blue']);
   assert.equal(activo(a), 'custom-teal');
-  assert.equal(JSON.parse(a.almacen.leer('madre-acentos')).length, 5, 'la carga no reescribe almacenamiento hasta que el usuario modifica la paleta');
+  assert.equal(JSON.parse(a.almacen.leer('bishop-acentos')).length, 5, 'la carga no reescribe almacenamiento hasta que el usuario modifica la paleta');
 });
 
 test('si falla localStorage la acción queda clara y no se presenta como guardada', () => {
@@ -473,5 +453,5 @@ test('si falla localStorage la acción queda clara y no se presenta como guardad
   a.enviar('#acform');
   assert.equal(activo(a), 'custom-coral');
   assert.match(a.$('#toast').textContent, /no se pudo guardar en este navegador/);
-  assert.equal(a.almacen.leer('madre-acentos'), null);
+  assert.equal(a.almacen.leer('bishop-acentos'), null);
 });

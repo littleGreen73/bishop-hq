@@ -1,7 +1,7 @@
 import unittest
 from datetime import date
 
-from mother_hq import md
+from bishop import md
 
 from .ayuda import carpeta_temporal, escribir
 

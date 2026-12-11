@@ -6,8 +6,8 @@ import unittest
 from datetime import date, datetime, timezone
 from unittest import mock
 
-from mother_hq import fuentes
-from mother_hq.config import ENV_GMAIL
+from bishop import fuentes
+from bishop.config import ENV_GMAIL
 
 from .ayuda import contexto_vacio, escribir
 

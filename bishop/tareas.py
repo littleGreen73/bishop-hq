@@ -55,7 +55,7 @@ def alternar(ctx, archivo, linea, texto):
     nueva = m[1] + (" " if hecha else "x") + m[3] + resto + ("" if hecha else " \u2705 " + ctx.hoy().isoformat())
     lineas[linea] = nueva + ("\r" if lineas[linea].endswith("\r") else "")
     cuerpo = "\n".join(lineas).encode("utf-8")
-    tmp = p.with_name(".mother-hq-" + p.name + ".tmp")
+    tmp = p.with_name(".bishop-" + p.name + ".tmp")
     try:
         tmp.write_bytes((b"\xef\xbb\xbf" if bom else b"") + cuerpo)
         os.replace(str(tmp), str(p))

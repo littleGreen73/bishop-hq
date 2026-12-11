@@ -12,15 +12,16 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
-from mother_hq import demo
-from mother_hq.config import Contexto
+from bishop import demo
+from bishop.config import Contexto
 
 HOY = date(2026, 11, 4)          # miércoles; la fecha con la que se congeló tests/golden/estado_demo.json
 TAREAS_DEMO = 21                 # tareas que ve estado() en la demo a esa fecha (Ámbar lleva 9 días parado: sus hechas ya no cuentan)
 GOLDEN = Path(__file__).resolve().parent / "golden" / "estado_demo.json"
 
-# Nombres de antes de la mudanza. Se montan por trozos para que este fichero no los contenga a la letra.
-NOMBRES_ANTIGUOS = ("roboti" + "_cg", "roboti" + "-cg", "Roboti" + " CG", "ROBOTI" + "_")
+# Nombres de antes de BISHOP. Se montan por trozos para que este fichero no los contenga a la letra.
+NOMBRES_ANTIGUOS = ("roboti" + "_cg", "roboti" + "-cg", "Roboti" + " CG", "ROBOTI" + "_",
+                    "mother" + "_hq", "Mother" + " HQ", "MOTHER" + "_HQ", "Madre" + " CG", "madre" + "-cg")
 
 
 def carpeta_temporal(test):
@@ -123,10 +124,10 @@ class Respuesta:
 
 
 class ServidorPrueba:
-    """Servidor de Madre CG de verdad, en un puerto libre, con peticiones HTTP crudas para poder falsear cabeceras."""
+    """Servidor de BISHOP de verdad, en un puerto libre, con peticiones HTTP crudas para poder falsear cabeceras."""
 
     def __init__(self, test, ctx):
-        from mother_hq.servidor import Servidor
+        from bishop.servidor import Servidor
         self.ctx = ctx
         self.servidor = Servidor(("127.0.0.1", 0), ctx)
         self.puerto = self.servidor.server_address[1]

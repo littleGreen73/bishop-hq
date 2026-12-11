@@ -12,7 +12,7 @@ Primary user: the project owner, using the local dashboard to organize personal 
 
 ## Product Purpose
 
-Madre CG is a local-first personal command centre. Success means the user can see current work and personal priorities together, decide what to do next, and record focus and notes without presenting demo data as real.
+BISHOP is a local-first personal command centre. Success means the user can see current work and personal priorities together, decide what to do next, and record focus and notes without presenting demo data as real.
 
 ## Positioning
 
@@ -20,7 +20,7 @@ The dashboard combines Markdown knowledge vaults with a local server and private
 
 ## Operating Context
 
-The app is served locally by the Python package `mother_hq`; its primary interface is `index.html`. The user can also open the HTML without a server, in which case data is illustrative and labeled.
+The app is served locally by the Python package `bishop`; its primary interface is `index.html`. The user can also open the HTML without a server, in which case data is illustrative and labeled.
 
 ## Capabilities and Constraints
 
@@ -32,11 +32,11 @@ The app is served locally by the Python package `mother_hq`; its primary interfa
 
 ## Brand Commitments
 
-The visible product name is Madre CG. The interface remains dark-only; current work should preserve the existing Graphite Data visual system and Spanish copy.
+The visible product name is BISHOP. The interface remains dark-only; current work should preserve the existing Graphite Data visual system and Spanish copy.
 
 ## Evidence on Hand
 
-The runnable implementation is in `index.html` and `mother_hq/`. The project includes `README.md`, `GUIA-PILOTO.md`, `TRASPASO.md` and the test suite under `tests/`. No external testimonials or benchmark claims are established.
+The runnable implementation is in `index.html` and `bishop/`. The project includes `README.md`, `GUIA-PILOTO.md`, `TRASPASO.md` and the test suite under `tests/`. No external testimonials or benchmark claims are established.
 
 ## Product Principles
 

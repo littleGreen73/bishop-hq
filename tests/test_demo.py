@@ -8,7 +8,7 @@ import unittest
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from mother_hq import demo
+from bishop import demo
 
 from .ayuda import NOMBRES_ANTIGUOS
 
@@ -107,7 +107,7 @@ class ManifiestoTest(unittest.TestCase):
 class MaterializarTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.tmp = Path(tempfile.mkdtemp(prefix="mother-hq-test-"))
+        cls.tmp = Path(tempfile.mkdtemp(prefix="bishop-test-"))
         cls.dest = demo.materializar(cls.tmp / "demo", hoy=HOY)
 
     @classmethod
@@ -207,7 +207,7 @@ class MaterializarTest(unittest.TestCase):
 
 class ContextoTest(unittest.TestCase):
     def test_el_contexto_de_la_demo_esta_aislado_de_los_servicios_reales(self):
-        tmp = Path(tempfile.mkdtemp(prefix="mother-hq-test-"))
+        tmp = Path(tempfile.mkdtemp(prefix="bishop-test-"))
         self.addCleanup(shutil.rmtree, str(tmp), ignore_errors=True)
         (tmp / "aqui").mkdir()
         ctx = demo.contexto(tmp / "demo", hoy=HOY, aqui=tmp / "aqui")
@@ -222,7 +222,7 @@ class ContextoTest(unittest.TestCase):
 
 class SeguridadTest(unittest.TestCase):
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp(prefix="mother-hq-test-"))
+        self.tmp = Path(tempfile.mkdtemp(prefix="bishop-test-"))
 
     def tearDown(self):
         shutil.rmtree(str(self.tmp), ignore_errors=True)
@@ -286,7 +286,7 @@ class LimpiezaTest(unittest.TestCase):
                     self.assertNotIn(antiguo, texto)
                 self.assertIsNone(RE_RUTA_PERSONAL.search(texto))
                 for correo in RE_CORREO.findall(texto):
-                    self.assertTrue(correo.endswith("@mother-hq.invalid"), correo)
+                    self.assertTrue(correo.endswith("@bishop.invalid"), correo)
 
     def test_el_manifiesto_no_se_copia_ni_se_cuela_en_las_bovedas(self):
         self.assertEqual(sorted(p.name for p in ORIGEN.glob("manifiesto*")), ["manifiesto.json"])

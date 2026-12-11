@@ -100,9 +100,9 @@ test('dock y pestañas marcan el grupo y la vista activa', () => {
 test('cada grupo recuerda su última vista y restaura el acceso del dock', () => {
   const a = cargarApp();
   a.ir('mapa');
-  assert.equal(JSON.parse(a.almacen.leer('madre-vistas-grupo')).informacion, 'mapa');
+  assert.equal(JSON.parse(a.almacen.leer('bishop-vistas-grupo')).informacion, 'mapa');
 
-  const b = cargarApp({ almacen: { 'madre-vistas-grupo': JSON.stringify({ informacion: 'notas' }) } });
+  const b = cargarApp({ almacen: { 'bishop-vistas-grupo': JSON.stringify({ informacion: 'notas' }) } });
   assert.equal(b.$('#dock a[data-grupo="informacion"]').attrs.href, '#notas');
   b.click('#dock a[data-grupo="informacion"]');
   assert.equal(b.leer('ACTUAL'), 'notas');

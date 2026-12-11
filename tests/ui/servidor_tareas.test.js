@@ -570,6 +570,6 @@ test('las escrituras con servidor solo guardan acento y última vista por grupo 
   a.ir('decidir');
   a.click(botonDecidir(a, DEC_REVISAR, '1'));
   await a.asentar();
-  assert.deepEqual(a.almacen.claves().filter(k => !['madre-ac', 'madre-vistas-grupo'].includes(k)), []);
+  assert.deepEqual(a.almacen.claves().filter(k => !['bishop-ac', 'bishop-vistas-grupo'].includes(k)), []);
   assert.equal(escrituras(a).length, 3);
 });

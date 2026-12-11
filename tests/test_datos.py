@@ -6,7 +6,7 @@ import unittest
 from datetime import date, datetime
 from unittest import mock
 
-from mother_hq import datos
+from bishop import datos
 
 from .ayuda import HOY, Reloj, contexto_vacio, instantanea
 
@@ -103,7 +103,7 @@ class TestNormalizar(unittest.TestCase):
         self.assertEqual(e["meta_semana"], 7)
         self.assertEqual(len(d["tareas"]), 1)
         t = d["tareas"][0]
-        self.assertEqual((t["min"], t["due"], t["hecha"], t["hecha_en"], t["p"]), (datos.TAREA_MAX, "", False, "", "Madre CG"))
+        self.assertEqual((t["min"], t["due"], t["hecha"], t["hecha_en"], t["p"]), (datos.TAREA_MAX, "", False, "", "BISHOP"))
         self.assertEqual([n["id"] for n in d["notas"]], ["n1"])
         self.assertEqual([(s["t"], s["h"], s["min"]) for s in d["foco"]["hist"]], [("Bien", "10:00", 25), ("Hora rara", "00:00", 1)])
         self.assertIsNone(d["foco"]["activo"])
@@ -405,7 +405,7 @@ class TestTareasPropias(unittest.TestCase):
 
     def test_valores_por_defecto(self):
         t = datos.tarea_nueva(preparar(self)[0], "Algo")
-        self.assertEqual((t["ar"], t["min"], t["due"], t["p"], t["voz"]), ("personal", 25, "", "Madre CG", False))
+        self.assertEqual((t["ar"], t["min"], t["due"], t["p"], t["voz"]), ("personal", 25, "", "BISHOP", False))
 
     def test_lo_que_se_pide_se_rechaza(self):
         ctx, _ = preparar(self)

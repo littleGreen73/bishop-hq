@@ -1,4 +1,4 @@
-"""Datos propios de Madre CG: hábitos, tareas sueltas, apuntes, sesiones de foco y metas por área.
+"""Datos propios de BISHOP: hábitos, tareas sueltas, apuntes, sesiones de foco y metas por área.
 
 Viven en un único JSON (`estado.json`, en la carpeta de datos). Lo demás (casillas de las notas, proyectos,
 correo, conocimiento) se sigue leyendo de las bóvedas: aquí solo está lo que no tiene otro sitio donde vivir.
@@ -200,7 +200,7 @@ def _tareas(lista):
             continue
         vistos.add(tid)
         hecha = t.get("hecha") is True
-        out.append({"id": tid, "x": x, "p": _texto(t.get("p"), 60, "Madre CG"), "ar": _en(t.get("ar"), AREAS, "personal"),
+        out.append({"id": tid, "x": x, "p": _texto(t.get("p"), 60, "BISHOP"), "ar": _en(t.get("ar"), AREAS, "personal"),
                     "min": _entero(t.get("min"), 1, TAREA_MAX, 25), "due": _fecha(t.get("due")) or "", "hecha": hecha,
                     "hecha_en": (_fecha(t.get("hecha_en")) or "") if hecha else "", "voz": t.get("voz") is True,
                     "creada": _fecha(t.get("creada")) or ""})
@@ -326,7 +326,7 @@ def _reemplazar(origen, destino):
 
 
 def _escribir(destino, crudo):
-    tmp = destino.with_name(".mother-hq-" + destino.name + ".tmp")
+    tmp = destino.with_name(".bishop-" + destino.name + ".tmp")
     try:
         with open(str(tmp), "wb") as f:
             f.write(crudo)
@@ -476,7 +476,7 @@ def tarea_nueva(ctx, texto, area=None, minutos=None, due=None, origen=None, voz=
     ar = _pedir_area(area, "personal")
     m = _pedir_minutos(minutos, 25, TAREA_MAX)
     f = _pedir_fecha(due)
-    p = _texto(origen, 60, "Madre CG")
+    p = _texto(origen, 60, "BISHOP")
     if not isinstance(voz, bool):
         raise ValueError("«voz» tiene que ser verdadero o falso.")
 

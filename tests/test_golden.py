@@ -2,14 +2,14 @@
 
 Para regenerar el golden a propósito (por ejemplo, tras cambiar un texto fijo de estado()):
 
-    $env:MOTHER_HQ_GOLDEN = "escribir"
+    $env:BISHOP_GOLDEN = "escribir"
     python -m unittest tests.test_golden
 """
 import json
 import os
 import unittest
 
-from mother_hq.estado import estado
+from bishop.estado import estado
 
 from .ayuda import GOLDEN, contexto_demo
 
@@ -23,7 +23,7 @@ class TestGolden(unittest.TestCase):
         e = estado(contexto_demo(self))
         e.pop("generado")
         e = _normal(e)
-        if os.environ.get("MOTHER_HQ_GOLDEN") == "escribir":
+        if os.environ.get("BISHOP_GOLDEN") == "escribir":
             GOLDEN.write_bytes((json.dumps(e, ensure_ascii=False, indent=1) + "\n").encode("utf-8"))
             self.skipTest("golden regenerado")
         esperado = json.loads(GOLDEN.read_text(encoding="utf-8"))

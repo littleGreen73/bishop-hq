@@ -1,7 +1,7 @@
 import os
 import unittest
 
-from mother_hq import conocimiento, registro
+from bishop import conocimiento, registro
 
 from .ayuda import contexto_vacio, escribir
 
@@ -130,7 +130,7 @@ class TestGuardar(Base):
         self.assertEqual(self.p.read_bytes(), b"# Nuevo\n")
         self.assertEqual(nuevo, str(self.p.stat().st_mtime_ns))
         self.assertEqual([(r["accion"], r["archivo"]) for r in registro.leer(self.ctx)], [("nota_editada", IDEA)])
-        self.assertEqual(list(self.p.parent.glob(".mother-hq-*")), [])
+        self.assertEqual(list(self.p.parent.glob(".bishop-*")), [])
 
     def test_conserva_crlf_y_bom(self):
         self.p.write_bytes(b"\xef\xbb\xbf# Viejo\r\nlinea\r\n")

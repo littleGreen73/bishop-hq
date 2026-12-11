@@ -1,7 +1,7 @@
 import unittest
 from unittest import mock
 
-from mother_hq import decidir, registro
+from bishop import decidir, registro
 
 from .ayuda import contexto_vacio, escribir
 
@@ -51,12 +51,12 @@ class TestDecidir(unittest.TestCase):
 
     def test_resumen_usa_ollama_local_y_rechaza_un_host_remoto(self):
         original = decidir.abrir(self.ctx, REVISAR)
-        with mock.patch("mother_hq.decidir.ia.preguntar_ollama", return_value="Síntesis local") as ollama:
+        with mock.patch("bishop.decidir.ia.preguntar_ollama", return_value="Síntesis local") as ollama:
             self.assertEqual(decidir.resumir(self.ctx, REVISAR, original["texto"] + "\nAmpliación.\n",
                                              original["revision"]), "Síntesis local")
         self.assertEqual(ollama.call_args.args[1][0]["role"], "system")
         self.ctx.conf["ollama"]["url"] = "https://ollama.example"
-        with mock.patch("mother_hq.decidir.ia.preguntar_ollama") as ollama:
+        with mock.patch("bishop.decidir.ia.preguntar_ollama") as ollama:
             with self.assertRaisesRegex(ValueError, "solo puede usar Ollama en este equipo"):
                 decidir.resumir(self.ctx, REVISAR, original["texto"], original["revision"])
         ollama.assert_not_called()
@@ -64,14 +64,14 @@ class TestDecidir(unittest.TestCase):
     def test_resumir_rechaza_original_cambiado(self):
         original = decidir.abrir(self.ctx, REVISAR)
         escribir(self.ctx.raiz, REVISAR, "# Cambió\n")
-        with mock.patch("mother_hq.decidir.ia.preguntar_ollama") as ollama:
+        with mock.patch("bishop.decidir.ia.preguntar_ollama") as ollama:
             with self.assertRaises(decidir.ConflictoDecision):
                 decidir.resumir(self.ctx, REVISAR, original["texto"], original["revision"])
         ollama.assert_not_called()
 
     def test_aprobar_edicion_actualiza_revision_y_conserva_original(self):
         original = decidir.abrir(self.ctx, REVISAR)
-        editado = "# Nombre decidido\n\n- La opción elegida es Madre CG.\n"
+        editado = "# Nombre decidido\n\n- La opción elegida es BISHOP.\n"
         resultado = decidir.decidir(self.ctx, REVISAR, True, editado, original["revision"])
         p = self.ctx.raiz / REVISAR
         respaldo = p.with_name(".pregunta.md.%s.original.bak" % original["revision"][:12])
@@ -109,7 +109,7 @@ class TestDecidir(unittest.TestCase):
     def test_error_al_registrar_revierte_edicion_y_respaldo(self):
         original = decidir.abrir(self.ctx, REVISAR)
         p = self.ctx.raiz / REVISAR
-        with mock.patch("mother_hq.decidir.registro.apuntar", side_effect=OSError("registro no disponible")):
+        with mock.patch("bishop.decidir.registro.apuntar", side_effect=OSError("registro no disponible")):
             with self.assertRaisesRegex(OSError, "registro no disponible"):
                 decidir.decidir(self.ctx, REVISAR, True, "# Borrador aprobado\n", original["revision"])
         self.assertEqual(p.read_bytes(), original["texto"].encode("utf-8"))

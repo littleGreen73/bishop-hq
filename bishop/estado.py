@@ -1,4 +1,4 @@
-"""Estado completo de Madre CG: junta proyectos, tareas, calendario, correo, conocimiento y decisiones."""
+"""Estado completo de BISHOP: junta proyectos, tareas, calendario, correo, conocimiento y decisiones."""
 import re
 import sys
 import time
@@ -194,7 +194,7 @@ def estado_cache(ctx, forzar=False):
 
 
 def diagnostico(ctx):
-    """Qué ve Madre CG en esta máquina: rutas, bóvedas, motores y fuentes. No lanza nada pesado."""
+    """Qué ve BISHOP en esta máquina: rutas, bóvedas, motores y fuentes. No lanza nada pesado."""
     c = ctx.conf
     return {"version": __version__, "python": sys.version.split()[0], "raiz": str(ctx.raiz), "datos": str(ctx.datos),
             "bovedas": [n for n in c["bovedas"] if (ctx.raiz / n).is_dir()],
@@ -206,7 +206,7 @@ def diagnostico(ctx):
 
 def resumen(e):
     """Texto corto del estado, pensado para Telegram."""
-    l = ["🤖 Roboti · Madre CG · " + e["generado"][:16].replace("T", " ")]
+    l = ["🤖 BISHOP · BISHOP · " + e["generado"][:16].replace("T", " ")]
     for p in e["proyectos"]:
         l.append("📁 %s: %s" % (p["n"], p["f"]) + ("" if p["sin_fases"] else " (%s %%)" % p["w"])
                  + (" · fin en %s" % p["falta"] if p["falta"] != "Sin fecha" else ""))
