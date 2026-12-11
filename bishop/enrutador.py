@@ -12,7 +12,7 @@ import threading
 import time
 from datetime import datetime, timedelta
 
-from . import bovedas, ia
+from . import bovedas, ia, vision
 
 ARCHIVO = "uso.sqlite"
 PROVEEDORES = ("claude", "chatgpt", "antigravity", "ollama")
@@ -119,8 +119,38 @@ def listo(ctx, p):
     return bool(ctx.conf["ollama"].get("activo", True))
 
 
-def _llamar(ctx, p, prompt, boveda=None):
+VISION = ("ollama", "chatgpt", "claude")       # los que ven imágenes, en este orden: primero el local
+
+
+def listo_vision(ctx, p):
+    if p == "ollama":
+        return listo(ctx, p) and bool(_modelo_vision(ctx))
+    return p in VISION and listo(ctx, p)
+
+
+def _modelo_vision(ctx):
+    m = ctx.conf["ollama"].get("modelo_vision")
+    return m.strip() if isinstance(m, str) else ""
+
+
+def _llamar_imagen(ctx, p, prompt, imagenes):
+    if p == "ollama":
+        if not _modelo_vision(ctx):
+            raise ia.MotorApagado("Falta un modelo de Ollama con visión (ollama.modelo_vision).")
+        return ia.preguntar_ollama(ctx, [{"role": "user", "content": prompt, "images": [vision.base64(i) for i in imagenes]}],
+                                   _modelo_vision(ctx))
+    if p == "chatgpt":
+        return ia.preguntar_codex(ctx, prompt, imagenes[0].parent, imagenes)
+    if p == "claude":           # Claude Code lee la imagen con su herramienta de lectura: arranca en su carpeta
+        rutas = "\n".join(str(i) for i in imagenes)
+        return ia.preguntar_claude(ctx, prompt + "\n\nLee y mira esta imagen antes de responder:\n" + rutas, imagenes[0].parent)
+    raise ia.MotorApagado("%s no ve imágenes." % NOMBRES[p])
+
+
+def _llamar(ctx, p, prompt, boveda=None, imagenes=None):
     """boveda: los CLI arrancan en ella (y leen su CLAUDE.md, AGENTS.md o GEMINI.md); a Ollama se le pasa su CONTEXTO.md."""
+    if imagenes:
+        return _llamar_imagen(ctx, p, prompt, imagenes)
     cwd = bovedas.cwd(ctx, boveda)
     if p == "claude":
         return ia.preguntar_claude(ctx, prompt, cwd)
@@ -171,13 +201,17 @@ def _hhmm(d, ahora):
 
 # ------------------------------------------------------------------ preguntar
 
-def preguntar(ctx, prompt, tipo="general", proveedor="auto", boveda=None):
+def preguntar(ctx, prompt, tipo="general", proveedor="auto", boveda=None, imagenes=None, solo_local=False):
+    """Con `imagenes` (rutas) solo responden los que ven imágenes, Ollama primero; `solo_local` deja solo Ollama."""
+    if imagenes:
+        imagenes = [vision.preparar(ctx, i) for i in imagenes]
+        tipo = "imagen"
     """Respuesta del primer proveedor que pueda: {text, proveedor, nombre, motivo, saltados}. Lanza si nadie responde."""
     if not isinstance(prompt, str) or not prompt.strip():
         raise ValueError("falta el texto de la pregunta")
     if tipo is None:
         tipo = "general"
-    if tipo not in TIPOS:
+    if tipo not in TIPOS and not (tipo == "imagen" and imagenes):
         raise ValueError("tipo debe ser uno de: %s" % ", ".join(TIPOS))
     if proveedor is None:
         proveedor = "auto"
@@ -186,7 +220,11 @@ def preguntar(ctx, prompt, tipo="general", proveedor="auto", boveda=None):
     if boveda not in (None, ""):
         bovedas.ruta(ctx, boveda)               # una bóveda que no existe es un error de quien llama, no de un proveedor
     cadena, reserva, tope = _conf(ctx)
-    if proveedor != "auto":
+    if imagenes:
+        orden = ["ollama"] if solo_local else ([proveedor] if proveedor != "auto" else list(VISION))
+        if proveedor != "auto" and proveedor not in VISION:
+            raise ValueError("%s no ve imágenes." % NOMBRES[proveedor])
+    elif proveedor != "auto":
         orden = [proveedor]
     elif tipo == "rapido":                      # rápido y privado: primero el modelo local
         orden = ["ollama"] + [p for p in cadena if p != "ollama"]
@@ -197,7 +235,7 @@ def preguntar(ctx, prompt, tipo="general", proveedor="auto", boveda=None):
     ultimo = None
     for p in orden:
         ahora = ctx.ahora()
-        if proveedor == "auto" and not listo(ctx, p):
+        if proveedor == "auto" and not (listo_vision(ctx, p) if imagenes else listo(ctx, p)):
             saltados.append({"proveedor": p, "motivo": "no está conectado"})
             continue
         hasta = _hasta(filas.get(p, {}).get("agotado_hasta", ""))
@@ -211,7 +249,7 @@ def preguntar(ctx, prompt, tipo="general", proveedor="auto", boveda=None):
                 continue
         t0 = time.monotonic()
         try:
-            texto = _llamar(ctx, p, prompt, boveda)
+            texto = _llamar(ctx, p, prompt, boveda, imagenes) if imagenes else _llamar(ctx, p, prompt, boveda)
         except ia.Agotado as e:
             hasta = e.hasta if e.hasta and e.hasta > ahora else _reinicio_por_defecto(p, ahora)
             _marcar_agotado(ctx, p, hasta, e)
