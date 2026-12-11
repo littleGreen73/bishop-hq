@@ -11,7 +11,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import __version__, aldia, bovedas, capsula, chats, compilar, config, conocimiento, datos, decidir, enrutador, ia, mappy, panel, mcp, musica, tareas, trimestral, diario, ligeros, personas, vencimientos
+from . import __version__, aldia, bovedas, capsula, chats, compilar, config, conocimiento, datos, decidir, desglose, enrutador, ia, mappy, panel, mcp, musica, tareas, trimestral, diario, ligeros, personas, vencimientos
 from .config import HOST, PUERTO
 from .estado import diagnostico, estado_cache
 
@@ -272,6 +272,19 @@ def _p_persona_contacto(ctx, d):
     return _propio(ctx, persona=personas.contacto(ctx, d.get("id"), d.get("nota")))
 
 
+def _p_desglosar(ctx, d):
+    return _propio(ctx, desglose=desglose.desglosar(ctx, d.get("area"), d.get("objetivo"), d.get("local", True)))
+
+
+def _p_desglose_aprobar(ctx, d):
+    return _propio(ctx, **desglose.aprobar(ctx, d.get("id"), d.get("tareas")))
+
+
+def _p_desglose_descartar(ctx, d):
+    desglose.descartar(ctx, d.get("id"))
+    return _propio(ctx)
+
+
 def _p_bloque_nuevo(ctx, d):
     return _propio(ctx, bloque=datos.bloque_nuevo(ctx, d.get("fecha"), d.get("ini"), d.get("minutos"), d.get("texto"),
                                                   d.get("area"), d.get("tarea")))
@@ -433,7 +446,8 @@ POSTS = {"/api/tarea": _p_tarea, "/api/decidir": _p_decidir, "/api/compilar": _p
          "/api/area/objetivos": _p_area_objetivos, "/api/area/objetivo": _p_objetivo, "/api/tarea/nueva": _p_tarea_nueva,
          "/api/tarea/propia": _p_tarea_propia, "/api/tarea/prioridad": _p_tarea_prioridad, "/api/apunte": _p_apunte, "/api/apunte/borrar": _p_apunte_borrar,
          "/api/capsula": _p_capsula, "/api/semana/foco": _p_foco_semana, "/api/semana/equilibrio": _p_equilibrio, "/api/bloque/nuevo": _p_bloque_nuevo, "/api/vencimiento/nuevo": _p_vencimiento_nuevo, "/api/vencimiento/borrar": _p_vencimiento_borrar,
-         "/api/vencimiento/renovar": _p_vencimiento_renovar, "/api/persona/nueva": _p_persona_nueva,
+         "/api/vencimiento/renovar": _p_vencimiento_renovar, "/api/persona/nueva": _p_persona_nueva, "/api/desglosar": _p_desglosar,
+         "/api/desglose/aprobar": _p_desglose_aprobar, "/api/desglose/descartar": _p_desglose_descartar,
          "/api/persona/editar": _p_persona_editar, "/api/persona/borrar": _p_persona_borrar, "/api/persona/contacto": _p_persona_contacto, "/api/vencimiento/tarea": _p_vencimiento_tarea, "/api/trimestral": _p_trimestral, "/api/diario": _p_diario, "/api/proyecto/nuevo": _p_proyecto_nuevo, "/api/proyecto/editar": _p_proyecto_editar,
          "/api/proyecto/borrar": _p_proyecto_borrar, "/api/proyecto/a-boveda": _p_proyecto_a_boveda, "/api/tarea/energia": _p_tarea_energia, "/api/empezar-de-cero": _p_empezar_de_cero, "/api/energia": _p_energia_hoy, "/api/bloque/borrar": _p_bloque_borrar, "/api/mappy/proponer": _p_mappy_proponer, "/api/mappy/resolver": _p_mappy_resolver,
          "/api/boveda/preparar": _p_boveda_preparar, "/api/boveda/crear": _p_boveda_crear,
