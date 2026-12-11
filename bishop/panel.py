@@ -6,7 +6,7 @@ import copy
 import re
 from datetime import date, timedelta
 
-from . import capsula, datos, registro
+from . import capsula, datos, enrutador, registro
 from .estado import estado_cache
 from .md import fecha_de
 from .tareas import RE_SELLO
@@ -352,6 +352,36 @@ def _stats(e, ctx, proyectos, hoy):
             "bandeja": {"captados": captado, "utiles": util, "por_revisar": pendientes, "descartados": descartado}}
 
 
+def _motores(ctx, e):
+    """Los motores de estado() con lo del enrutador: el uso estimado de Claude y las filas de ChatGPT y Antigravity."""
+    filas = copy.deepcopy(e["ia"]["motores"])
+    try:
+        u = {x["id"]: x for x in enrutador.uso(ctx)["proveedores"]}
+    except Exception:                   # el registro de uso no se puede leer: se enseña lo de siempre
+        return filas
+    verde, apagado, aviso = "var(--ok)", "var(--mu)", "var(--warn)"
+
+    def estado_de(x, listo_txt):
+        if x["agotado_hasta"]:
+            return "agotado hasta %s" % x["agotado_hasta"][11:16], aviso
+        return (listo_txt, verde) if x["listo"] else ("sin conectar", apagado)
+    out = []
+    for f in filas:
+        if f[0] == "Claude" and "claude" in u:
+            c = u["claude"]
+            if c["agotado_hasta"]:
+                f = [f[0], "agotado hasta %s" % c["agotado_hasta"][11:16], f[2], aviso]
+            f = [f[0], f[1], "%s · %d %% de 5 h" % (f[2], c["uso_pct"]), f[3]]
+        out.append(f)
+        if f[0] == "Claude":
+            for pid, detalle in (("chatgpt", "codex exec"), ("antigravity", "agy -p")):
+                x = u.get(pid)
+                if x:
+                    est, color = estado_de(x, "listo")
+                    out.append([x["n"], est, "%s · %d hoy" % (detalle, x["hoy"]), color])
+    return out
+
+
 def modelo(ctx, forzar=False):
     """Todo lo que necesita la pantalla principal, ya con la forma que pinta."""
     e = estado_cache(ctx, forzar)
@@ -381,4 +411,4 @@ def modelo(ctx, forzar=False):
                  "min_hoy": min_hoy, "sesiones_hoy": sesiones_hoy},
         "puntuacion": {"total": sum(partes), "tareas": partes[0], "foco": partes[1], "hab": partes[2], "ent": partes[3]},
         "semana": _semana(e, d, hoy, mias), "capsula": capsula.ver(ctx, d), "stats": _stats(e, ctx, proyectos, hoy),
-        "fuentes": dict(e["fuentes"], bovedas=list(e["fuentes"]["bovedas"])), "motores": copy.deepcopy(e["ia"]["motores"])}
+        "fuentes": dict(e["fuentes"], bovedas=list(e["fuentes"]["bovedas"])), "motores": _motores(ctx, e)}

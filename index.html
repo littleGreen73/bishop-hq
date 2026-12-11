@@ -1436,6 +1436,19 @@ const CAMPOS_CONFIG = [
     ['claude.activo','Activar Claude Code','check'],['claude.comando','Comando','text'],
     ['claude.carpeta','Carpeta de trabajo','text'],['claude.segundos','Tiempo máximo · segundos','number']
   ]},
+  {titulo:'ChatGPT (Codex)', campos:[
+    ['codex.activo','Activar ChatGPT con el CLI de Codex','check'],['codex.comando','Comando','text'],['codex.modelo','Modelo · vacío = el de Codex','text'],
+    ['codex.carpeta','Carpeta de trabajo','text'],['codex.segundos','Tiempo máximo · segundos','number']
+  ]},
+  {titulo:'Antigravity', campos:[
+    ['antigravity.activo','Activar Antigravity (agy)','check'],['antigravity.comando','Comando','text'],['antigravity.modelo','Modelo · vacío = el de agy','text'],
+    ['antigravity.carpeta','Carpeta de trabajo','text'],['antigravity.segundos','Tiempo máximo · segundos','number']
+  ]},
+  {titulo:'Enrutador de IA', campos:[
+    ['ia.cadena','Orden de respaldo · uno por línea (claude, chatgpt, antigravity, ollama)','list'],
+    ['ia.reserva_claude','Reserva de Claude · % a partir del que solo atiende código y documentos','number'],
+    ['ia.claude_llamadas','Llamadas a Claude en 5 h que cuentan como el 100 %','number']
+  ]},
   {titulo:'Gmail', campos:[
     ['gmail.activo','Activar Gmail','check'],['gmail.usuario','Cuenta de Gmail','text'],
     ['gmail.carpeta','Carpeta','text'],['gmail.max','Máximo de mensajes','number'],['gmail.archivo','Archivo de credenciales','text']

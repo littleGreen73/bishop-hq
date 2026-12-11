@@ -19,6 +19,19 @@ Tres capas, de menos a más prioridad: los valores por defecto del programa, `bi
 | `claude.comando` | `"claude"` | Orden o ruta completa de Claude Code |
 | `claude.carpeta` | `"Knowledge-vault"` | Carpeta, dentro de `raiz`, desde la que se lanzan las preguntas |
 | `claude.segundos` | `180` | Tiempo máximo de una pregunta |
+| `codex.activo` | `false` | Permite preguntar a ChatGPT con el CLI de Codex (`codex exec`, sesión de la suscripción guardada por `codex login`) |
+| `codex.comando` | `"codex"` | Orden o ruta completa de Codex. Si no está en el PATH se prueban `~/.local/bin`, `%APPDATA%\npm\codex.cmd`, `/opt/homebrew/bin` y `/usr/local/bin` |
+| `codex.modelo` | `""` | Modelo (`-m`); vacío, el que tenga configurado Codex |
+| `codex.carpeta` | `"Knowledge-vault"` | Carpeta, dentro de `raiz`, desde la que se lanza (con sandbox de solo lectura) |
+| `codex.segundos` | `300` | Tiempo máximo de una pregunta |
+| `antigravity.activo` | `false` | Permite preguntar a Antigravity con su CLI (`agy -p`, sesión de la cuenta de Google) |
+| `antigravity.comando` | `"agy"` | Orden o ruta completa. Si no está en el PATH se prueban `~/.local/bin`, `%LOCALAPPDATA%\agy\bin\agy.exe`, `/opt/homebrew/bin` y `/usr/local/bin` |
+| `antigravity.modelo` | `""` | Modelo (`--model`); vacío, el que tenga configurado |
+| `antigravity.carpeta` | `"Knowledge-vault"` | Carpeta, dentro de `raiz`, desde la que se lanza |
+| `antigravity.segundos` | `300` | Tiempo máximo de una pregunta |
+| `ia.cadena` | `["claude", "chatgpt", "antigravity", "ollama"]` | Orden en el que el enrutador prueba los proveedores. Ollama va siempre el último aunque no esté o esté antes |
+| `ia.reserva_claude` | `80` | Porcentaje de uso estimado de Claude (últimas 5 h) a partir del cual solo atiende código y documentos (50 a 100) |
+| `ia.claude_llamadas` | `40` | Llamadas de BISHOP a Claude en 5 horas que cuentan como el 100 % (es una estimación: BISHOP solo cuenta las suyas) |
 | `gmail.activo` | `false` | Lee los correos sin leer (solo cabeceras) |
 | `gmail.usuario` | `""` | Dirección de Gmail |
 | `gmail.carpeta` | `"INBOX"` | Carpeta de correo |
@@ -163,6 +176,7 @@ El servidor solo escucha en `127.0.0.1`, por defecto en el puerto 8770.
 | `/api/raw` | `archivo` | `archivo`, `texto`, `cortado` y `bytes` de una captura de `raw/` (se enseñan los primeros 12 000 caracteres) |
 | `/api/decidir/item` | `id` | Contenido UTF-8 completo (máximo 1 MB) y huella SHA-256 del original para detectar cambios concurrentes |
 | `/api/decidir/resueltas` | | `resueltas`: hasta 200 decisiones ya tomadas, las más recientes primero. Cada una trae `id`, `t` (título), `aprobado`, `resultado`, `cuando`, `tipo` (`Wiki` o `Revisar`) y `existe` (si el fichero sigue en la bóveda, y por tanto se puede releer con `/api/decidir/item`) |
+| `/api/uso` | | El enrutador de IA: `cadena` y `proveedores`, cada uno con `id`, `n`, `listo`, `orden`, `agotado_hasta` (vacío si no lo está), `ultimo_error`, `hoy` y `ultimas_5h` (llamadas); Claude suma `uso_pct`, `reserva` y `tope` |
 | `/api/configuracion` | | `capas` (`comun` y `equipo`), `revisiones` para detectar ediciones concurrentes y el estado booleano de la URL ICS (`ics`); nunca devuelve la URL |
 
 El estado de las bóvedas se guarda en caché 20 segundos; `forzar` lo vuelve a leer.
@@ -194,7 +208,8 @@ Los cambios sobre datos propios devuelven `{"ok": true, "panel": …}` con el mo
 | `/api/compilar` | `archivos` (lista de rutas de `raw/`; vacía: todo lo que esté por compilar) | `{"ok": true, "trabajo": …}`. Lanza Claude Code en la bóveda de conocimiento; necesita `claude.activo` |
 | `/api/compilar/cancelar` | `{}` | `{"ok": true}`; 400 si no hay nada en marcha |
 | `/api/ollama` | `messages` (lista de `{role, content}`) y, opcional, `model` | `{"text": …}` |
-| `/api/claude` | `prompt` | `{"text": …}` |
+| `/api/claude` | `prompt` | `{"text": …}`. Pasa por el enrutador solo con Claude, para que cuente en el uso |
+| `/api/ia` | `prompt` y, opcionales, `tipo` (`general`, `codigo`, `documento` o `rapido`) y `proveedor` (`auto` o uno de `claude`, `chatgpt`, `antigravity` y `ollama`) | `text`, `proveedor`, `nombre`, `motivo` (p. ej. «↪ Claude agotado hasta las 15:40 → responde ChatGPT», vacío si respondió el primero) y `saltados` (`proveedor` y `motivo` de cada uno que no respondió). Con `auto` se sigue `ia.cadena`, saltando lo no conectado, lo agotado y Claude si pasa de la reserva (salvo `codigo` y `documento`); con `rapido` se prueba antes Ollama. Si nadie responde, 502 con el resumen. Con un proveedor concreto, su propio error (503 apagado, 502 fallo o agotado, 504 tiempo) |
 | `/api/configuracion` | `capa` (`comun` o `equipo`), `revision`, `valores` y, opcional, `borrar_ics` | `ok`, `reiniciar` y el editor actualizado; 409 si la capa cambió desde que se leyó |
 | `/api/music` | `cmd` (`play`, `pause`, `next` o `prev`) y, opcional, `lista` | `{"pista": …}`. Solo en el Mac, con la app Música |
 | `/api/apagar` | `{}` | `{"ok": true}` y el servidor se cierra (lo usa `--reiniciar`) |
@@ -270,6 +285,9 @@ Opcional y apagado por defecto. El bot pregunta a Telegram («long polling»): n
 | `/ahora` | La siguiente acción y por qué |
 | `/foco [minutos] [texto]` | Empieza una sesión de foco (25 minutos por defecto, de 1 a 240) y avisa en el mismo chat cuando termina. Con otra en marcha, no empieza una segunda |
 | `/foco parar` | Para la sesión y apunta los minutos reales (§2.1) |
+| `/uso` | Cómo va cada proveedor de IA (listo, sin conectar o agotado hasta cuándo), las llamadas de hoy, el uso estimado de Claude en las últimas 5 h y la cadena |
+
+Cuando el enrutador marca un proveedor de IA como agotado, el bot avisa una vez a cada chat autorizado de hasta cuándo, y de que mientras responde el siguiente de la cadena.
 
 El día que se abre la cápsula del tiempo (o en cuanto el bot vuelva a estar en marcha, si ese día estaba apagado), avisa una sola vez a cada chat autorizado. El aviso no lleva la carta, solo la fecha en que se escribió.
 
