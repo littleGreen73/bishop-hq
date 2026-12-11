@@ -5,7 +5,7 @@ import time
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from . import __version__, registro
+from . import __version__, recursos, registro
 from .compilar import trabajo_publico
 from .conocimiento import boveda
 from .decidir import cola
@@ -159,7 +159,7 @@ def estado(ctx):
                        ["Compilaciones", len(kb["log"]) if kb else 0, "entradas en log.md"]],
             "pendientes": kb["pendientes"] if kb else [], "ultima": kb["log"][0]["fecha"] if kb and kb["log"] else "",
             "boveda": kb["nombre"] if kb else "", "trabajo": trabajo_publico(ctx), "puede_compilar": bool(kb and claude_ok)},
-        "biblia": biblia,
+        "biblia": biblia, "recursos": recursos.lista(ctx) if kb else [],
         "inicio": {"areas": areas,
                    "embudo": [["Correo sin leer", g.get("no_leidos", 0) if g["ok"] else "—", "Gmail" if g["ok"] else "Gmail sin conectar"],
                               ["Raw por compilar", por_compilar, "bóveda conocimiento"],

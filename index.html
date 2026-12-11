@@ -446,7 +446,7 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line2);border-
 .bloqfoco{margin-bottom:6px}.dockbq{font-size:12px;white-space:nowrap}
 .cierrec{display:flex;flex-direction:column;gap:6px}.cierrec .fld{padding:6px 10px;font-size:13px}.ansem{display:flex;gap:6px;font-size:15px}
 .nbv #nbar{width:130px}
-.aldia{margin:0 0 14px}.vencc{margin-top:16px}.desc{margin-top:8px;font-size:12.5px}.desl{margin:10px 0;padding-left:20px;display:flex;flex-direction:column;gap:6px}.desl li{display:grid;grid-template-columns:auto minmax(0,1fr) 150px auto;gap:8px;align-items:center}.desl .fld{min-height:30px;font-size:13px}.desg .acts{display:flex;gap:8px}.pnform{display:flex;gap:8px;align-items:center}.pnform #pnn{width:200px}.perav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.personas{display:grid;grid-template-columns:minmax(220px,1fr) 2fr;gap:16px;align-items:start}.perfi{display:flex;flex-direction:column;gap:12px}.percon{display:flex;gap:8px}.percon input{flex:1}.perform{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.perform label{display:flex;flex-direction:column;gap:4px}.perwide{grid-column:1/-1}.perform textarea.fld{padding:8px 10px;resize:vertical}.perhis{list-style:none;margin:0;padding:0}.perhis li{padding:5px 0;border-bottom:1px solid var(--line)}@media (max-width:820px){.personas{grid-template-columns:1fr}}.vlist{list-style:none;margin:8px 0 12px;padding:0}.vlist li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0 7px 10px;border-left:3px solid var(--c);border-bottom:1px solid var(--line)}.vlist li.vwarn b{color:var(--warn)}.vlist li.vbad b{color:var(--bad)}.vform{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end}.vform label{display:flex;flex-direction:column;gap:4px}.aldia-l{margin:6px 0 8px;padding-left:18px}.aldia-l li{margin:2px 0}
+.aldia{margin:0 0 14px}.vencc{margin-top:16px}.recc{display:flex;flex-direction:column;gap:10px}.rform{display:grid;grid-template-columns:2fr 1fr auto;gap:8px}.rlist{list-style:none;margin:0;padding:0}.rlist li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.rlist .rtx{display:flex;flex-direction:column;gap:2px;min-width:0}.rlist .rtx a{color:var(--fg);font-weight:600;overflow-wrap:anywhere}.rlist li.rviejo .rtx a{color:var(--warn)}.recaviso{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.desc{margin-top:8px;font-size:12.5px}.desl{margin:10px 0;padding-left:20px;display:flex;flex-direction:column;gap:6px}.desl li{display:grid;grid-template-columns:auto minmax(0,1fr) 150px auto;gap:8px;align-items:center}.desl .fld{min-height:30px;font-size:13px}.desg .acts{display:flex;gap:8px}.pnform{display:flex;gap:8px;align-items:center}.pnform #pnn{width:200px}.perav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.personas{display:grid;grid-template-columns:minmax(220px,1fr) 2fr;gap:16px;align-items:start}.perfi{display:flex;flex-direction:column;gap:12px}.percon{display:flex;gap:8px}.percon input{flex:1}.perform{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.perform label{display:flex;flex-direction:column;gap:4px}.perwide{grid-column:1/-1}.perform textarea.fld{padding:8px 10px;resize:vertical}.perhis{list-style:none;margin:0;padding:0}.perhis li{padding:5px 0;border-bottom:1px solid var(--line)}@media (max-width:820px){.personas{grid-template-columns:1fr}}.vlist{list-style:none;margin:8px 0 12px;padding:0}.vlist li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0 7px 10px;border-left:3px solid var(--c);border-bottom:1px solid var(--line)}.vlist li.vwarn b{color:var(--warn)}.vlist li.vbad b{color:var(--bad)}.vform{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end}.vform label{display:flex;flex-direction:column;gap:4px}.aldia-l{margin:6px 0 8px;padding-left:18px}.aldia-l li{margin:2px 0}
 .ligform{display:flex;flex-direction:column;gap:10px}.ligform label{display:flex;flex-direction:column;gap:4px}.ligrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .cruce{display:flex;flex-direction:column;gap:6px}.crh{display:grid;grid-template-columns:minmax(0,1.2fr) 1fr 1fr;gap:8px;align-items:center}.crb{display:flex;gap:6px;align-items:center}.cb{display:block;height:6px;border-radius:3px}.cb.con{background:var(--ac)}.cb.sin{background:var(--mu2)}
 .trimc{display:flex;flex-direction:column;gap:8px;border-color:var(--ac)}
@@ -2015,11 +2015,47 @@ V.conocimiento = () => {
   `<h1 class="vhid">Conocimiento</h1><section class="grid4">${kpis.map(([l,v,d])=>`<div class="card kcard"><div><div class="eb">${esc(l)}</div><div class="big">${esc(v)}</div><div class="muted sm2">${esc(d)}</div></div><span class="muted" aria-hidden="true">→</span></div>`).join('')}</section>` +
   (real ? `<div class="kbar">${pills(filtros, modo, 'K')}<span class="acts">${botonChats()}<button class="btn sm" data-kgrp="*abrir">Desplegar todo</button><button class="btn sm" data-kgrp="*cerrar">Plegar todo</button></span></div>` : pills(filtros, modo, 'K')) +
   `<section class="card grid2 grow kgrid${real?' gn':''}"${real?` style="--n:${Math.min(2,Math.max(1,grupos.length))}"`:''}>${(real ? gruposReales(grupos,modo) : grupos.map(g=>`<div class="col sc fillh"><div class="mrow"><h2>${esc(g.t)}</h2><span class="mono muted sm">${esc(g.b)}</span></div>
-   <ol class="klist">${g.items.map(i=>`<li><span class="kt">${esc(i[0])}</span><br><span class="muted sm2">${esc(i[1])} · ${esc(diaMes(i[2]))}</span>${i[3]?` <span class="tag ok">${real?'wiki':'útil'}</span>`:''}</li>`).join('')}</ol></div>`).join('')) || '<span class="muted">No hay notas que mostrar.</span>'}</section>
+   <ol class="klist">${g.items.map(i=>`<li><span class="kt">${esc(i[0])}</span><br><span class="muted sm2">${esc(i[1])} · ${esc(diaMes(i[2]))}</span>${i[3]?` <span class="tag ok">${real?'wiki':'útil'}</span>`:''}</li>`).join('')}</ol></div>`).join('')) || '<span class="muted">No hay notas que mostrar.</span>'}</section>` + recursosHTML() + `
   <section class="card cta">${real
     ? (n=>`<span><b>${K.pendientes} por compilar</b> <span class="muted">${K.pendientes?`en raw/ de ${esc(X.boveda||'la bóveda de conocimiento')}`:'· todo lo captado está en el wiki'}${n?` · ${n} ${n===1?'propuesta espera':'propuestas esperan'} en Decidir`:''}</span></span><span class="acts"><button class="btn" data-act="resueltas">Ver resueltas</button><button class="btn pri" data-act="revisar">${n?'Ver propuestas en Decidir':'Abrir Decidir'}</button></span>`)(D.decidir.filter(d=>d.tipo==='Wiki').length)
     : `<span><b>${K.pendientes} notas útiles</b> <span class="muted">esperan que decidas si pasan al wiki</span></span><span class="acts"><button class="btn" data-act="revisar">Revisar una a una</button><button class="btn pri" data-act="compilar">Compilar al wiki</button></span>`}</section>` + lectorHTML();
 };
+function recursosHTML(){
+  const f=REC_EST.some(e=>e[0]===S.recFiltro)?S.recFiltro:'por-ver', l=REC.lista.filter(x=>x.estado===f);
+  const seg=`<div class="seg" role="group" aria-label="Estado de los enlaces">${REC_EST.map(([k,n])=>`<button data-recf="${k}" aria-pressed="${k===f}">${n} <span class="muted">${REC.cuenta[k]||0}</span></button>`).join('')}</div>`;
+  const botones=x=>REC_EST.filter(([k])=>k!==x.estado&&k!=='por-ver').map(([k,n])=>`<button class="btn sm" data-rec="${esc(x.id)}" data-rest="${k}">${n}</button>`).join('')+(x.estado!=='por-ver'?`<button class="btn sm" data-rec="${esc(x.id)}" data-rest="por-ver">Por ver</button>`:'');
+  return `<section class="card recc" aria-label="Enlaces guardados"><div class="mrow"><h2>Enlaces${REC.viejos?` <span class="tag warn">${plural(REC.viejos,'enlace')} sin abrir hace más de 14 días</span>`:''}</h2>
+    <span class="acts">${REC.sin_propuesta?(S.recProponiendo?'<span class="muted sm2" role="status">Proponiendo…</span>':`<button class="btn sm" data-act="rec-proponer" title="Ollama, en local, propone categoría y resumen">Resumir (${REC.sin_propuesta})</button>`):''}</span></div>
+    <form id="rform" class="rform" autocomplete="off"><label class="vhid" for="ru">Enlace</label><input id="ru" class="fld" type="url" maxlength="2000" placeholder="Pega un enlace para verlo luego…"><label class="vhid" for="rn">Nota</label><input id="rn" class="fld" maxlength="500" placeholder="Nota (opcional)"><button class="btn" type="submit">Guardar</button></form>
+    ${seg}
+    <ul class="rlist">${l.map(x=>`<li${x.viejo?' class="rviejo"':''}><span class="rtx"><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" data-recabrir="${esc(x.id)}">${esc(x.titulo)}</a>
+      <span class="muted sm">${x.categoria?`<span class="tag">${esc(x.categoria)}</span> `:''}${esc(x.resumen||x.nota)}${x.resumen&&x.nota?' · '+esc(x.nota):''}</span>
+      <span class="mono muted xs">${esc(diaMes(x.fecha))}${x.estado==='por-ver'?` · hace ${plural(x.dias,'día')}`:x.visto?` · visto ${esc(diaMes(x.visto))}`:''}</span></span>
+      <span class="acts">${botones(x)}</span></li>`).join('')||`<li class="muted sm2">${f==='por-ver'?'Nada por ver. Mándale un enlace al bot de Telegram o pégalo arriba.':'Nada aquí.'}</li>`}</ul></section>`
+}
+async function guardarRecurso(){
+  const u=$('#ru'), url=u?u.value.trim():'';
+  if(!/^https?:\/\//i.test(url)){ toast('Pega un enlace que empiece por http:// o https://'); if(u) u.focus(); return }
+  const nota=(($('#rn')||{}).value||'').trim();
+  const r=await escribir('/api/recurso/nuevo', nota?{url, nota}:{url});
+  if(r&&r.ok){ ['ru','rn'].forEach(k=>{ const e=$('#'+k); if(e) e.value='' }); S.recFiltro='por-ver'; toast(r.j.recurso&&r.j.recurso.nuevo===false?'Ese enlace ya estaba guardado':'Guardado para ver luego'); render() }
+}
+async function estadoRecurso(id, estado, silencio){
+  const r=await escribir('/api/recurso/estado',{id, estado});
+  if(r&&r.ok&&!silencio) toast(`Movido a «${(REC_EST.find(e=>e[0]===estado)||['',''])[1]}»`);
+  render();
+}
+async function proponerRecursos(){
+  if(S.recProponiendo) return;
+  S.recProponiendo=true; render();
+  const r=await escribir('/api/recursos/proponer',{}, null, 600000);
+  S.recProponiendo=false;
+  if(r&&r.ok) toast(r.j.propuestos?`${plural(r.j.propuestos,'enlace')} con resumen`:'Ollama no ha propuesto nada');
+  render();
+}
+function recursosChip(){
+  return REC.viejos ? `<section class="card recaviso"><b>Enlaces por ver</b> <span class="muted">${plural(REC.viejos,'enlace')} lleva${REC.viejos===1?'':'n'} más de 14 días sin abrir.</span> <a class="btn sm" href="#conocimiento">Ver en Conocimiento</a></section>` : ''
+}
 function bloqueRevisionDecidir(d, estado){
   if(!estado || !estado.abierta) return '';
   if(estado.cargando) return `<div class="dec-review"><span class="muted" role="status">Abriendo el documento…</span></div>`;
@@ -2328,6 +2364,10 @@ S.ligBorrar = null;
 S.vencBorrar = null;
 S.persona = null; S.perBorrar = null; S.filtroPR = 'Todas';
 S.desCadena = false; S.desglosando = '';
+S.recFiltro = 'por-ver'; S.recProponiendo = false;
+const REC_EST = [['por-ver','Por ver'],['visto','Visto'],['util','Útil'],['descartado','Descartado']];
+let REC = {lista:[{id:'r1',url:'http://localhost/agentes-con-memoria',titulo:'agentes con memoria (ejemplo)',nota:'Para el curso de IA',estado:'por-ver',fecha:'2026-10-18',visto:'',categoria:'IA',resumen:'Cómo dar memoria a un agente con un fichero de notas',dias:17,viejo:true}],
+  cuenta:{'por-ver':1,visto:0,util:0,descartado:0}, viejos:1, sin_propuesta:0};   // modelo.recursos; esto, solo de ejemplo
 let DESG = [];   // modelo.desgloses: metas desglosadas por la IA que esperan en Decidir
 const PER_REL = {cliente:'Cliente',club:'Club',trabajo:'Trabajo',empleo:'Empleo',personal:'Personal'};
 let PER = {lista:[{id:'p1',nombre:'Ana López',relacion:'cliente',cada:30,ultimo:'2026-09-28',cumple:'11-12',notas:'Consultoría de IA para su despacho.',proyecto:'',historial:[{fecha:'2026-09-28',nota:'Llamada de descubrimiento'}],dias:37,toca:true,cumple_en:8},
@@ -2709,7 +2749,7 @@ V.revision = () => {
    ${lst('Aprendido','var(--estudio)',R.aprendido)}
   </section>
   </div>
-  <div class="revr">${trimHTML()}${cierreHTML()}${focoSemanaHTML()}${ruedaHTML()}${cruceHTML()}<section class="card col sc"><h2>Planificar la semana que viene</h2>${PLAN.map((t,i)=>`<label class="check${S.plan.has(i)?' done':''}"><input type="checkbox" data-plan="${i}"${S.plan.has(i)?' checked':''}><span>${esc(t)}</span></label>`).join('')}
+  <div class="revr">${recursosChip()}${trimHTML()}${cierreHTML()}${focoSemanaHTML()}${ruedaHTML()}${cruceHTML()}<section class="card col sc"><h2>Planificar la semana que viene</h2>${PLAN.map((t,i)=>`<label class="check${S.plan.has(i)?' done':''}"><input type="checkbox" data-plan="${i}"${S.plan.has(i)?' checked':''}><span>${esc(t)}</span></label>`).join('')}
    <span class="muted sm2">${S.plan.size} de ${PLAN.length} hechos${real?' · lista de apoyo: no se guarda':''}</span></section>
   ${capsulaHTML()}</div></div>`;
 };
@@ -3196,6 +3236,10 @@ function aplicarModelo(m, forzar, t){
     toca:Math.round(num(pe.toca)), cumples:lista(pe.cumples).filter(c=>c&&typeof c==='object').map(c=>({id:txt(c.id), nombre:txt(c.nombre), en:Math.round(num(c.en))}))};
   DESG = lista(m.desgloses).filter(x=>x&&typeof x==='object'&&txt(x.id)).map(x=>({id:txt(x.id), area:AREAS[x.area]?x.area:'personal', meta:txt(x.meta), fecha:txt(x.fecha),
     proveedor:txt(x.proveedor), raiz:txt(x.raiz), ramas:lista(x.ramas).filter(r=>typeof r==='string'&&r.trim()).slice(0,4).map(r=>r.trim()), tareas:lista(x.tareas).filter(t=>t&&typeof t==='object').map(t=>({texto:txt(t.texto), minutos:Math.round(num(t.minutos))||25, energia:ENERGIAS[t.energia]?t.energia:'', fecha:txt(t.fecha)}))}));
+  const rc=m.recursos&&typeof m.recursos==='object'?m.recursos:{}, cu=rc.cuenta&&typeof rc.cuenta==='object'?rc.cuenta:{};
+  REC = {lista:lista(rc.lista).filter(x=>x&&typeof x==='object'&&/^https?:\/\//i.test(txt(x.url))).map(x=>({id:txt(x.id), url:txt(x.url), titulo:txt(x.titulo)||txt(x.url), nota:txt(x.nota),
+    estado:REC_EST.some(e=>e[0]===x.estado)?x.estado:'por-ver', fecha:txt(x.fecha), visto:txt(x.visto), categoria:txt(x.categoria), resumen:txt(x.resumen), dias:Math.round(num(x.dias)), viejo:x.viejo===true})),
+    cuenta:Object.fromEntries(REC_EST.map(([k])=>[k,Math.round(num(cu[k]))])), viejos:Math.round(num(rc.viejos)), sin_propuesta:Math.round(num(rc.sin_propuesta))};
   const vc=m.vencimientos&&typeof m.vencimientos==='object'?m.vencimientos:{};
   VENC = {lista:lista(vc.lista).filter(x=>x&&typeof x==='object'&&/^\d{4}-\d{2}-\d{2}$/.test(x.fecha)).map(x=>({id:txt(x.id), nombre:txt(x.nombre), categoria:VENC_CAT[x.categoria]?x.categoria:'otro',
     fecha:x.fecha, repeticion:VENC_REP[x.repeticion]?x.repeticion:'ninguna', aviso:Math.round(num(x.aviso)), importe:typeof x.importe==='number'?x.importe:null,
@@ -3507,6 +3551,9 @@ document.addEventListener('click',e=>{
   else if(d.act==='crear-ligero') crearLigero();
   else if(d.act==='per-contacto'||d.act==='per-borrar') accionPersona(d.act);
   else if(d.desglosar) desglosar(d.desglosar);
+  else if(d.recf){ S.recFiltro=d.recf; render() }
+  else if(d.rec&&d.rest) estadoRecurso(d.rec, d.rest);
+  else if(d.act==='rec-proponer') proponerRecursos();
   else if(d.desgOk) aprobarDesglose(d.desgOk);
   else if(d.desgNo) descartarDesglose(d.desgNo);
   else if(d.per!==undefined){ S.persona=d.per; S.perBorrar=null; if(ACTUAL!=='personas') ir('personas'); else render() }
@@ -3571,7 +3618,10 @@ document.addEventListener('input',e=>{
   }
 });
 function enviarPrompt(){ const p=$('#p'), t=p?p.value.trim():''; if(t){ p.value=''; preguntar(t) } }
-document.addEventListener('submit',e=>{ e.preventDefault(); if(e.target&&e.target.id==='ntform') enviarTarea(); else if(e.target&&e.target.id==='acform') agregarAcento(); else if(e.target&&e.target.id==='config-form') guardarConfigEditor(); else if(e.target&&e.target.id==='nhform') nuevoHabito(); else if(e.target&&e.target.id==='vform') nuevoVenc(); else if(e.target&&e.target.id==='pnform') nuevaPersona(); else if(e.target&&e.target.dataset&&e.target.dataset.perform) guardarPersona(e.target.dataset.perform); else if(e.target&&e.target.dataset&&e.target.dataset.ligform) guardarLigero(e.target.dataset.ligform); else if(e.target&&e.target.dataset&&e.target.dataset.objform) guardarObjetivos(e.target.dataset.objform); else enviarPrompt() });
+document.addEventListener('click',e=>{      // abrir un enlace guardado lo da por visto (se abre en otra pestaña)
+  const a=e.target.closest&&e.target.closest('a[data-recabrir]'); if(!a) return;
+  const x=REC.lista.find(y=>y.id===a.dataset.recabrir); if(x&&x.estado==='por-ver') estadoRecurso(x.id,'visto',true) });
+document.addEventListener('submit',e=>{ e.preventDefault(); if(e.target&&e.target.id==='ntform') enviarTarea(); else if(e.target&&e.target.id==='acform') agregarAcento(); else if(e.target&&e.target.id==='config-form') guardarConfigEditor(); else if(e.target&&e.target.id==='nhform') nuevoHabito(); else if(e.target&&e.target.id==='vform') nuevoVenc(); else if(e.target&&e.target.id==='pnform') nuevaPersona(); else if(e.target&&e.target.id==='rform') guardarRecurso(); else if(e.target&&e.target.dataset&&e.target.dataset.perform) guardarPersona(e.target.dataset.perform); else if(e.target&&e.target.dataset&&e.target.dataset.ligform) guardarLigero(e.target.dataset.ligform); else if(e.target&&e.target.dataset&&e.target.dataset.objform) guardarObjetivos(e.target.dataset.objform); else enviarPrompt() });
 document.addEventListener('keydown',e=>{
   const el=e.target, tecla=e.key;
   if(tecla==='Escape'&&LECTOR.abierto){ e.preventDefault(); cerrarLector(); return }

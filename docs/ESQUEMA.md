@@ -250,6 +250,9 @@ Los cambios sobre datos propios devuelven `{"ok": true, "panel": …}` con el mo
 | `/api/desglosar` | `area`, `objetivo` (índice de un objetivo a 12 meses; si falta, la meta del área) y `local` (por defecto `true`: solo Ollama; `false`: la cadena de IA, tipo `documento`) | `desglose`: de 3 a 8 tareas con `minutos`, `energia` y `fecha` propuestas por el método MAP. Queda en Decidir; no se crea ninguna tarea. 503 si la IA está apagada, 502 si no responde o no da un desglose válido |
 | `/api/desglose/aprobar` | `id` y `tareas` (las marcadas, de 1 a 8: `{texto, fecha, minutos, energia}` como las dejó el usuario) | `tareas` (las tareas propias creadas, origen «Desglose») y `nota` (el plan en `<conocimiento>/personal/planes/AAAA-MM-DD-….md`, o vacío si no se pudo escribir). El desglose se quita |
 | `/api/desglose/descartar` | `id` | `{"ok": true, "panel": …}` |
+| `/api/recurso/nuevo` | `url` (http o https) y `nota` (opcional, hasta 500) | `recurso`: `{id, nuevo, titulo}`. Escribe `<conocimiento>/raw/enlaces/AAAA-MM-DD-dominio-ruta.md` con `estado: por-ver`; si el enlace ya estaba, devuelve el que había (`nuevo: false`) |
+| `/api/recurso/estado` | `id` (de `recursos.lista`) y `estado` (`por-ver`, `visto`, `util` o `descartado`) | `estado_recurso`. Cambia la cabecera de la nota y, la primera vez que deja de estar por ver, apunta `visto` con la fecha |
+| `/api/recursos/proponer` | `{}` | `propuestos`: cuántos enlaces (hasta 5 sin resumen) han recibido `categoria` y `resumen` de Ollama, en local, a partir del enlace y la nota (la página no se descarga). 503 si Ollama está apagado |
 | `/api/bloque/borrar` | `id` | `bloque` con su `id` |
 | `/api/semana/equilibrio` | `puntos`: `{área: 1 a 10}` (sin Finanzas) para la semana en curso; `{}` la borra | `equilibrio` (como en el modelo) |
 | `/api/capsula` | `carta` (hasta 20 000 caracteres) y, opcionales, `abrir` (`aaaa-mm-dd`, posterior a hoy y a menos de 10 años; por defecto el 31 de diciembre del año que viene si ya es diciembre, o el de este año) y `reescribir` (`true` para sustituir una cápsula aún sellada) | `capsula`: `abrir` y `nota`. Escribe `personal/capsula-AAAA.md` en la bóveda de conocimiento (con `-2`, `-3`… si ya existe otra nota con ese nombre) y la ficha `capsula` en `estado.json` |
@@ -317,6 +320,7 @@ Todo lo que pinta la pantalla principal, ya con la forma que necesita. Se calcul
 | `vencimientos` | `lista` (ordenada por fecha; cada uno con lo guardado salvo `avisado`, más `falta` en días, `vencido` y `avisar`, si ya está en sus días de aviso), `avisar` (cuántos), `mensual` (lo que suman al mes los que se repiten y tienen importe), `categorias` y `repeticiones`. También salen en `eventos` como «Vence: …», todo el día |
 | `personas` | `lista` (por nombre; cada una con lo guardado más `dias` desde el último contacto o `null`, `toca` si han pasado `cada` días o más, y `cumple_en`, días hasta el cumpleaños o `null`), `toca` (cuántas), `cumples` (`{id, nombre, en}` de los próximos 14 días), `relaciones` y `cada` (días por defecto de cada relación) |
 | `desgloses` | Lo guardado en `estado.json` → `desgloses`, tal cual: lo pinta Decidir |
+| `recursos` | `lista` (los enlaces de `<conocimiento>/raw/enlaces/`, los más nuevos primero: `id`, `url`, `titulo`, `nota`, `estado` (`por-ver`, `visto`, `util` o `descartado`), `fecha`, `visto`, `categoria`, `resumen`, `dias` y `viejo`, si lleva más de 14 días por ver), `cuenta` (por estado), `viejos` y `sin_propuesta` |
 | `bloques` | `lista` (los bloques de ayer a 13 días vista) y `activo` (el bloque en curso ahora, con `restante` en segundos, o `null`) |
 | `equilibrio` | `semana`, `actual` y `anterior` (`{área: 1 a 10}` de esta semana y de la pasada), `historico` (`[{semana, media}]`, las últimas 12) y `areas` (las que se puntúan) |
 | `capsula` | `estado` (`sin_escribir`, `sellada` o `abierta`), `abrir`, `escrita`, `faltan` (días), `nota` y `puede` (si existe la bóveda de conocimiento). Solo cuando está `abierta` trae `carta` (el texto de la nota, o la copia de `estado.json` si la nota ya no está) y `entonces` (las metas de las seis áreas al escribirla: `ar`, `n`, `meta` y `prog`) |
@@ -326,7 +330,7 @@ Todo lo que pinta la pantalla principal, ya con la forma que necesita. Se calcul
 
 ### 4.2 `/api/estado` (panel anterior)
 
-Es lo que lee `/legado` y lo que imprime `--json`: `generado`, `hoy`, `fuentes`, `correo` (con `correos`), `columnas`, `tareas`, `proyectos`, `eventos`, `bandeja`, `decidir`, `conocimiento`, `biblia`, `inicio`, `semana` (con `cerrado`, `atascado` y `aprendido`) e `ia` (`motores`, `pipe`, `flujos` y `ordenes`). Las tareas de la columna `d` son las hechas en los últimos 7 días.
+Es lo que lee `/legado` y lo que imprime `--json`: `generado`, `hoy`, `fuentes`, `correo` (con `correos`), `columnas`, `tareas`, `proyectos`, `eventos`, `bandeja`, `decidir`, `conocimiento`, `biblia`, `recursos` (los enlaces guardados, §3.4 `/api/recurso/nuevo`), `inicio`, `semana` (con `cerrado`, `atascado` y `aprendido`) e `ia` (`motores`, `pipe`, `flujos` y `ordenes`). Las tareas de la columna `d` son las hechas en los últimos 7 días.
 
 ## 5. MCP
 
@@ -360,6 +364,10 @@ Opcional y apagado por defecto. El bot pregunta a Telegram («long polling»): n
 | `/foco [minutos] [texto]` | Empieza una sesión de foco (25 minutos por defecto, de 1 a 240) y avisa en el mismo chat cuando termina. Con otra en marcha, no empieza una segunda |
 | `/foco parar` | Para la sesión y apunta los minutos reales (§2.1) |
 | `/uso` | Cómo va cada proveedor de IA (listo, sin conectar o agotado hasta cuándo), las llamadas de hoy, el uso estimado de Claude en las últimas 5 h y la cadena |
+| `/vence` o `/vence nombre dd/mm[/aaaa]` | Lo que vence en los próximos 30 días, o apunta un vencimiento (categoría y repetición por palabras clave) |
+| `/personas` | Cumpleaños de hoy y con quién hace tiempo que no hablas |
+| `/contacto Nombre [nota]` | Apunta que hoy has hablado con esa persona (sin distinguir mayúsculas ni tildes) |
+| Un enlace (con o sin texto) | Lo guarda en `<conocimiento>/raw/enlaces/` como «por ver» (el texto va de nota) |
 
 Cuando el enrutador marca un proveedor de IA como agotado, el bot avisa una vez a cada chat autorizado de hasta cuándo, y de que mientras responde el siguiente de la cadena.
 
