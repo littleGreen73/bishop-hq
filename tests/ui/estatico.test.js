@@ -95,7 +95,9 @@ test('los comentarios citan bishop y no el módulo antiguo', () => {
 
 test('el nombre visible es BISHOP y el asistente se sigue llamando BISHOP', () => {
   assert.match(INDEX, /<title>BISHOP/);
-  assert.match(INDEX, /Eres BISHOP/);
+  // el mensaje de sistema lo pone el enrutador de bishop (todas las preguntas con servidor pasan por /api/ia)
+  const enrutador = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', '..', 'bishop', 'enrutador.py'), 'utf8');
+  assert.match(enrutador, /Eres BISHOP/);
 });
 
 /* ---------- Red ---------- */
@@ -125,13 +127,13 @@ test('solo hay dos fetch (peticion y la música) y toda ruta es /api/… del mis
   assert.deepEqual(llamadas, ['CONFIG.musicBridge', 'ruta']);
   const a = cargarApp();
   const c = a.eval('CONFIG');
-  for (const k of ['modeloApi', 'ollamaBridge', 'claudeBridge', 'musicBridge']) assert.match(c[k], /^\/api\/[\w/-]+$/, k);
+  for (const k of ['modeloApi', 'ollamaBridge', 'claudeBridge', 'iaBridge', 'musicBridge']) assert.match(c[k], /^\/api\/[\w/-]+$/, k);
   assert.equal(c.ollama, undefined, 'la llamada directa a Ollama la hace bishop: /api/ollama');
   assert.equal(c.mcp, '/mcp', 'solo se documenta: ningún fetch lo usa');
   assert.equal(llamadas.some(x => /CONFIG\.mcp/.test(x)), false);
   const rutas = [...SCRIPT.matchAll(/\b(?:escribir|peticion)\(\s*(?:'(?:GET|POST)'\s*,\s*)?([^,)]+)/g)].map(m => m[1].trim()).filter(r => !/^(ruta|metodo)$/.test(r));
   assert.ok(rutas.length >= 12, `se esperaban todas las escrituras y lecturas (hay ${rutas.length})`);
-  for (const r of rutas) assert.match(r, /^('\/api\/[\w/-]+'|'\/api\/[\w/-]+\?(?:id|archivo)='\+encodeURIComponent\(\w+|CONFIG\.(modeloApi|ollamaBridge|claudeBridge))$/, `ruta inesperada: ${r}`);
+  for (const r of rutas) assert.match(r, /^('\/api\/[\w/-]+'|'\/api\/[\w/-]+\?(?:id|archivo)='\+encodeURIComponent\(\w+|CONFIG\.(modeloApi|ollamaBridge|claudeBridge|iaBridge))$/, `ruta inesperada: ${r}`);
 });
 
 test('al arrancar y recorrer las 18 vistas no se hace ninguna petición', () => {
