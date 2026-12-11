@@ -1,0 +1,1 @@
+Charla: cómo usar Ollama en local para clasificar notas

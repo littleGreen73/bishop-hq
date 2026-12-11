@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { abrir, abrirSinServidor, toast, etiqueta, casilla, casillaHabito, marcar, texto, sinErrores, modeloCon, limpia, crearServidor, modeloDemo, cargarApp } = require('./servidor_ayuda.js');
 
-const VISTAS = ['inicio', 'tareas', 'calendario', 'correo', 'proyectos', 'areas', 'conocimiento', 'decidir', 'revision', 'ia', 'prompt', 'foco', 'notas', 'mapa', 'sistema', 'salud', 'terminal', 'configuracion'];
+const VISTAS = ['inicio', 'tareas', 'calendario', 'correo', 'proyectos', 'areas', 'conocimiento', 'decidir', 'revision', 'ia', 'prompt', 'foco', 'notas', 'mapa', 'mappy', 'sistema', 'salud', 'terminal', 'configuracion'];
 const COLORES_ANTIGUOS = ['#7C9CFF', '#9DB4FF', '#5EEAD4', '#A78BFA', '#6FB3E0', '#B894E0', '#E8735A'];
 const AVISO = 'Datos de ejemplo: no hay servidor conectado, el cambio no se guarda';
 const insignias = a => Object.fromEntries(a.$$('#dock a[data-grupo]').map(x => [x.dataset.grupo, x.querySelector('.dock-badge')]).filter(([, b]) => b).map(([k, b]) => [k, b.textContent]));
@@ -127,7 +127,7 @@ test('aplicarModelo ignora lo que no es un modelo y tolera uno mínimo sin rompe
   assert.deepEqual(sinErrores(a), []);
 });
 
-test('con el modelo demo ninguna de las 18 vistas pinta undefined, NaN ni [object Object]', async () => {
+test('con el modelo demo ninguna de las 19 vistas pinta undefined, NaN ni [object Object]', async () => {
   const a = await abrir();
   assert.deepEqual(a.eval('Object.keys(V)').sort(), [...VISTAS].sort());
   for (const v of VISTAS) {

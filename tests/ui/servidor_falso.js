@@ -73,8 +73,15 @@ function crearServidor(op = {}) {
     resultadoDecidir: 'registrado',
     resueltas: [],              // lo que devuelve GET /api/decidir/resueltas
     textoIA: 'Respuesta de prueba',
-    pista: 'Pista de prueba · Artista'
+    pista: 'Pista de prueba · Artista',
+    mappyFuentes: [{ id: 'carpeta', n: 'Carpeta · Bandeja', ok: true, motivo: '' }],
+    mappy: [      // la bandeja de Mappy (GET /api/mappy)
+      { id: 'f:llamar.txt', origen: 'carpeta', t: 'Llamar al fisio', texto: 'Llamar al fisio el jueves', fecha: '2026-11-04T09:00:00', imagen: false,
+        propuesta: { accion: 'tarea', area: 'salud', titulo: 'Llamar al fisio', fecha: '2026-11-06', proyecto: '', confianza: 82, motivo: 'Hay algo que hacer', origen: 'ollama' } },
+      { id: 'a:x-coredata://A/ICNote/p2', origen: 'notas', t: 'Idea de charla', texto: 'Ollama en local', fecha: '2026-11-03T20:00:00', imagen: false, propuesta: null }
+    ]
   };
+  const bandeja = () => ({ activo: true, fuentes: copia(srv.mappyFuentes), items: copia(srv.mappy), pendientes: srv.mappy.length, sin_propuesta: srv.mappy.filter(x => !x.propuesta).length });
 
   const publica = (a, ahora) => ({ t: a.t, ar: a.ar, min: a.min, ini: momento(a.iniMs), fin: momento(a.finMs), origen: a.origen, restante: Math.max(0, Math.trunc((a.finMs - ahora) / 1000)) });
 
@@ -119,6 +126,7 @@ function crearServidor(op = {}) {
       return { id, texto: `# ${modelo.decidir.find(d => d.id === id).t}\n\n${modelo.decidir.find(d => d.id === id).p}\n`, revision: 'a'.repeat(64) };
     },
     '/api/decidir/resueltas': () => ({ resueltas: copia(srv.resueltas) }),
+    '/api/mappy': () => bandeja(),
     '/api/nota': q => {
       const archivo = q.get('archivo') || '';
       const nota = modelo.conocimiento.grupos.flatMap(g => g.items).find(i => i[4] === archivo);
@@ -225,6 +233,32 @@ function crearServidor(op = {}) {
       const nota = `Knowledge-vault/personal/capsula-${abrir.slice(0, 4)}.md`;
       modelo.capsula = { estado: 'sellada', abrir, escrita: hoy, faltan: Math.round((new Date(abrir + 'T12:00:00') - new Date(hoy + 'T12:00:00')) / 86400000), nota, puede: true };
       return salida({ capsula: { abrir, nota } });
+    },
+    '/api/mappy/proponer': c => {      // como bishop/mappy.py: propone las que no tienen (o solo `id`)
+      const objetivo = c.id !== undefined ? srv.mappy.filter(x => x.id === c.id) : srv.mappy.filter(x => !x.propuesta);
+      if (c.id !== undefined && !objetivo.length) throw new ErrorHTTP(400, 'Esa nota ya no está en la bandeja.');
+      objetivo.forEach(x => { x.propuesta = { accion: 'tarea', area: 'personal', titulo: x.t, fecha: '', proyecto: '', confianza: 40, motivo: 'tiene algo por hacer', origen: 'reglas' }; });
+      return { ...bandeja(), propuestas: objetivo.length };
+    },
+    '/api/mappy/resolver': c => {
+      if (typeof c.id !== 'string' || !c.id) throw new ErrorHTTP(400, 'Falta el identificador de la nota.');
+      if (!['tarea', 'apunte', 'obsidian', 'archivar'].includes(c.accion)) throw new ErrorHTTP(400, 'accion debe ser una de: tarea, apunte, obsidian, archivar');
+      const it = srv.mappy.find(x => x.id === c.id);
+      if (!it) throw new ErrorHTTP(400, 'Esa nota ya no está en la bandeja.');
+      const t = (c.titulo && c.titulo.trim()) || (it.propuesta && it.propuesta.titulo) || it.t, ar = pedirArea(c.area, 'personal');
+      let resultado = 'archivada';
+      if (c.accion === 'tarea') {
+        const due = pedirFecha(c.fecha);
+        modelo.tareas.push({ id: `u-srv-${++contador}`, x: t, p: 'Mappy', d: due ? etiquetaDia(due) : '—', col: 'a', ar, min: 25, voz: false, due, hecha: false, propia: true });
+        resultado = 'tarea: ' + t;
+      } else if (c.accion === 'apunte') {
+        const ahora = srv.reloj();
+        modelo.notas.push({ id: 'nsrv' + (++contador), t, ar, c: `${fecha(ahora)}T${hora(ahora)}` });
+        ordenarNotas();
+        resultado = 'apunte: ' + t;
+      } else if (c.accion === 'obsidian') resultado = 'a conocimiento: Knowledge-vault/raw/inbox/nota.md';
+      srv.mappy = srv.mappy.filter(x => x.id !== c.id);
+      return salida({ resultado, mappy: bandeja() });
     },
     '/api/ollama': c => {
       if (!Array.isArray(c.messages) || !c.messages.length) throw new ErrorHTTP(400, 'messages debe ser una lista');

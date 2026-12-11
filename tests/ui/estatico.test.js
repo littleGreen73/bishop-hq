@@ -11,7 +11,7 @@ const INDEX = leerIndex();
 const { script: SCRIPT } = partirIndex(INDEX);
 const CSS = [...INDEX.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1]).join('\n');
 
-const VISTAS = ['inicio', 'tareas', 'calendario', 'correo', 'proyectos', 'areas', 'conocimiento', 'decidir', 'revision', 'ia', 'prompt', 'foco', 'notas', 'mapa', 'sistema', 'salud', 'terminal', 'configuracion'];
+const VISTAS = ['inicio', 'tareas', 'calendario', 'correo', 'proyectos', 'areas', 'conocimiento', 'decidir', 'revision', 'ia', 'prompt', 'foco', 'notas', 'mapa', 'mappy', 'sistema', 'salud', 'terminal', 'configuracion'];
 
 const linea = idx => INDEX.slice(0, idx).split('\n').length;
 const hexAHsl = hex => {
@@ -136,7 +136,7 @@ test('solo hay dos fetch (peticion y la música) y toda ruta es /api/… del mis
   for (const r of rutas) assert.match(r, /^('\/api\/[\w/-]+'|'\/api\/[\w/-]+\?(?:id|archivo)='\+encodeURIComponent\(\w+|CONFIG\.(modeloApi|ollamaBridge|claudeBridge|iaBridge))$/, `ruta inesperada: ${r}`);
 });
 
-test('al arrancar y recorrer las 18 vistas no se hace ninguna petición', () => {
+test('al arrancar y recorrer las 19 vistas no se hace ninguna petición', () => {
   const a = cargarApp();
   for (const v of VISTAS) a.ir(v);
   assert.deepEqual(a.llamadasFetch, []);
