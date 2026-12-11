@@ -113,6 +113,7 @@ Lo que la app guarda por su cuenta y no vive en ninguna bóveda. Un ejemplo con 
 | `foco.activo` | La sesión en marcha, o `null`. `ini` y `fin` con formato `aaaa-mm-ddThh:mm:ss`; `origen` siempre (`panel` o `telegram`) y `chat` si vino de Telegram |
 | `notas` | Apuntes rápidos: `id` (`n` y una marca de tiempo en base 36), `t` (hasta 500), `ar` y `c` (`aaaa-mm-ddThh:mm`) |
 | `foco_semana` | El foco de la semana (método NorthPlanner): `semana` (`aaaa-Www`, ISO) e `items` (hasta 3 frases) |
+| `equilibrio` | Rueda de equilibrio: `{semana ISO: {área: 1 a 10}}` con las cinco áreas sin Finanzas (que sale en la rueda solo de lectura). Se guardan las últimas 104 semanas |
 | `capsula` | La cápsula del tiempo, si se ha escrito: `nota` (ruta dentro de la bóveda de conocimiento), `abrir`, `escrita`, `carta` (copia por si la nota desaparece), `objetivos` (las seis áreas al escribirla) y `avisada` (el bot ya avisó de que se abrió). Si está mal formada se trata como no escrita |
 
 Cómo se trata el fichero:
@@ -214,6 +215,7 @@ Los cambios sobre datos propios devuelven `{"ok": true, "panel": …}` con el mo
 | `/api/apunte/borrar` | `id` | `borrado`: `true` si existía |
 | `/api/mappy/resolver` | `id`, `accion` (`tarea`, `apunte`, `obsidian` o `archivar`) y, opcionales, `titulo`, `area` y `fecha` (por defecto los de la propuesta; `fecha` vacía = sin fecha) | `resultado` (texto) y `mappy` (la bandeja ya sin esa nota). Crea la tarea propia (origen «Mappy») o el apunte, o escribe `raw/inbox/<fecha>-<titulo>.md` en la bóveda de conocimiento (`fuente: mappy`), o solo la archiva; después saca la nota de la bandeja y lo apunta en `decisiones.jsonl` (`accion: "mappy"`) |
 | `/api/semana/foco` | `items`: lista de 0 a 3 frases (hasta 140 caracteres cada una) para la semana en curso; vacía, lo borra | `foco_semana` (como en el modelo). Se guarda en `foco_semana` de `estado.json` con la semana ISO |
+| `/api/semana/equilibrio` | `puntos`: `{área: 1 a 10}` (sin Finanzas) para la semana en curso; `{}` la borra | `equilibrio` (como en el modelo) |
 | `/api/capsula` | `carta` (hasta 20 000 caracteres) y, opcionales, `abrir` (`aaaa-mm-dd`, posterior a hoy y a menos de 10 años; por defecto el 31 de diciembre del año que viene si ya es diciembre, o el de este año) y `reescribir` (`true` para sustituir una cápsula aún sellada) | `capsula`: `abrir` y `nota`. Escribe `personal/capsula-AAAA.md` en la bóveda de conocimiento (con `-2`, `-3`… si ya existe otra nota con ese nombre) y la ficha `capsula` en `estado.json` |
 
 | Ruta | Cuerpo | Respuesta (además de `ok`, `estado` y `panel`) |
@@ -271,6 +273,7 @@ Todo lo que pinta la pantalla principal, ya con la forma que necesita. Se calcul
 | `puntuacion` | `total` sobre 100, repartido en `tareas` (8 por cada tarea hecha hoy, hasta 40), `foco` (un punto por cada 3 min, hasta 30), `hab` (4 por hábito, hasta 20) y `ent` (10 si hoy hay entreno) |
 | `semana` | `titulo`, `kpis`, `heat` (actividad histórica en las bóvedas, conservada por compatibilidad), `heat_detail` (112 días con contadores de `trabajo`, `personal`, `tareas`, `entrenos` y minutos de `foco`), `scores`, `tareas_prev`, `foco_prev`, `tareas_ant`, `acum` y `resumen` |
 | `foco_semana` | `semana` (la ISO de hoy), `items` (las frases de esta semana; vacío si aún no se ha fijado) y `anterior` (las de la semana pasada, como referencia mientras no hay nuevas) |
+| `equilibrio` | `semana`, `actual` y `anterior` (`{área: 1 a 10}` de esta semana y de la pasada), `historico` (`[{semana, media}]`, las últimas 12) y `areas` (las que se puntúan) |
 | `capsula` | `estado` (`sin_escribir`, `sellada` o `abierta`), `abrir`, `escrita`, `faltan` (días), `nota` y `puede` (si existe la bóveda de conocimiento). Solo cuando está `abierta` trae `carta` (el texto de la nota, o la copia de `estado.json` si la nota ya no está) y `entonces` (las metas de las seis áreas al escribirla: `ar`, `n`, `meta` y `prog`) |
 | `stats` | Contadores de `conocimiento` y de la `bandeja`. `hoy` es una aproximación: cuenta las capturas pendientes con fecha de hoy |
 | `fuentes` | `bovedas`, `gmail`, `calendario`, `ollama` y `claude` |

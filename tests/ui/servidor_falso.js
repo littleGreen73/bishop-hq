@@ -268,6 +268,13 @@ function crearServidor(op = {}) {
       if (i >= 0) modelo.notas.splice(i, 1);
       return salida({ borrado: i >= 0 });
     },
+    '/api/semana/equilibrio': c => {    // como datos.equilibrio_guardar
+      const p = c.puntos, areas = modelo.equilibrio.areas;
+      if (!p || typeof p !== 'object' || Array.isArray(p) || Object.entries(p).some(([k, v]) => !areas.includes(k) || !Number.isInteger(v) || v < 1 || v > 10))
+        throw new ErrorHTTP(400, 'Cada área se puntúa con un entero del 1 al 10.');
+      modelo.equilibrio.actual = { ...p };
+      return salida({ equilibrio: copia(modelo.equilibrio) });
+    },
     '/api/semana/foco': c => {
       if (!Array.isArray(c.items) || c.items.length > 3 || !c.items.every(x => typeof x === 'string')) throw new ErrorHTTP(400, 'El foco de la semana son hasta 3 frases.');
       modelo.foco_semana = { semana: modelo.foco_semana.semana, items: c.items.map(x => x.trim()).filter(Boolean), anterior: [] };

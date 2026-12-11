@@ -433,6 +433,9 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line2);border-
 .areas{grid-template-rows:repeat(2,minmax(170px,1fr));min-height:354px}
 .acard.pend{border-style:dashed}
 .acard .meta{font-size:14px;font-weight:500;line-height:1.35}
+.ruedac{display:flex;flex-direction:column;gap:8px}.rbody{display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;align-items:center}.rueda{width:170px;height:158px}
+.rsels{display:flex;flex-direction:column;gap:4px}.rsel{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}.rsel .fld{width:64px;padding:3px 6px;font-size:12.5px}
+.rhist{display:flex;align-items:flex-end;gap:3px;height:26px}.rhist>span:not(.mono){flex:1;height:100%;display:flex;align-items:flex-end}.rhist i{display:block;width:100%;background:var(--ac);opacity:.6;border-radius:2px}
 .lnk{background:none;border:0;padding:0;color:var(--mu);cursor:pointer;text-align:left;font:inherit}.lnk:hover{color:var(--fg)}
 .obj{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 8px;align-items:center;font-size:13px}.obj .ot{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .obj .obar{grid-column:1/-1;height:4px;border-radius:2px;background:var(--line2);overflow:hidden}.obj .obar i{display:block;height:100%}
@@ -771,6 +774,7 @@ let SEMANA_RESUMEN = {titular:'Buena semana, con dos frenos',   // modelo.semana
   cerrado:['Diseño del panel BISHOP','Motor Python: fase build','Propuesta a 3RG enviada','Script de status de las bóvedas','3 entrenos en modo Volumen'],
   atascado:['Conectar FatSecret a n8n','Propuesta 3RG · parada 9 días'],
   aprendido:['Bases no ve tareas: Dataview para eso','Long polling evita exponer el Mac','Whisper turbo cabe con Qwen 7B en 16 GB']};
+let EQUI = {semana:'', actual:{trabajo:7,cliente:6,salud:8,estudio:5,personal:6}, anterior:{trabajo:6,cliente:6,salud:6,estudio:7,personal:5}, historico:[{semana:'2026-W48',media:5.8},{semana:'2026-W49',media:6},{semana:'2026-W50',media:6.4}], areas:['trabajo','cliente','salud','estudio','personal']};   // modelo.equilibrio; esto, solo de ejemplo
 let FOCO_SEMANA = {semana:'', items:['Cerrar la Fase 2 de BISHOP','Entrenar 4 días'], anterior:[]};      // modelo.foco_semana; esto, solo de ejemplo
 let CAPSULA = null;           // modelo.capsula: estado de la cápsula del tiempo; null = sin servidor (se calcula una sin escribir)
 let SEMANA_TITULO = '';        // modelo.semana.titulo; vacío = se calcula con la fecha
@@ -2273,6 +2277,31 @@ async function borrarHabito(id){
   const r=await escribir('/api/habito/borrar',{id: /^\d+$/.test(id)?+id:id});
   if(r&&r.ok) toast('Hábito borrado');
 }
+/* Rueda de equilibrio: autoevaluación 1-10 por área en la revisión semanal; Finanzas solo de lectura */
+function ruedaSVG(){
+  const ids=Object.keys(AREAS), n=ids.length, cx=80, cy=80, R=62;
+  const pt=(i,v)=>{ const a=-Math.PI/2+i*2*Math.PI/n, r=R*v/10; return [(cx+r*Math.cos(a)).toFixed(1),(cy+r*Math.sin(a)).toFixed(1)] };
+  const poly=o=>ids.map((k,i)=>pt(i,o[k]||0).join(',')).join(' ');
+  const anillos=[2.5,5,7.5,10].map(v=>`<polygon points="${ids.map((k,i)=>pt(i,v).join(',')).join(' ')}" fill="none" stroke="var(--line2)"/>`).join('');
+  const ejes=ids.map((k,i)=>{ const [x,y]=pt(i,10), [lx,ly]=pt(i,12.4); return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line2)"/><text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" fill="${colorArea(k)}" font-size="9">${esc(areaN(k).slice(0,8))}</text>` }).join('');
+  const prev=Object.keys(EQUI.anterior).length?`<polygon points="${poly(EQUI.anterior)}" fill="none" stroke="var(--mu)" stroke-dasharray="3 3"/>`:'';
+  return `<svg class="rueda" viewBox="-12 -6 184 172" role="img" aria-label="Rueda de equilibrio de esta semana">${anillos}${ejes}${prev}<polygon points="${poly(EQUI.actual)}" fill="var(--ac)" fill-opacity=".22" stroke="var(--ac)" stroke-width="1.5"/></svg>`;
+}
+function ruedaHTML(){
+  const real=!sinServidor(), h=EQUI.historico.slice(-8);
+  const sel=k=>`<label class="rsel"><span style="color:${colorArea(k)}">${esc(areaN(k))}</span><select class="fld" id="eq_${k}" data-equi="${k}" aria-label="Equilibrio de ${esc(areaN(k))}"><option value="">—</option>${[1,2,3,4,5,6,7,8,9,10].map(v=>`<option${EQUI.actual[k]===v?' selected':''}>${v}</option>`).join('')}</select></label>`;
+  return `<section class="card ruedac" aria-label="Rueda de equilibrio"><h2>Rueda de equilibrio</h2>
+   <span class="muted sm2">¿Cómo ha ido cada área esta semana, del 1 al 10? La línea discontinua es la semana pasada.</span>
+   <div class="rbody">${ruedaSVG()}<div class="rsels">${EQUI.areas.map(sel).join('')}<span class="rsel muted"><span>Finanzas</span><span class="sm">solo lectura</span></span></div></div>
+   ${h.length?`<div class="rhist" aria-label="Media de las últimas semanas">${h.map(x=>`<span title="${esc(x.semana)}: ${x.media}"><i style="height:${Math.round(x.media*10)}%"></i></span>`).join('')}<span class="mono muted xs">media ${h[h.length-1].media}</span></div>`:''}
+   <div class="crow"><button class="btn pri sm" data-act="equi-guardar"${real?'':' title="Datos de ejemplo"'}>Guardar la rueda</button></div></section>`;
+}
+async function guardarRueda(){
+  const puntos={};
+  document.querySelectorAll('[data-equi]').forEach(c=>{ if(c.value) puntos[c.dataset.equi]=+c.value });
+  const r=await escribir('/api/semana/equilibrio',{puntos});
+  if(r&&r.ok) toast(Object.keys(puntos).length?'Rueda de la semana guardada':'Rueda de la semana borrada');
+}
 function focoSemanaHTML(){
   const f=FOCO_SEMANA, real=!sinServidor();
   const campos=[0,1,2].map(i=>`<label class="vhid" for="fs${i}">Frase ${i+1} del foco</label><input class="fld" id="fs${i}" maxlength="140" value="${esc(f.items[i]||'')}" placeholder="${['Lo más importante de la semana…','Lo segundo…','Lo tercero (opcional)…'][i]}">`).join('');
@@ -2367,7 +2396,7 @@ V.revision = () => {
    ${lst('Aprendido','var(--estudio)',R.aprendido)}
   </section>
   </div>
-  <div class="revr">${focoSemanaHTML()}<section class="card col sc"><h2>Planificar la semana que viene</h2>${PLAN.map((t,i)=>`<label class="check${S.plan.has(i)?' done':''}"><input type="checkbox" data-plan="${i}"${S.plan.has(i)?' checked':''}><span>${esc(t)}</span></label>`).join('')}
+  <div class="revr">${focoSemanaHTML()}${ruedaHTML()}<section class="card col sc"><h2>Planificar la semana que viene</h2>${PLAN.map((t,i)=>`<label class="check${S.plan.has(i)?' done':''}"><input type="checkbox" data-plan="${i}"${S.plan.has(i)?' checked':''}><span>${esc(t)}</span></label>`).join('')}
    <span class="muted sm2">${S.plan.size} de ${PLAN.length} hechos${real?' · lista de apoyo: no se guarda':''}</span></section>
   ${capsulaHTML()}</div></div>`;
 };
@@ -2781,6 +2810,8 @@ function aplicarModelo(m, forzar, t){
   const fs = m.foco_semana && typeof m.foco_semana==='object' ? m.foco_semana : {};
   const frases = v => lista(v).filter(x=>typeof x==='string'&&x.trim()).slice(0,3).map(x=>x.trim());
   FOCO_SEMANA = {semana:txt(fs.semana), items:frases(fs.items), anterior:frases(fs.anterior)};
+  const eq=m.equilibrio&&typeof m.equilibrio==='object'?m.equilibrio:{}, pts=o=>{ const r={}; if(o&&typeof o==='object') Object.keys(o).forEach(k=>{ const n=Math.round(num(o[k])); if(AREAS[k]&&n>=1&&n<=10) r[k]=n }); return r };
+  EQUI = {semana:txt(eq.semana), actual:pts(eq.actual), anterior:pts(eq.anterior), historico:lista(eq.historico).filter(h=>h&&typeof h==='object').map(h=>({semana:txt(h.semana), media:num(h.media)})), areas:lista(eq.areas).filter(a=>AREAS[a])};
   const cp = m.capsula && typeof m.capsula==='object' ? m.capsula : null;
   CAPSULA = cp && ['sin_escribir','sellada','abierta'].includes(cp.estado) ? {estado:cp.estado, abrir:/^\d{4}-\d{2}-\d{2}$/.test(txt(cp.abrir))?txt(cp.abrir):'', escrita:txt(cp.escrita), faltan:Math.max(0,Math.round(num(cp.faltan))), nota:txt(cp.nota), puede:cp.puede!==false,
     carta:txt(cp.carta), entonces:lista(cp.entonces).filter(o=>o&&typeof o==='object').map(o=>({ar:txt(o.ar), n:txt(o.n), meta:txt(o.meta), prog:Math.max(0,Math.min(100,Math.round(num(o.prog))))}))} : null;
@@ -2960,7 +2991,7 @@ function ir(v){
   if((v==='prompt'||v==='proyectos')&&!sinServidor()&&!BOVEDAS.lista) cargarBovedas();
   if(v==='conocimiento'&&!sinServidor()) cargarChats();
 }
-const BORRADORES = ['p','nt','qn','tn','tdue','tmin','tar','tpri','cap','capabre','fs0','fs1','fs2','nhn','nhar','nht'];   // campos que sobreviven a un repintado de la misma vista (los de Mappy no: cambian con la nota elegida)
+const BORRADORES = ['p','nt','qn','tn','tdue','tmin','tar','tpri','cap','capabre','fs0','fs1','fs2','eq_trabajo','eq_cliente','eq_salud','eq_estudio','eq_personal','nhn','nhar','nht'];   // campos que sobreviven a un repintado de la misma vista (los de Mappy no: cambian con la nota elegida)
 const claveFoco = el => [el.id||'', el.tagName||'', (el.getAttribute&&el.getAttribute('href'))||'', JSON.stringify(el.dataset||{})].join('|');
 function restaurarFoco(clave){
   for(const el of document.querySelectorAll('#app button,#app a,#app input,#app textarea,#app select,#app [role="button"],#dock a,#dock button')) if(claveFoco(el)===clave){ try{ el.focus({preventScroll:true}) }catch(e){} break }
@@ -3074,6 +3105,7 @@ document.addEventListener('click',e=>{
   else if(d.act==='capsula-sellar') sellarCapsula();
   else if(d.act==='crear-boveda') crearBoveda();
   else if(d.act==='foco-semana-guardar') guardarFocoSemana();
+  else if(d.act==='equi-guardar') guardarRueda();
   else if(d.objedit){ if(sinServidor()) return avisoEjemplo(); S.objEdit=d.objedit; render(); const c=$('#ot0'); if(c) c.focus() }
   else if(d.act==='obj-cancelar'){ S.objEdit=null; render() }
   else if(d.objmas) sumarObjetivo(d.objmas);

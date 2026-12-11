@@ -643,6 +643,54 @@ def foco_semana_guardar(ctx, items):
     return actualizar(ctx, cambiar)
 
 
+# ---------------------------------------------------------------- rueda de equilibrio (autoevaluación semanal 1-10)
+
+AREAS_RUEDA = tuple(a for a in AREAS if a != "finanzas")       # Finanzas sale en la rueda, pero solo de lectura (aparcada)
+MAX_SEMANAS_RUEDA, HIST_RUEDA = 104, 12
+
+
+def _rueda(v):
+    """{semana: {área: 1..10}} limpio, con las últimas 104 semanas."""
+    out = {}
+    for sem, puntos in (v.items() if isinstance(v, dict) else []):
+        if not (isinstance(sem, str) and re.match(r"^\d{4}-W\d{2}$", sem) and isinstance(puntos, dict)):
+            continue
+        p = {a: _entero(puntos.get(a), 1, 10, 0) for a in AREAS_RUEDA}
+        p = {a: n for a, n in p.items() if n}
+        if p:
+            out[sem] = p
+    return dict(sorted(out.items())[-MAX_SEMANAS_RUEDA:])
+
+
+def equilibrio(d, hoy):
+    """{semana, actual, anterior, historico: [{semana, media}]} para la revisión semanal."""
+    r = _rueda(d.get("equilibrio"))
+    actual, pasada = semana_de(hoy), semana_de(hoy - timedelta(days=7))
+    hist = [{"semana": k, "media": round(sum(v.values()) / float(len(v)), 1)} for k, v in r.items()][-HIST_RUEDA:]
+    return {"semana": actual, "actual": r.get(actual, {}), "anterior": r.get(pasada, {}), "historico": hist,
+            "areas": list(AREAS_RUEDA)}
+
+
+def equilibrio_guardar(ctx, puntos):
+    """Autoevaluación de 1 a 10 de las áreas (sin Finanzas) para la semana en curso. Un {} la borra."""
+    if not isinstance(puntos, dict) or any(k not in AREAS_RUEDA for k in puntos):
+        raise ValueError("Puntúa solo las áreas: %s." % ", ".join(AREAS_RUEDA))
+    for v in puntos.values():
+        if isinstance(v, bool) or not isinstance(v, int) or not 1 <= v <= 10:
+            raise ValueError("Cada área se puntúa con un entero del 1 al 10.")
+    semana = semana_de(ctx.hoy())
+
+    def cambiar(d):
+        r = _rueda(d.get("equilibrio"))
+        if puntos:
+            r[semana] = dict(puntos)
+        else:
+            r.pop(semana, None)
+        d["equilibrio"] = _rueda(r)
+        return equilibrio(d, ctx.hoy())
+    return actualizar(ctx, cambiar)
+
+
 # ---------------------------------------------------------------- tareas propias (las que no están en ninguna nota)
 
 def tarea_nueva(ctx, texto, area=None, minutos=None, due=None, origen=None, voz=False, prioridad=None):
