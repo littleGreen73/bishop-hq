@@ -134,6 +134,8 @@ function crearServidor(op = {}) {
     '/api/mappy': () => bandeja(),
     '/api/bovedas': () => ({ bovedas: copia(srv.bovedas) }),
     '/api/chats': () => ({ activo: true, fuente: '~/.claude/projects', existe: true, pendientes: srv.chatsPendientes, ultimas: [] }),
+    '/api/finanzas': () => ({ configurado: true, ok: true, motivo: '', origen: 'hoja', leido: '10:30',
+      filas: [['Patrimonio', '48.250 €'], ['Ahorro del mes', '620 €']] }),
     '/api/agentes': () => ({ activo: true, en_marcha: 1, fuentes: { claude_existe: true, codex_existe: false }, hooks: { Stop: 1 },
       sesiones: [{ agente: 'claude', sesion: 's1', titulo: 'Arregla el test de vencimientos', carpeta: 'bishop-hq', boveda: 'Bishop-vault', fin: '2026-11-04T10:29:00', tuyos: 3, suyos: 4, activa: true },
         { agente: 'codex', sesion: 'cx', titulo: 'Revisa la spec', carpeta: 'otro', boveda: '', fin: '2026-11-03T10:00:00', tuyos: 1, suyos: 1, activa: false }] }),
