@@ -11,7 +11,7 @@ from bishop.estado import estado_cache
 
 from .ayuda import HOY, Reloj, contexto_demo, contexto_vacio, escribir, instantanea
 
-CLAVES = ["ahora", "areas", "bandeja", "biblia", "bloques", "capsula", "conocimiento", "correo", "decidir", "empezar_de_cero", "energia_hoy", "equilibrio", "eventos", "foco", "foco_semana", "fuente", "fuentes",
+CLAVES = ["ahora", "areas", "bandeja", "biblia", "bloques", "capsula", "conocimiento", "correo", "decidir", "diario", "empezar_de_cero", "energia_hoy", "equilibrio", "eventos", "foco", "foco_semana", "fuente", "fuentes",
           "generado", "habitos", "hechas_hoy", "hoy", "motores", "notas", "proyectos", "puntuacion", "semana", "stats", "tareas", "trimestral"]
 
 STATUS = """# Panel de control: Proyecto Faro

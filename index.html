@@ -444,6 +444,7 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line2);border-
 .devt{grid-column:2;justify-self:end;align-self:start;z-index:1;pointer-events:none;font-size:11.5px;color:var(--mu);border-left:2px solid var(--c);padding:1px 6px;margin-top:2px}
 .blq{grid-column:2;z-index:2;margin:1px 90px 1px 2px;border-radius:8px;background:color-mix(in srgb,var(--c) 22%,var(--card));border-left:3px solid var(--c);padding:3px 8px;display:flex;gap:8px;align-items:flex-start;font-size:12.5px;overflow:hidden;min-height:0}.blq b{flex:1;font-weight:500;overflow:hidden;text-overflow:ellipsis}
 .bloqfoco{margin-bottom:6px}.dockbq{font-size:12px;white-space:nowrap}
+.cierrec{display:flex;flex-direction:column;gap:6px}.cierrec .fld{padding:6px 10px;font-size:13px}.ansem{display:flex;gap:6px;font-size:15px}
 .trimc{display:flex;flex-direction:column;gap:8px;border-color:var(--ac)}
 .enhoy{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.enhoy .eb{margin-right:4px}
 .entag{font:inherit;font-size:11px;color:var(--mu);background:none;border:1px solid var(--line2);border-radius:999px;padding:0 6px;margin-right:6px;cursor:default}button.entag{cursor:pointer}.entag.vacio{opacity:.45}
@@ -797,6 +798,7 @@ let SEMANA_HEAT_DETALLE = null; // modelo.semana.heat_detail: trabajo, personal,
 let CONOCIMIENTO_STATS = {captado:261, revisado:249, util:71, wiki:59, descartado:178, hoy:14, pendientes:12, prompts:6, repos:9};   // modelo.stats.conocimiento; pendientes = insignia del dock
 let BANDEJA_STATS = {captados:38, utiles:12, porRevisar:9, descartados:17};   // modelo.stats.bandeja
 let PUNTOS = null;             // modelo.puntuacion {total, tareas, foco, hab, ent}; null = puntuacion() la calcula en local
+let DIARIO = {activo:true, hora:'21:30', preguntas:['¿Qué ha ido bien hoy?','¿De qué estás agradecido?','¿Qué te ha costado?','¿Qué aprendes de hoy?','¿Cuál es tu intención para mañana?'], hecho:false, animo:null, semana:[], puede:true};   // modelo.diario
 let CERO = {fecha:'', ocultas:0};   // modelo.empezar_de_cero
 let ENERGIA_HOY = '';           // modelo.energia_hoy: baja, media, alta o vacío
 const ENERGIAS = {baja:['Baja',1], media:['Media',2], alta:['Alta',3]};
@@ -1748,7 +1750,7 @@ V.inicio = () => {
   const kpi=areaKpi(a), hoy=D.tareas.filter(t=>t.col==='h'||t.col==='v'), pend=hoy.filter(t=>!S.hecho.has(t.id)).length;
   const porResp=sinServidor() ? D.correo.filter(c=>c.m==='r').length : CORREO.no_leidos, B=BANDEJA_STATS, prox=proximoEvento();
   const correoTxt=sinServidor() ? `${porResp} por responder` : CORREO.ok ? `${porResp} sin leer` : 'sin conectar';
-  const gf=graficaFoco(), gt=graficaTareas(), difT=gt.cerradas-TAREAS_SEMANA_ANT, chip=trimChip()+capsulaChip()+focoSemanaChip(), nChips=3+(trimChip()?1:0)+(capsulaChip()?1:0)+1;
+  const gf=graficaFoco(), gt=graficaTareas(), difT=gt.cerradas-TAREAS_SEMANA_ANT, chip=cierreChip()+trimChip()+capsulaChip()+focoSemanaChip(), nChips=3+(cierreChip()?1:0)+(trimChip()?1:0)+(capsulaChip()?1:0)+1;
   return cabecera('Inicio', `<span class="clock" id="clock">${hhmm()}</span><span class="date">${fechaLarga(HOY)}</span>`) +
   `<div class="week" role="group" aria-label="Semana de hoy" style="--wk:${nChips}">${dias.map((d,i)=>`<button class="day${i===S.dia?' on':''}${d.has?' has':''}" data-dia="${i}" aria-pressed="${i===S.dia}"${d.hoy?' aria-current="date"':''}>${d.n}<i></i></button>`).join('')}
    <a class="wk" href="#areas" title="Tareas ${sc.tareas} · Foco ${sc.foco} · Hábitos ${sc.hab} · Entreno ${sc.ent}">${anillo(sc.total,30,'var(--ac)',3.5)}<span><b>${sc.total} <small>/ 100</small></b>puntuación de hoy</span></a>
@@ -2311,6 +2313,30 @@ function capsulaVista(){
 const fechaDMA = k => { if(!k) return '—'; const d=fechaDe(k); return `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}` };
 /* ====== Foco de la semana (método NorthPlanner) ====== */
 /* Revisión trimestral de los objetivos anuales: toca la última semana del trimestre y las dos primeras del siguiente */
+/* Cierre del día: cinco preguntas y el ánimo (1-5). La nota va a la bóveda; el ánimo, a estado.json. Solo en local */
+S.animo = null;
+const CARAS = ['','😞','🙁','😐','🙂','😄'];
+function cierreChip(){
+  return DIARIO.activo&&DIARIO.puede&&!DIARIO.hecho&&hhmm()>=DIARIO.hora ? `<a class="wk" href="#revision" data-cierre-chip><span><b>Cierre del día</b><span class="w">un minuto para el diario</span></span></a>` : '';
+}
+function cierreHTML(){
+  if(!DIARIO.activo) return '';
+  const real=!sinServidor(), sel=S.animo||DIARIO.animo;
+  const campos=DIARIO.preguntas.map((q,i)=>`<label class="sm2" for="dq${i}">${esc(q)}</label><input class="fld" id="dq${i}" maxlength="1000" autocomplete="off">`).join('');
+  const semana=DIARIO.semana.length?`<div class="ansem" aria-label="Ánimo de los últimos 7 días">${DIARIO.semana.map(x=>`<span title="${esc(x.fecha)}${x.animo?': '+x.animo:''}">${x.animo?CARAS[x.animo]:'·'}</span>`).join('')}</div>`:'';
+  return `<section class="card cierrec" aria-label="Cierre del día"><h2>Cierre del día ${DIARIO.hecho?`<span class="mono muted sm">hecho · ánimo ${DIARIO.animo}</span>`:''}</h2>
+   <span class="muted sm2">${DIARIO.puede?'Va a tu diario en la bóveda (personal/diario). No sale de tu equipo.':'Falta la bóveda de conocimiento: el diario se guarda allí.'}</span>${semana}
+   ${campos}
+   <div class="enhoy" role="group" aria-label="Ánimo de hoy"><span class="eb">Ánimo</span>${[1,2,3,4,5].map(n=>`<button class="chip" data-animo="${n}" aria-pressed="${sel===n}" aria-label="Ánimo ${n} de 5">${CARAS[n]} ${n}</button>`).join('')}</div>
+   <div class="crow"><button class="btn pri sm" data-act="cierre-guardar"${real&&DIARIO.puede?'':' title="Datos de ejemplo"'}>${DIARIO.hecho?'Reescribir el cierre':'Guardar el cierre'}</button></div></section>`;
+}
+async function guardarCierre(){
+  const animo=S.animo||DIARIO.animo;
+  if(!animo){ toast('Elige tu ánimo de hoy, del 1 al 5'); return }
+  const respuestas=DIARIO.preguntas.map((_,i)=>{ const c=$('#dq'+i); return c?c.value.trim():'' });
+  const r=await escribir('/api/diario',{respuestas, animo});
+  if(r&&r.ok){ S.animo=null; DIARIO.preguntas.forEach((_,i)=>{ const c=$('#dq'+i); if(c) c.value='' }); toast('Cierre del día guardado en tu diario') }
+}
 const trimTitulo = k => k ? k.replace('-T',' · trimestre ') : '';
 function trimChip(){
   return TRIM.toca&&!TRIM.hecha ? `<a class="wk" href="#revision" data-trim-chip><span><b>Revisión trimestral</b><span class="w">toca: ${esc(trimTitulo(TRIM.trimestre))}</span></span></a>` : '';
@@ -2517,7 +2543,7 @@ V.revision = () => {
    ${lst('Aprendido','var(--estudio)',R.aprendido)}
   </section>
   </div>
-  <div class="revr">${trimHTML()}${focoSemanaHTML()}${ruedaHTML()}<section class="card col sc"><h2>Planificar la semana que viene</h2>${PLAN.map((t,i)=>`<label class="check${S.plan.has(i)?' done':''}"><input type="checkbox" data-plan="${i}"${S.plan.has(i)?' checked':''}><span>${esc(t)}</span></label>`).join('')}
+  <div class="revr">${trimHTML()}${cierreHTML()}${focoSemanaHTML()}${ruedaHTML()}<section class="card col sc"><h2>Planificar la semana que viene</h2>${PLAN.map((t,i)=>`<label class="check${S.plan.has(i)?' done':''}"><input type="checkbox" data-plan="${i}"${S.plan.has(i)?' checked':''}><span>${esc(t)}</span></label>`).join('')}
    <span class="muted sm2">${S.plan.size} de ${PLAN.length} hechos${real?' · lista de apoyo: no se guarda':''}</span></section>
   ${capsulaHTML()}</div></div>`;
 };
@@ -2963,6 +2989,9 @@ function aplicarModelo(m, forzar, t){
   PUNTOS = pu && typeof pu==='object' ? {total:num(pu.total), tareas:num(pu.tareas), foco:num(pu.foco), hab:num(pu.hab), ent:num(pu.ent)} : null;
   const ah = m.ahora;
   ENERGIA_HOY = ENERGIAS[m.energia_hoy] ? m.energia_hoy : '';
+  const di=m.diario&&typeof m.diario==='object'?m.diario:null;
+  if(di) DIARIO={activo:di.activo!==false, hora:/^\d{2}:\d{2}$/.test(di.hora)?di.hora:'21:30', preguntas:lista(di.preguntas).map(txt).filter(Boolean).slice(0,8), hecho:di.hecho===true,
+    animo:[1,2,3,4,5].includes(di.animo)?di.animo:null, semana:lista(di.semana).filter(x=>x&&typeof x==='object').map(x=>({fecha:txt(x.fecha), animo:[1,2,3,4,5].includes(x.animo)?x.animo:null})), puede:di.puede!==false};
   const c0=m.empezar_de_cero&&typeof m.empezar_de_cero==='object'?m.empezar_de_cero:{}; CERO={fecha:txt(c0.fecha), ocultas:Math.max(0,Math.round(num(c0.ocultas)))};
   AHORA = ah && typeof ah==='object' ? {tarea: ah.tarea && typeof ah.tarea==='object' ? {...ah.tarea, id:txt(ah.tarea.id)} : null, pendientes:num(ah.pendientes), motivo:txt(ah.motivo)} : null;
   FUENTES = m.fuentes && typeof m.fuentes==='object' ? m.fuentes : null;
@@ -3122,7 +3151,7 @@ function ir(v){
   if((v==='prompt'||v==='proyectos')&&!sinServidor()&&!BOVEDAS.lista) cargarBovedas();
   if(v==='conocimiento'&&!sinServidor()) cargarChats();
 }
-const BORRADORES = ['p','nt','qn','tn','tdue','tmin','tar','tpri','ten','cap','capabre','fs0','fs1','fs2','trnota','eq_trabajo','eq_cliente','eq_salud','eq_estudio','eq_personal','nhn','nhar','nht'];   // campos que sobreviven a un repintado de la misma vista (los de Mappy no: cambian con la nota elegida)
+const BORRADORES = ['p','nt','qn','tn','tdue','tmin','tar','tpri','ten','cap','capabre','fs0','fs1','fs2','trnota','dq0','dq1','dq2','dq3','dq4','dq5','dq6','dq7','eq_trabajo','eq_cliente','eq_salud','eq_estudio','eq_personal','nhn','nhar','nht'];   // campos que sobreviven a un repintado de la misma vista (los de Mappy no: cambian con la nota elegida)
 const claveFoco = el => [el.id||'', el.tagName||'', (el.getAttribute&&el.getAttribute('href'))||'', JSON.stringify(el.dataset||{})].join('|');
 function restaurarFoco(clave){
   for(const el of document.querySelectorAll('#app button,#app a,#app input,#app textarea,#app select,#app [role="button"],#dock a,#dock button')) if(claveFoco(el)===clave){ try{ el.focus({preventScroll:true}) }catch(e){} break }
@@ -3239,6 +3268,8 @@ document.addEventListener('click',e=>{
   else if(d.act==='crear-boveda') crearBoveda();
   else if(d.act==='foco-semana-guardar') guardarFocoSemana();
   else if(d.act==='equi-guardar') guardarRueda();
+  else if(d.animo){ S.animo=+d.animo; render() }
+  else if(d.act==='cierre-guardar') guardarCierre();
   else if(d.act==='cero') empezarDeCero(false);
   else if(d.act==='cero-deshacer') empezarDeCero(true);
   else if(d.act==='trim-cerrar') cerrarTrimestral();

@@ -47,6 +47,9 @@ Tres capas, de menos a más prioridad: los valores por defecto del programa, `bi
 | `chats.activo` | `true` | Recolector de chats de Claude Code |
 | `chats.claude` | `""` | Carpeta de las sesiones; vacía = `~/.claude/projects` (en Windows, `%USERPROFILE%\.claude\projects`) |
 | `chats.minutos` | `15` | Minutos sin cambios para dar una sesión por terminada |
+| `diario.activo` | `true` | Cierre del día: tarjeta en Semana y, a la hora de `diario.hora`, las preguntas por Telegram (si el bot está encendido) |
+| `diario.hora` | `"21:30"` | Hora (`hh:mm`) a la que el bot de Telegram empieza el cierre del día si aún no está hecho. Si no contestas en 30 min, lo deja sin insistir |
+| `diario.preguntas` | `""` | Preguntas del cierre separadas por `\|` (hasta 8). Vacío: ¿qué ha ido bien hoy?, ¿de qué estás agradecido?, ¿qué te ha costado?, ¿qué aprendes de hoy? y ¿cuál es tu intención para mañana? |
 | `mappy.activo` | `true` | Enseña la bandeja de Mappy (notas capturadas fuera de BISHOP) |
 | `mappy.carpeta` | `""` | Carpeta de notas `.md`/`.txt` (y fotos `.jpg`, `.png`, `.heic`) para Mappy, en Mac y Windows; relativa a `raiz` o absoluta. Vacía: sin carpeta. Lo resuelto pasa a su subcarpeta `Procesadas` |
 | `mappy.notas_apple` | `true` | Solo en macOS: lee también una carpeta de Notas de Apple con AppleScript (la primera vez macOS pide permiso para controlar Notas) |
@@ -109,6 +112,8 @@ Lo que la app guarda por su cuenta y no vive en ninguna bóveda. Un ejemplo con 
 | `areas` | Siempre las seis: `trabajo`, `cliente`, `salud`, `estudio`, `personal` y `finanzas`. Se pueden editar `n` (hasta 40), `tipo` (`PROFESIONAL`, `PERSONAL` o `PENDIENTE`), `meta` (hasta 140), `prog` (0 a 100), `plazo` (hasta 40), `largo` (largo plazo, hasta 200) y `objetivos` (objetivos a 12 meses, hasta 5: `texto` hasta 120, `actual` y `meta` números, `meta` mayor que 0, y `unidad` hasta 20) |
 | `habitos` | `id` (número o texto), `n` (hasta 80), `ar` (un área), `dias` (fechas `aaaa-mm-dd`, se guardan las últimas 366), `entreno` (solo uno; cuenta para la puntuación y la meta semanal) `meta_semana` (1 a 7), `tipo` (`evitar` para un hábito que se quiere eliminar: `dias` son los días en que se hizo y la racha cuenta los días seguidos sin hacerlo; no puntúa) y `desde` (fecha en que se empezó a evitar). Hasta 30 hábitos. Si falta el apartado se crean seis: Entreno, Macros apuntadas, 30 min de estudio, Revisar Decidir, Vaciar la bandeja CG y Llamar o escribir a un cliente |
 | `tareas` | Las que no están en ninguna nota. `id` (`u-` y una marca de tiempo en base 36), `x` (texto, hasta 200), `p` (origen que se enseña), `ar`, `min` (1 a 480), `due` (`aaaa-mm-dd` o vacío), `hecha`, `hecha_en`, `voz` (nacida de una nota de voz), `creada`, `prioridad` (1 crítica, 2 importante, 3 si hay tiempo; 2 si falta) y, si se indica, `energia` (`baja`, `media` o `alta`) |
+| `animo` | `{aaaa-mm-dd: 1 a 5}`: el ánimo de cada cierre del día (los últimos 400 días). Las respuestas no se guardan aquí: van a la nota del diario |
+| `diario_preguntado` | Fecha del último día en que el bot de Telegram empezó el cierre (para preguntar una sola vez al día) |
 | `empezar_de_cero` | `{fecha, hecho}`: desde «Empezar de cero», las tareas pendientes con fecha anterior a `fecha` no se enseñan. No se borra ni se cambia nada: siguen en sus notas y en `tareas`. Quitar la clave (o «Deshacer») las devuelve |
 | `energia_hoy` | `{fecha, nivel}`: la energía que dijiste tener ese día (`baja`, `media` o `alta`); solo cuenta el día de `fecha` |
 | `foco.hist` | Sesiones terminadas: `t`, `ar`, `min` (1 a 240), `fecha` y `h` (el día y la hora **a la que terminó**). `origen` y `chat` solo aparecen si no vino del panel; `avisado` indica que el bot ya la anunció |
@@ -214,6 +219,7 @@ Los cambios sobre datos propios devuelven `{"ok": true, "panel": …}` con el mo
 | `/api/area/objetivo` | `area`, `i` (posición del objetivo) y `actual` | `objetivo` |
 | `/api/tarea/nueva` | `texto` y, opcionales, `area` (`personal`), `minutos` (25), `due`, `voz` y `prioridad` (2) | `tarea` |
 | `/api/tarea/propia` | `id` y `hecha` | `tarea` |
+| `/api/diario` | `respuestas` (lista de textos, una por pregunta, hasta 1000 caracteres; pueden ir vacías) y `animo` (1 a 5) | `diario` (como en el modelo, más `nota`). Escribe o reescribe `personal/diario/AAAA-MM-DD.md` en la bóveda de conocimiento y guarda el ánimo en `estado.json`. Nada se manda a ningún proveedor de IA |
 | `/api/empezar-de-cero` | `deshacer` (opcional, `true` para volver a ver todo) | `corte` (la fecha del corte, o vacío tras deshacer). Oculta lo pendiente vencido, de las bóvedas y propio, sin tocar ningún fichero |
 | `/api/tarea/energia` | `id` (de una tarea propia) y `energia` (`baja`, `media`, `alta` o vacío para quitarla) | `tarea`. Las casillas de las bóvedas la llevan con el campo de Dataview `[energia:: baja]`, y la duración con `[duracion:: 15]` (minutos) |
 | `/api/energia` | `nivel`: la energía de hoy (`baja`, `media`, `alta` o vacío) | `energia_hoy`. «¿Qué hago ahora?» deja para el final lo que pide más energía de la que tienes |
@@ -283,6 +289,7 @@ Todo lo que pinta la pantalla principal, ya con la forma que necesita. Se calcul
 | `puntuacion` | `total` sobre 100, repartido en `tareas` (8 por cada tarea hecha hoy, hasta 40), `foco` (un punto por cada 3 min, hasta 30), `hab` (4 por hábito, hasta 20) y `ent` (10 si hoy hay entreno) |
 | `semana` | `titulo`, `kpis`, `heat` (actividad histórica en las bóvedas, conservada por compatibilidad), `heat_detail` (112 días con contadores de `trabajo`, `personal`, `tareas`, `entrenos` y minutos de `foco`), `scores`, `tareas_prev`, `foco_prev`, `tareas_ant`, `acum` y `resumen` |
 | `foco_semana` | `semana` (la ISO de hoy), `items` (las frases de esta semana; vacío si aún no se ha fijado) y `anterior` (las de la semana pasada, como referencia mientras no hay nuevas) |
+| `diario` | `activo`, `hora`, `preguntas`, `hecho` (si hoy ya está), `animo` (el de hoy o `null`), `semana` (`[{fecha, animo}]` de los últimos 7 días) y `puede` (si existe la bóveda de conocimiento) |
 | `empezar_de_cero` | `fecha` (el corte, o vacío) y `ocultas` (cuántas pendientes con fecha anterior no se enseñan) |
 | `energia_hoy` | La energía de hoy (`baja`, `media`, `alta`) o vacío si aún no la has dicho. «¿Qué hago ahora?» (`ahora`) propone antes las de prioridad 1; luego lo que no pide más energía que la de hoy; dentro, lo vencido, lo de 3 minutos o menos y el resto |
 | `trimestral` | `toca` y `ultima` (`{trimestre, fecha}` o `null`). Si no toca, `proxima` (fecha). Si toca (última semana del trimestre y dos primeras del siguiente): `trimestre` (`aaaa-Tn`), `hasta`, `hecha` (fecha o vacío), `nota`, `objetivos` (de todas las áreas, con `ar`, `texto`, `actual`, `meta`, `unidad` y `pc`) y `equilibrio` (media de la rueda en el trimestre o `null`) |

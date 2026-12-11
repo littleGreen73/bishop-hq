@@ -249,6 +249,13 @@ function crearServidor(op = {}) {
       if (typeof c.id !== 'string' || typeof c.texto !== 'string' || typeof c.revision !== 'string') throw new ErrorHTTP(400, 'borrador no válido');
       return { ok: true, resumen: typeof srv.textoIA === 'function' ? srv.textoIA(c) : srv.textoIA };
     },
+    '/api/diario': c => {             // como diario.guardar
+      if (!Array.isArray(c.respuestas) || c.respuestas.length > modelo.diario.preguntas.length || !c.respuestas.every(r => typeof r === 'string')) throw new ErrorHTTP(400, 'Las respuestas son una lista de textos, una por pregunta.');
+      if (![1, 2, 3, 4, 5].includes(c.animo)) throw new ErrorHTTP(400, 'El ánimo es un entero del 1 al 5.');
+      Object.assign(modelo.diario, { hecho: true, animo: c.animo });
+      modelo.diario.semana[modelo.diario.semana.length - 1].animo = c.animo;
+      return salida({ diario: { ...copia(modelo.diario), nota: 'Knowledge-vault/personal/diario/' + modelo.hoy + '.md' } });
+    },
     '/api/empezar-de-cero': c => {    // como datos.empezar_de_cero: oculta las vencidas sin tocar nada
       if (c.deshacer !== undefined && typeof c.deshacer !== 'boolean') throw new ErrorHTTP(400, '«deshacer» tiene que ser verdadero o falso.');
       if (c.deshacer) { modelo.tareas.push(...(modelo._ocultas || [])); modelo._ocultas = []; modelo.empezar_de_cero = { fecha: '', ocultas: 0 }; }
