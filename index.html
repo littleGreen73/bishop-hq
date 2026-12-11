@@ -445,6 +445,8 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line2);border-
 .blq{grid-column:2;z-index:2;margin:1px 90px 1px 2px;border-radius:8px;background:color-mix(in srgb,var(--c) 22%,var(--card));border-left:3px solid var(--c);padding:3px 8px;display:flex;gap:8px;align-items:flex-start;font-size:12.5px;overflow:hidden;min-height:0}.blq b{flex:1;font-weight:500;overflow:hidden;text-overflow:ellipsis}
 .bloqfoco{margin-bottom:6px}.dockbq{font-size:12px;white-space:nowrap}
 .cierrec{display:flex;flex-direction:column;gap:6px}.cierrec .fld{padding:6px 10px;font-size:13px}.ansem{display:flex;gap:6px;font-size:15px}
+.nbv #nbar{width:130px}
+.ligform{display:flex;flex-direction:column;gap:10px}.ligform label{display:flex;flex-direction:column;gap:4px}.ligrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .cruce{display:flex;flex-direction:column;gap:6px}.crh{display:grid;grid-template-columns:minmax(0,1.2fr) 1fr 1fr;gap:8px;align-items:center}.crb{display:flex;gap:6px;align-items:center}.cb{display:block;height:6px;border-radius:3px}.cb.con{background:var(--ac)}.cb.sin{background:var(--mu2)}
 .trimc{display:flex;flex-direction:column;gap:8px;border-color:var(--ac)}
 .enhoy{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.enhoy .eb{margin-right:4px}
@@ -2270,6 +2272,51 @@ async function crearBoveda(){
   if(r&&r.ok){ const b=r.j.boveda||{}; const c=$('#nbv'); if(c) c.value=''; BOVEDAS.lista=null; cargarBovedas();
     toast(txt(b.aviso)||`Bóveda ${txt(b.id)} creada con su CONTEXTO.md`); render() }
 }
+/* Proyectos sin bóveda: viven en estado.json, se editan aquí y se pueden pasar a bóveda */
+const FASES_LIGERO = ['Por empezar','En marcha','Bloqueado','Pausado','Hecho'];
+S.ligBorrar = null;
+function ligeroHTML(p){
+  const st=estancado(p);
+  return cabecera('Proyectos / '+esc(p.n), 'sin bóveda') + `<div class="vh"><div class="pback"><button class="btn" data-proy="">← Proyectos</button><div><span class="eb">${esc(areaN(p.ar))} · sin bóveda</span><h1>${esc(p.n)}</h1></div></div><span class="big">${p.w} %</span></div>
+  ${st?`<div class="alert" role="status"><span><b>Parado ${p.dias} días.</b> <span class="muted">Apunta lo último que hiciste o ponlo en pausa.</span></span></div>`:''}
+  <form class="card ligform" data-ligform="${esc(p.id)}" autocomplete="off" aria-label="Editar ${esc(p.n)}">
+   <div class="ligrow"><label class="sm2">Fase<select class="fld" id="lgf">${FASES_LIGERO.map(f=>`<option${f===p.f?' selected':''}>${f}</option>`).join('')}</select></label>
+    <label class="sm2">Avance %<input class="fld" id="lgw" type="number" min="0" max="100" value="${p.w}"></label>
+    <label class="sm2">Repositorio<input class="fld" id="lgr" maxlength="120" value="${esc(p.repo==='—'?'':p.repo)}" placeholder="opcional"></label></div>
+   <label class="sm2">Próxima acción<input class="fld" id="lgs" maxlength="200" value="${esc(p.sig)}" placeholder="¿Qué es lo siguiente?"></label>
+   <label class="sm2">Tareas (una por línea)<textarea class="fld" id="lgt" rows="4" maxlength="4200">${esc(p.tareas.join('\n'))}</textarea></label>
+   <label class="sm2">Lo último que hiciste<input class="fld" id="lgc" maxlength="200" value="${esc(p.c==='Creado'?'':p.c)}" placeholder="Apuntarlo quita el aviso de parado"></label>
+   <div class="crow"><button class="btn pri" type="submit">Guardar</button><button class="btn" type="button" data-act="lig-boveda" title="Crea la bóveda con su STATUS y CONTEXTO.md">Pasar a bóveda</button><button class="btn" type="button" data-act="lig-borrar">${S.ligBorrar===p.id?'¿Seguro? Pulsa otra vez':'Borrar'}</button></div>
+  </form>
+  <div class="mono muted sm meta1"><span>Último: ${esc(p.c)} · ${esc(p.hace)}</span></div>`;
+}
+async function crearLigero(){
+  const i=$('#nbv'), nombre=i?i.value.trim():'';
+  if(nombre.length<2){ toast('Escribe el nombre del proyecto'); if(i) i.focus(); return }
+  const r=await escribir('/api/proyecto/nuevo',{nombre, area:($('#nbar')||{}).value});
+  if(r&&r.ok){ const c=$('#nbv'); if(c) c.value=''; S.proy=txt(r.j.proyecto&&r.j.proyecto.id)||null; toast(`Proyecto «${nombre}» creado sin bóveda`); render() }
+}
+async function guardarLigero(id){
+  const v=k=>(($('#'+k)||{}).value||'');
+  const w=Math.round(+v('lgw'));
+  if(!(w>=0&&w<=100)){ toast('El avance va de 0 a 100'); return }
+  const tareas=v('lgt').split('\n').map(x=>x.trim()).filter(Boolean);
+  if(tareas.length>20){ toast('Como mucho 20 tareas'); return }
+  const r=await escribir('/api/proyecto/editar',{id, fase:v('lgf'), avance:w, repo:v('lgr').trim(), sig:v('lgs').trim(), tareas, nota:v('lgc').trim()});
+  if(r&&r.ok) toast('Proyecto guardado');
+}
+async function ligeroABoveda(){
+  const p=PROY.find(x=>x.id===S.proy); if(!p) return;
+  const r=await escribir('/api/proyecto/a-boveda',{id:p.id});
+  if(r&&r.ok){ const b=r.j.boveda||{}; S.proy=txt(b.id)||null; BOVEDAS.lista=null; cargarBovedas(); toast(txt(b.aviso)||`Ahora vive en la bóveda ${txt(b.id)}, con su STATUS y CONTEXTO.md`); render() }
+}
+async function borrarLigero(){
+  const p=PROY.find(x=>x.id===S.proy); if(!p) return;
+  if(S.ligBorrar!==p.id){ S.ligBorrar=p.id; render(); return }
+  S.ligBorrar=null;
+  const r=await escribir('/api/proyecto/borrar',{id:p.id});
+  if(r&&r.ok){ S.proy=null; toast(`Proyecto «${p.n}» borrado`); render() }
+}
 function contextoIAProyecto(b){
   if(sinServidor()||!BOVEDAS.lista) return '';
   const x=BOVEDAS.lista.find(y=>y.id===b); if(!x) return '';
@@ -2281,7 +2328,7 @@ V.proyectos = () => {
   const p = PROY.find(x=>x.id===S.proy);
   const est = f => f==='Bloqueado'?'var(--bad)':'var(--mu)';
   const nE = PROY.filter(estancado).length;
-  if(!p) return cabecera('Proyectos',plural(PROY.length,'proyecto')) + `<div class="vh"><h1>Proyectos</h1><span class="muted">${nE?`<span class="warn">${nE} estancado${nE===1?'':'s'}</span> · `:''}se marca tras ${UMBRAL} días sin cambios</span>${real?`<span class="nbv"><label class="vhid" for="nbv">Nombre del proyecto nuevo</label><input id="nbv" class="fld" maxlength="60" placeholder="Proyecto nuevo…"><button class="btn" data-act="crear-boveda">Crear bóveda</button></span>`:''}</div>
+  if(!p) return cabecera('Proyectos',plural(PROY.length,'proyecto')) + `<div class="vh"><h1>Proyectos</h1><span class="muted">${nE?`<span class="warn">${nE} estancado${nE===1?'':'s'}</span> · `:''}se marca tras ${UMBRAL} días sin cambios</span>${real?`<span class="nbv"><label class="vhid" for="nbv">Nombre del proyecto nuevo</label><input id="nbv" class="fld" maxlength="60" placeholder="Proyecto nuevo…"><label class="vhid" for="nbar">Área del proyecto nuevo</label><select id="nbar" class="fld">${AV.filter(a=>!a.pend).map(a=>`<option value="${esc(a.id)}">${esc(a.n)}</option>`).join('')}</select><button class="btn" data-act="crear-ligero" title="Vive en BISHOP; si crece, se pasa a bóveda">Sin bóveda</button><button class="btn" data-act="crear-boveda">Con bóveda</button></span>`:''}</div>
    <section class="pgrid grow sc">${PROY.map(x=>{ const st=estancado(x), act=x.f!=='Pausado';
     return `<button class="pcard${st?' stuck':''}" data-proy="${esc(x.id)}">
     <span class="pt"><span class="eb"><span style="color:${colorArea(x.ar)}" aria-hidden="true">●</span> ${esc(areaN(x.ar))} · ${esc(x.a)}</span><span class="pst">${st?`<span class="tag warn">parado ${x.dias} días</span>`:''}<span class="linea" style="color:${est(x.f)}" title="${esc(x.f)}">${esc(x.f)}</span></span></span>
@@ -2289,6 +2336,7 @@ V.proyectos = () => {
     <span class="bar" style="--c:${colorArea(x.ar)}"><i style="width:${x.w}%"></i></span>
     <span class="ps">${act?(x.sig?`<span class="muted">Siguiente:</span> ${esc(x.sig)}`:'<span class="bad">Sin próxima acción</span>'):'<span class="muted">En pausa a propósito</span>'}</span>
     <span class="muted linea sm" title="${esc(x.c)}">Último: ${esc(x.c)} · ${esc(x.hace)}</span></button>` }).join('') || '<p class="muted nores">No hay proyectos en las bóvedas conectadas.</p>'}</section>`;
+  if(p.ligero&&real) return ligeroHTML(p);
   const st=estancado(p);
   return cabecera('Proyectos / '+esc(p.n), esc(p.a)) + `<div class="vh"><div class="pback"><button class="btn" data-proy="">← Proyectos</button><div><span class="eb">${esc(p.a)} · ${esc(p.f)}</span><h1>${esc(p.n)}</h1></div></div><span class="big">${p.w} %</span></div>
   ${st?`<div class="alert" role="status"><span><b>Parado ${p.dias} días.</b> <span class="muted">${real?'Sin cambios en su bóveda: mueve la siguiente acción desde allí o márcalo en pausa.':'Mueve la siguiente acción o ponlo en pausa a propósito.'}</span></span>${real?'':'<span class="acts"><button class="btn sm" data-act="pausar">Poner en pausa</button><button class="btn sm pri" data-act="ahora">Hacer la siguiente acción</button></span>'}</div>`:''}
@@ -2960,7 +3008,7 @@ function aplicarModelo(m, forzar, t){
   EV = {}; if(m.eventos && typeof m.eventos==='object' && !Array.isArray(m.eventos)) for(const k of Object.keys(m.eventos)) if(/^\d{4}-\d{2}-\d{2}$/.test(k) && Array.isArray(m.eventos[k]))
     EV[k] = m.eventos[k].filter(Array.isArray).map(e=>[txt(e[0]), txt(e[1]), AREAS[e[2]]?e[2]:'personal']);
   PROY = lista(m.proyectos).filter(p=>p&&typeof p==='object').map(p=>({id:txt(p.id), ar:AREAS[p.ar]?p.ar:'trabajo', n:txt(p.n), a:txt(p.a), f:txt(p.f), w:Math.max(0,Math.min(100,Math.round(num(p.w)))), repo:txt(p.repo), b:txt(p.b), c:txt(p.c), hace:txt(p.hace), dias:Math.max(0,Math.round(num(p.dias))), sig:txt(p.sig),
-    hitos:lista(p.hitos).filter(Array.isArray).map(h=>[txt(h[0]), txt(h[1])]), tareas:lista(p.tareas).map(txt), adr:lista(p.adr).map(txt)}));
+    hitos:lista(p.hitos).filter(Array.isArray).map(h=>[txt(h[0]), txt(h[1])]), tareas:lista(p.tareas).map(txt), adr:lista(p.adr).map(txt), ligero:p.ligero===true}));
   if(S.proy && !PROY.some(p=>p.id===S.proy)) S.proy=null;
   const s = m.semana && typeof m.semana==='object' ? m.semana : {}, ac = s.acum && typeof s.acum==='object' ? s.acum : {}, rs = s.resumen && typeof s.resumen==='object' ? s.resumen : {};
   SEMANA_TITULO = txt(s.titulo);
@@ -3276,6 +3324,9 @@ document.addEventListener('click',e=>{
   else if(d.act==='nueva') nuevaTarea();
   else if(d.act==='capsula-sellar') sellarCapsula();
   else if(d.act==='crear-boveda') crearBoveda();
+  else if(d.act==='crear-ligero') crearLigero();
+  else if(d.act==='lig-boveda') ligeroABoveda();
+  else if(d.act==='lig-borrar') borrarLigero();
   else if(d.act==='foco-semana-guardar') guardarFocoSemana();
   else if(d.act==='equi-guardar') guardarRueda();
   else if(d.animo){ S.animo=+d.animo; render() }
@@ -3331,7 +3382,7 @@ document.addEventListener('input',e=>{
   }
 });
 function enviarPrompt(){ const p=$('#p'), t=p?p.value.trim():''; if(t){ p.value=''; preguntar(t) } }
-document.addEventListener('submit',e=>{ e.preventDefault(); if(e.target&&e.target.id==='ntform') enviarTarea(); else if(e.target&&e.target.id==='acform') agregarAcento(); else if(e.target&&e.target.id==='config-form') guardarConfigEditor(); else if(e.target&&e.target.id==='nhform') nuevoHabito(); else if(e.target&&e.target.dataset&&e.target.dataset.objform) guardarObjetivos(e.target.dataset.objform); else enviarPrompt() });
+document.addEventListener('submit',e=>{ e.preventDefault(); if(e.target&&e.target.id==='ntform') enviarTarea(); else if(e.target&&e.target.id==='acform') agregarAcento(); else if(e.target&&e.target.id==='config-form') guardarConfigEditor(); else if(e.target&&e.target.id==='nhform') nuevoHabito(); else if(e.target&&e.target.dataset&&e.target.dataset.ligform) guardarLigero(e.target.dataset.ligform); else if(e.target&&e.target.dataset&&e.target.dataset.objform) guardarObjetivos(e.target.dataset.objform); else enviarPrompt() });
 document.addEventListener('keydown',e=>{
   const el=e.target, tecla=e.key;
   if(tecla==='Escape'&&LECTOR.abierto){ e.preventDefault(); cerrarLector(); return }

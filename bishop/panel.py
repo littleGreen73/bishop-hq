@@ -6,7 +6,7 @@ import copy
 import re
 from datetime import date, timedelta
 
-from . import capsula, datos, diario, enrutador, registro, trimestral
+from . import capsula, datos, diario, enrutador, ligeros, registro, trimestral
 from .estado import estado_cache
 from .md import fecha_de
 from .tareas import RE_SELLO
@@ -335,7 +335,7 @@ def _proyectos(e, hoy):
 
 def estancado(p):
     """Un proyecto de los de modelo()['proyectos'] está estancado si no está en pausa y lleva días sin cambios."""
-    return p["f"] != "Pausado" and p["dias"] >= DIAS_ESTANCADO
+    return p["f"] not in ("Pausado", "Hecho") and p["dias"] >= DIAS_ESTANCADO
 
 
 def _eventos(e, d, tareas):
@@ -427,7 +427,7 @@ def modelo(ctx, forzar=False):
     e = estado_cache(ctx, forzar)
     d = datos.cargar(ctx)
     ahora, hoy = ctx.ahora(), ctx.hoy()
-    proyectos = _proyectos(e, hoy)
+    proyectos = _proyectos(e, hoy) + ligeros.filas(d, hoy)
     por_vault = {p["id"]: p for p in proyectos}
     tareas, mias, hechas_hoy = _tareas(e, d, hoy, por_vault)
     habitos = _habitos(d, hoy)

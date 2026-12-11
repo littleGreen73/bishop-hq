@@ -348,6 +348,33 @@ function crearServidor(op = {}) {
       Object.assign(b, { contexto: true, listo: true, enlaces: { 'CLAUDE.md': 'enlace', 'AGENTS.md': 'enlace', 'GEMINI.md': 'enlace' } });
       return { ok: true, boveda: { ...copia(b), creado: true, respetados: [] }, bovedas: copia(srv.bovedas) };
     },
+    '/api/proyecto/nuevo': c => {     // como ligeros.nuevo (sin bóveda)
+      const n = pedirTexto(c.nombre, 60, 'el nombre del proyecto'), ar = pedirArea(c.area, 'personal');
+      const p = { id: `p-${modelo.proyectos.length + 1}x`, ar, n, a: 'sin bóveda', f: 'Por empezar', w: 0, repo: '—', b: '', c: 'Creado', hace: 'hoy', dias: 0, sig: '', hitos: [], tareas: [], adr: [], ligero: true };
+      modelo.proyectos.push(p);
+      return salida({ proyecto: copia(p) });
+    },
+    '/api/proyecto/editar': c => {
+      const p = modelo.proyectos.find(x => x.id === c.id && x.ligero);
+      if (!p) throw new ErrorHTTP(400, 'Ese proyecto no existe.');
+      if (c.avance !== undefined && (!Number.isInteger(c.avance) || c.avance < 0 || c.avance > 100)) throw new ErrorHTTP(400, 'El avance es un entero de 0 a 100.');
+      Object.assign(p, { f: c.fase ?? p.f, w: c.avance ?? p.w, repo: c.repo || '—', sig: c.sig ?? p.sig, tareas: c.tareas ?? p.tareas, c: c.nota || p.c, hace: 'hoy', dias: 0 });
+      return salida({ proyecto: copia(p) });
+    },
+    '/api/proyecto/borrar': c => {
+      const i = modelo.proyectos.findIndex(x => x.id === c.id && x.ligero);
+      if (i < 0) throw new ErrorHTTP(400, 'Ese proyecto no existe.');
+      modelo.proyectos.splice(i, 1);
+      return salida({ proyecto: { id: c.id } });
+    },
+    '/api/proyecto/a-boveda': c => {
+      const p = modelo.proyectos.find(x => x.id === c.id && x.ligero);
+      if (!p) throw new ErrorHTTP(400, 'Ese proyecto no existe.');
+      const id = p.n.split(/\s+/).join('-') + '-vault';
+      Object.assign(p, { id, b: id, a: 'proyecto', ligero: false });
+      srv.bovedas.push({ id, principal: false, contexto: true, listo: true, enlaces: {} });
+      return salida({ boveda: { id, aviso: '' } });
+    },
     '/api/boveda/crear': c => {
       if (typeof c.nombre !== 'string' || c.nombre.trim().length < 2) throw new ErrorHTTP(400, 'El nombre debe tener de 2 a 60 letras.');
       const id = c.nombre.trim().split(/\s+/).join('-') + '-vault';
