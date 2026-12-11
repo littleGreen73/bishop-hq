@@ -19,6 +19,9 @@ CACHE_SEGUNDOS = 20
 SEMANAS_HEAT = 16
 
 
+LIMITE_PENDIENTES = 500          # capturas por compilar que se listan en el grupo «Por compilar»; el resto se cuenta pero no se pinta
+
+
 def _actividad(ctx, bovedas, hoy):
     """Mapa de constancia: 0-4 por día según los .md tocados en las bóvedas (16 semanas, la última es la actual)."""
     act = {}
@@ -119,7 +122,7 @@ def estado(ctx):
     if kb:
         if kb["pendientes"]:
             grupos.append({"t": "Por compilar (raw)", "b": kb["nombre"],
-                           "items": [[x["t"], x["origen"], x["fecha"][:10], 0, x["archivo"]] for x in kb["pendientes"][:30]]})
+                           "items": [[x["t"], x["origen"], x["fecha"][:10], 0, x["archivo"]] for x in kb["pendientes"][:LIMITE_PENDIENTES]]})
         for g_, its in sorted(kb["grupos"].items(), key=lambda kv: -len(kv[1])):
             grupos.append({"t": g_, "b": kb["nombre"] + "/wiki",
                            "items": [[i[0], i[1], i[2], 1, i[4]] for i in sorted(its, key=lambda z: z[2], reverse=True)]})

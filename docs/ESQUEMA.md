@@ -161,6 +161,7 @@ El servidor solo escucha en `127.0.0.1`, por defecto en el puerto 8770.
 | `/api/nota` | `archivo` | `archivo`, `texto`, `cortado`, `mtime` y `editable` de una nota `.md` de `wiki/` o `raw/` de la bóveda de conocimiento (hasta 400 000 caracteres) |
 | `/api/raw` | `archivo` | `archivo`, `texto`, `cortado` y `bytes` de una captura de `raw/` (se enseñan los primeros 12 000 caracteres) |
 | `/api/decidir/item` | `id` | Contenido UTF-8 completo (máximo 1 MB) y huella SHA-256 del original para detectar cambios concurrentes |
+| `/api/decidir/resueltas` | | `resueltas`: hasta 200 decisiones ya tomadas, las más recientes primero. Cada una trae `id`, `t` (título), `aprobado`, `resultado`, `cuando`, `tipo` (`Wiki` o `Revisar`) y `existe` (si el fichero sigue en la bóveda, y por tanto se puede releer con `/api/decidir/item`) |
 | `/api/configuracion` | | `capas` (`comun` y `equipo`), `revisiones` para detectar ediciones concurrentes y el estado booleano de la URL ICS (`ics`); nunca devuelve la URL |
 
 El estado de las bóvedas se guarda en caché 20 segundos; `forzar` lo vuelve a leer.

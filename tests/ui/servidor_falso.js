@@ -71,6 +71,7 @@ function crearServidor(op = {}) {
     llamadas: [],
     sinConsolidar: false,       // true: el servidor no mueve al historial la sesión cuyo fin ya pasó (para probar el límite de peticiones)
     resultadoDecidir: 'registrado',
+    resueltas: [],              // lo que devuelve GET /api/decidir/resueltas
     textoIA: 'Respuesta de prueba',
     pista: 'Pista de prueba · Artista'
   };
@@ -116,6 +117,13 @@ function crearServidor(op = {}) {
       const id = q.get('id') || '';
       if (!modelo.decidir.some(d => d.id === id)) throw new ErrorHTTP(404, 'Esa propuesta ya no está en la cola.');
       return { id, texto: `# ${modelo.decidir.find(d => d.id === id).t}\n\n${modelo.decidir.find(d => d.id === id).p}\n`, revision: 'a'.repeat(64) };
+    },
+    '/api/decidir/resueltas': () => ({ resueltas: copia(srv.resueltas) }),
+    '/api/nota': q => {
+      const archivo = q.get('archivo') || '';
+      const nota = modelo.conocimiento.grupos.flatMap(g => g.items).find(i => i[4] === archivo);
+      if (!nota) throw new ErrorHTTP(400, 'solo se pueden abrir notas .md de wiki/ y raw/ de la bóveda de conocimiento');
+      return { archivo, texto: `# ${nota[0]}\n\nContenido de prueba de ${archivo}\n`, cortado: false, mtime: '1', editable: false };
     }
   };
   const POSTS = {
