@@ -328,8 +328,8 @@ class TestHabitos(unittest.TestCase):
     def test_los_habitos_de_la_demo_traen_racha_hoy_y_mes(self):
         h = panel.modelo(contexto_demo(self))["habitos"]
         self.assertEqual([(x["id"], x["racha"], x["hoy"], x["mes"]) for x in h],
-                         [(1, 2, False, 16), (2, 5, False, 10), (3, 1, False, 6), (4, 4, True, 4), (5, 2, False, 5), (6, 0, False, 4)])
-        self.assertEqual([x["ar"] for x in h], ["salud", "salud", "estudio", "trabajo", "personal", "cliente"])
+                         [(1, 2, False, 16), (2, 5, False, 10), (3, 1, False, 6), (4, 4, True, 4), (5, 2, False, 5), (6, 0, False, 4), (7, 6, False, 19)])
+        self.assertEqual([x["ar"] for x in h], ["salud", "salud", "estudio", "trabajo", "personal", "cliente", "salud"])
 
     def test_solo_el_de_entreno_lleva_la_marca_y_su_meta(self):
         h = panel.modelo(contexto_demo(self))["habitos"]
@@ -759,7 +759,7 @@ class TestModeloVacio(unittest.TestCase):
 
     def test_trae_las_seis_areas_por_defecto(self):
         self.assertEqual([a["id"] for a in self.m["areas"]], list(datos.AREAS))
-        self.assertEqual(sorted(self.m["areas"][0]), ["id", "meta", "n", "plazo", "prog", "tipo"])
+        self.assertEqual(sorted(self.m["areas"][0]), ["id", "largo", "meta", "n", "objetivos", "plazo", "prog", "tipo"])
         self.assertEqual({a["meta"] for a in self.m["areas"]}, {"Por definir"})
 
     def test_sin_nada_todo_esta_vacio_o_a_cero(self):

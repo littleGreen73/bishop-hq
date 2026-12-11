@@ -106,8 +106,8 @@ Lo que la app guarda por su cuenta y no vive en ninguna bóveda. Un ejemplo con 
 
 | Apartado | Campos y reglas |
 |---|---|
-| `areas` | Siempre las seis: `trabajo`, `cliente`, `salud`, `estudio`, `personal` y `finanzas`. Se pueden editar `n` (hasta 40), `tipo` (`PROFESIONAL`, `PERSONAL` o `PENDIENTE`), `meta` (hasta 140), `prog` (0 a 100) y `plazo` (hasta 40) |
-| `habitos` | `id` (número o texto), `n` (hasta 80), `ar` (un área), `dias` (fechas `aaaa-mm-dd`, se guardan las últimas 366), `entreno` (solo uno; cuenta para la puntuación y la meta semanal) y `meta_semana` (1 a 7). Si falta el apartado se crean seis: Entreno, Macros apuntadas, 30 min de estudio, Revisar Decidir, Vaciar la bandeja CG y Llamar o escribir a un cliente |
+| `areas` | Siempre las seis: `trabajo`, `cliente`, `salud`, `estudio`, `personal` y `finanzas`. Se pueden editar `n` (hasta 40), `tipo` (`PROFESIONAL`, `PERSONAL` o `PENDIENTE`), `meta` (hasta 140), `prog` (0 a 100), `plazo` (hasta 40), `largo` (largo plazo, hasta 200) y `objetivos` (objetivos a 12 meses, hasta 5: `texto` hasta 120, `actual` y `meta` números, `meta` mayor que 0, y `unidad` hasta 20) |
+| `habitos` | `id` (número o texto), `n` (hasta 80), `ar` (un área), `dias` (fechas `aaaa-mm-dd`, se guardan las últimas 366), `entreno` (solo uno; cuenta para la puntuación y la meta semanal) `meta_semana` (1 a 7), `tipo` (`evitar` para un hábito que se quiere eliminar: `dias` son los días en que se hizo y la racha cuenta los días seguidos sin hacerlo; no puntúa) y `desde` (fecha en que se empezó a evitar). Hasta 30 hábitos. Si falta el apartado se crean seis: Entreno, Macros apuntadas, 30 min de estudio, Revisar Decidir, Vaciar la bandeja CG y Llamar o escribir a un cliente |
 | `tareas` | Las que no están en ninguna nota. `id` (`u-` y una marca de tiempo en base 36), `x` (texto, hasta 200), `p` (origen que se enseña), `ar`, `min` (1 a 480), `due` (`aaaa-mm-dd` o vacío), `hecha`, `hecha_en`, `voz` (nacida de una nota de voz), `creada` y `prioridad` (1 crítica, 2 importante, 3 si hay tiempo; 2 si falta) |
 | `foco.hist` | Sesiones terminadas: `t`, `ar`, `min` (1 a 240), `fecha` y `h` (el día y la hora **a la que terminó**). `origen` y `chat` solo aparecen si no vino del panel; `avisado` indica que el bot ya la anunció |
 | `foco.activo` | La sesión en marcha, o `null`. `ini` y `fin` con formato `aaaa-mm-ddThh:mm:ss`; `origen` siempre (`panel` o `telegram`) y `chat` si vino de Telegram |
@@ -203,6 +203,10 @@ Los cambios sobre datos propios devuelven `{"ok": true, "panel": …}` con el mo
 |---|---|---|
 | `/api/foco` | `accion` (`iniciar`, `terminar` o `descartar`) y, al iniciar, `texto`, `area` y `minutos` (todos opcionales: «Sesión libre», `trabajo`, 25) | `sesion`: la sesión en marcha al iniciar; la sesión anotada al terminar (`null` si llevaba menos de 30 s o no había ninguna); `null` al descartar |
 | `/api/habito` | `id` y `hecho` | `habito`, con su `racha`, `hoy` y `mes` |
+| `/api/habito/nuevo` | `nombre`, `area` y `tipo` (`hacer` o `evitar`) | `habito` |
+| `/api/habito/borrar` | `id` (el entreno no se borra) | `habito` con su `id` |
+| `/api/area/objetivos` | `area`, `largo` y `objetivos` (lista completa, hasta 5) | `area` |
+| `/api/area/objetivo` | `area`, `i` (posición del objetivo) y `actual` | `objetivo` |
 | `/api/tarea/nueva` | `texto` y, opcionales, `area` (`personal`), `minutos` (25), `due`, `voz` y `prioridad` (2) | `tarea` |
 | `/api/tarea/propia` | `id` y `hecha` | `tarea` |
 | `/api/tarea/prioridad` | `id` (de una tarea propia) y `prioridad` (1 crítica, 2 importante, 3 si hay tiempo) | `tarea`. Las casillas de las bóvedas llevan la prioridad en su línea, con los emojis del plugin Tasks: 🔺 o ⏫ (1), 🔼 (2), 🔽 o ⏬ (3); sin emoji, 2 |
@@ -251,7 +255,7 @@ Todo lo que pinta la pantalla principal, ya con la forma que necesita. Se calcul
 | `fuente` | `real` o `demo` |
 | `hoy`, `generado` | La fecha de hoy y el momento en que se generó |
 | `areas` | Las seis áreas de `estado.json` |
-| `habitos` | `id`, `n`, `ar`, `racha`, `hoy`, `mes` y, si los tienen, `entreno` y `meta_semana` |
+| `habitos` | `id`, `n`, `ar`, `racha`, `hoy`, `mes` y, si los tienen, `entreno`, `meta_semana` y `tipo` (`evitar`) |
 | `tareas` | Las abiertas y las hechas hoy: `id`, `x`, `p` (de dónde sale), `d` (etiqueta de fecha), `col`, `ar`, `min`, `voz`, `due`, `hecha` y `pri` (prioridad 1, 2 o 3). `col` es `v` (vencida), `h` (hoy), `s` (esta semana) o `a` (más adelante o sin fecha); dentro de cada columna van antes las de prioridad 1. Cerrar una tarea de prioridad 1 suma 2 puntos más en la puntuación del día (con el mismo tope de 40). Las de las bóvedas traen `archivo`, `linea` y `texto`; las propias, `propia: true`; las de la factoría, `ro: true` y `est` (no se pueden marcar desde aquí) |
 | `hechas_hoy` | Ids de las tareas hechas hoy |
 | `ahora` | `tarea`, `pendientes` y `motivo`: la siguiente acción (lo vencido, lo más antiguo primero, y después lo de hoy) |

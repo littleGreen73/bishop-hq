@@ -197,6 +197,22 @@ def _p_habito(ctx, d):
     return _propio(ctx, habito=datos.habito_marcar(ctx, _campo(d, "id"), _logico(d, "hecho")))
 
 
+def _p_habito_nuevo(ctx, d):
+    return _propio(ctx, habito=datos.habito_nuevo(ctx, d.get("nombre"), d.get("area"), d.get("tipo", "hacer")))
+
+
+def _p_habito_borrar(ctx, d):
+    return _propio(ctx, habito=datos.habito_borrar(ctx, _campo(d, "id")))
+
+
+def _p_area_objetivos(ctx, d):
+    return _propio(ctx, area=datos.area_objetivos(ctx, d.get("area"), d.get("largo"), d.get("objetivos")))
+
+
+def _p_objetivo(ctx, d):
+    return _propio(ctx, objetivo=datos.objetivo_avance(ctx, d.get("area"), d.get("i"), d.get("actual")))
+
+
 def _p_tarea_nueva(ctx, d):
     t = datos.tarea_nueva(ctx, d.get("texto"), d.get("area"), d.get("minutos"), d.get("due"), voz=d.get("voz", False),
                           prioridad=d.get("prioridad"))
@@ -311,7 +327,8 @@ GETS = {"/api/diagnostico": _g_diagnostico, "/api/trabajo": _g_trabajo, "/api/no
 POSTS = {"/api/tarea": _p_tarea, "/api/decidir": _p_decidir, "/api/compilar": _p_compilar,
          "/api/decidir/resumen": _p_decidir_resumen,
          "/api/compilar/cancelar": _p_cancelar, "/api/nota/guardar": _p_guardar, "/api/raw/descartar": _p_descartar,
-         "/api/foco": _p_foco, "/api/habito": _p_habito, "/api/tarea/nueva": _p_tarea_nueva,
+         "/api/foco": _p_foco, "/api/habito": _p_habito, "/api/habito/nuevo": _p_habito_nuevo, "/api/habito/borrar": _p_habito_borrar,
+         "/api/area/objetivos": _p_area_objetivos, "/api/area/objetivo": _p_objetivo, "/api/tarea/nueva": _p_tarea_nueva,
          "/api/tarea/propia": _p_tarea_propia, "/api/tarea/prioridad": _p_tarea_prioridad, "/api/apunte": _p_apunte, "/api/apunte/borrar": _p_apunte_borrar,
          "/api/capsula": _p_capsula, "/api/semana/foco": _p_foco_semana, "/api/mappy/proponer": _p_mappy_proponer, "/api/mappy/resolver": _p_mappy_resolver,
          "/api/boveda/preparar": _p_boveda_preparar, "/api/boveda/crear": _p_boveda_crear,

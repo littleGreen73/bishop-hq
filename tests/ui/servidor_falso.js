@@ -170,6 +170,39 @@ function crearServidor(op = {}) {
       if (h.hoy !== hecho) { h.hoy = hecho; h.racha = Math.max(0, h.racha + (hecho ? 1 : -1)); h.mes = Math.max(0, h.mes + (hecho ? 1 : -1)); }
       return salida({ habito: copia(h) });
     },
+    '/api/habito/nuevo': c => {      // como datos.habito_nuevo
+      const n = pedirTexto(c.nombre, 80, 'el hábito'), ar = pedirArea(c.area, 'personal'), tipo = c.tipo === undefined ? 'hacer' : c.tipo;
+      if (!['hacer', 'evitar'].includes(tipo)) throw new ErrorHTTP(400, 'El tipo tiene que ser «hacer» o «evitar».');
+      if (modelo.habitos.some(x => x.n.toLowerCase() === n.toLowerCase())) throw new ErrorHTTP(400, 'Ya hay un hábito con ese nombre.');
+      const h = { id: Math.max(0, ...modelo.habitos.map(x => Number(x.id) || 0)) + 1, n, ar, racha: tipo === 'evitar' ? 1 : 0, hoy: false, mes: tipo === 'evitar' ? 1 : 0 };
+      if (tipo === 'evitar') h.tipo = 'evitar';
+      modelo.habitos.push(h);
+      return salida({ habito: copia(h) });
+    },
+    '/api/habito/borrar': c => {
+      const i = modelo.habitos.findIndex(x => String(x.id) === String(c.id));
+      if (i < 0) throw new ErrorHTTP(400, 'Ese hábito no existe.');
+      if (modelo.habitos[i].entreno) throw new ErrorHTTP(400, 'El entreno no se borra: cuenta en la puntuación.');
+      const [h] = modelo.habitos.splice(i, 1);
+      return salida({ habito: { id: h.id } });
+    },
+    '/api/area/objetivos': c => {    // como datos.area_objetivos
+      const a = modelo.areas.find(x => x.id === c.area);
+      if (!a) throw new ErrorHTTP(400, 'Área no válida.');
+      if (!Array.isArray(c.objetivos) || c.objetivos.length > 5) throw new ErrorHTTP(400, 'Hasta 5 objetivos por área.');
+      const objs = c.objetivos.map(o => {
+        if (!o || typeof o.meta !== 'number' || !(o.meta > 0)) throw new ErrorHTTP(400, 'La meta tiene que ser un número mayor que 0.');
+        return { texto: pedirTexto(o.texto, 120, 'el objetivo'), actual: typeof o.actual === 'number' && o.actual >= 0 ? o.actual : 0, meta: o.meta, unidad: String(o.unidad || '').trim().slice(0, 20) };
+      });
+      a.largo = String(c.largo || '').trim().slice(0, 200); a.objetivos = objs;
+      return salida({ area: copia(a) });
+    },
+    '/api/area/objetivo': c => {
+      const a = modelo.areas.find(x => x.id === c.area), o = a && (a.objetivos || [])[c.i];
+      if (!o || typeof c.actual !== 'number' || c.actual < 0) throw new ErrorHTTP(400, 'Ese objetivo no existe.');
+      o.actual = c.actual;
+      return salida({ objetivo: copia(o) });
+    },
     '/api/tarea/nueva': c => {
       const x = pedirTexto(c.texto, 200, 'la tarea'), ar = pedirArea(c.area, 'personal'), min = pedirMinutos(c.minutos, 25, 480), due = pedirFecha(c.due);
       if (c.voz !== undefined && typeof c.voz !== 'boolean') throw new ErrorHTTP(400, 'voz debe ser verdadero o falso');

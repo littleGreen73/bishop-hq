@@ -183,6 +183,8 @@ def _habitos(d, hoy):
             item["entreno"] = True
         if "meta_semana" in h:
             item["meta_semana"] = h["meta_semana"]
+        if h.get("tipo") == "evitar":
+            item["tipo"] = "evitar"
         out.append(item)
     return out
 
@@ -208,7 +210,7 @@ def _puntos(hechas, minutos, habitos, entreno, criticas=0):
 
 def _dia(dia, mias, por_dia, d):
     iso = dia.isoformat()
-    hechos = [h for h in d["habitos"] if iso in h["dias"]]
+    hechos = [h for h in d["habitos"] if iso in h["dias"] and h.get("tipo") != "evitar"]
     cerradas = [r for r in mias if r["hecha_en"] == dia]
     return _puntos(len(cerradas), por_dia.get(iso, [0, 0])[0], len(hechos), any(h.get("entreno") for h in hechos),
                    sum(1 for r in cerradas if r.get("pri") == 1))
@@ -234,7 +236,7 @@ def _constancia_detalle(mias, d, hoy):
             item["tareas"] += 1
             item["trabajo" if tarea.get("ar") in ("trabajo", "cliente") else "personal"] += 1
 
-    for habito in d["habitos"]:
+    for habito in (h for h in d["habitos"] if h.get("tipo") != "evitar"):
         destino = "entrenos" if habito.get("entreno") else "trabajo" if habito.get("ar") in ("trabajo", "cliente") else "personal"
         for fecha in habito["dias"]:
             dia = fecha_de(fecha)
@@ -403,7 +405,7 @@ def modelo(ctx, forzar=False):
     hoy_iso = hoy.isoformat()
     min_hoy, sesiones_hoy = por_dia.get(hoy_iso, [0, 0])
     criticas = sum(1 for t in tareas if t["hecha"] and not t.get("ro") and t.get("pri") == 1)
-    partes = _puntos(len(hechas_hoy), min_hoy, sum(1 for h in habitos if h["hoy"]), any(h["hoy"] for h in habitos if h.get("entreno")),
+    partes = _puntos(len(hechas_hoy), min_hoy, sum(1 for h in habitos if h["hoy"] and h.get("tipo") != "evitar"), any(h["hoy"] for h in habitos if h.get("entreno")),
                      criticas)
     activo = d["foco"]["activo"]
     if activo:

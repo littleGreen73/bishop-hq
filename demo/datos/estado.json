@@ -3,7 +3,9 @@
   "areas": [
     {"id": "trabajo", "n": "Trabajo", "tipo": "PROFESIONAL", "meta": "Entregar la fase 2 de Proyecto Faro", "prog": 60, "plazo": "{{DMY:HOY+30}}"},
     {"id": "cliente", "n": "Clientes", "tipo": "PROFESIONAL", "meta": "Renovar el contrato con Faro", "prog": 40, "plazo": "{{DMY:HOY+45}}"},
-    {"id": "salud", "n": "Salud", "tipo": "PERSONAL", "meta": "Entrenar cuatro días por semana", "prog": 70, "plazo": "—"},
+    {"id": "salud", "n": "Salud", "tipo": "PERSONAL", "meta": "Entrenar cuatro días por semana", "prog": 70, "plazo": "—",
+     "largo": "Llegar a los 60 con fuerza y sin dolores",
+     "objetivos": [{"texto": "Entrenos en el año", "actual": 142, "meta": 180, "unidad": "días"}, {"texto": "Correr una media maratón", "actual": 0, "meta": 1, "unidad": ""}]},
     {"id": "estudio", "n": "Estudio", "tipo": "PERSONAL", "meta": "Terminar el curso de análisis de datos", "prog": 55, "plazo": "{{DMY:HOY+60}}"},
     {"id": "personal", "n": "Personal", "tipo": "PERSONAL", "meta": "Ordenar el papeleo del año", "prog": 30, "plazo": "{{DMY:HOY+20}}"},
     {"id": "finanzas", "n": "Finanzas", "tipo": "PENDIENTE", "meta": "Por definir", "prog": 0, "plazo": "—"}
@@ -20,7 +22,9 @@
     {"id": 5, "n": "Vaciar la bandeja CG", "ar": "personal",
      "dias": ["{{HOY-9}}", "{{HOY-6}}", "{{HOY-5}}", "{{HOY-2}}", "{{HOY-1}}"]},
     {"id": 6, "n": "Llamar o escribir a un cliente", "ar": "cliente",
-     "dias": ["{{HOY-12}}", "{{HOY-9}}", "{{HOY-5}}", "{{HOY-2}}"]}
+     "dias": ["{{HOY-12}}", "{{HOY-9}}", "{{HOY-5}}", "{{HOY-2}}"]},
+    {"id": 7, "n": "Picar entre horas", "ar": "salud", "tipo": "evitar", "desde": "{{HOY-20}}",
+     "dias": ["{{HOY-11}}", "{{HOY-6}}"]}
   ],
   "tareas": [
     {"id": "u-demo-01", "x": "Preparar la reunión de seguimiento", "p": "BISHOP", "ar": "trabajo", "min": 30, "due": "{{HOY}}", "hecha": false, "hecha_en": "", "voz": false, "creada": "{{HOY-1}}"},
