@@ -14,7 +14,7 @@ import urllib.error
 import urllib.request
 from datetime import date, datetime, timedelta
 
-from . import capsula, datos, enrutador, panel, trimestral
+from . import capsula, datos, diario, enrutador, panel, trimestral
 from .config import ENV_TELEGRAM
 
 API = "https://api.telegram.org"
@@ -42,6 +42,7 @@ AYUDA = ("Soy BISHOP. Puedes pedirme:\n"
          "/foco [minutos] [texto] · empezar una sesión de foco (25 min por defecto)\n"
          "/foco parar · parar la sesión en marcha\n"
          "/uso · cómo van Claude, ChatGPT, Antigravity y Ollama\n"
+         "/cierre · cierre del día: cinco preguntas y tu ánimo\n"
          "También entiendo «BISHOP, dime status».")
 DURACION_MAL = ("La duración tiene que ser un número entero de minutos, de 1 a %d. Por ejemplo: /foco 25 revisar propuesta."
                 % datos.FOCO_MAX)
@@ -108,7 +109,7 @@ def _orden(texto):
         return None
     partes = t[1:].split(None, 1)
     nombre = partes[0].split("@", 1)[0].lower() if partes else ""
-    if nombre not in ("status", "ahora", "foco", "uso"):
+    if nombre not in ("status", "ahora", "foco", "uso", "cierre"):
         return None
     return nombre, partes[1].strip() if len(partes) > 1 else ""
 
@@ -171,6 +172,7 @@ class Bot:
         self._extranos = {}             # chat desconocido -> cuándo se avisó por última vez
         self._fallo = None              # el último motivo de fallo que se dijo por consola
         self._enviadas = set()          # sesiones de foco ya anunciadas por este bot
+        self._cierres = {}              # chat -> {resp, desde}: cierre del día en curso
 
     # ------------------------------------------------------------ vida del hilo
 
@@ -215,6 +217,7 @@ class Bot:
                 self._avisar_sesiones()
                 self._avisar_capsula()
                 self._avisar_trimestral()
+                self._preguntar_cierre()
                 self._avisar_agotados()
                 self._sondear()
                 fallos = 0
@@ -369,6 +372,8 @@ class Bot:
 
     def atender(self, chat, texto):
         """La respuesta (texto plano) a un mensaje de un chat autorizado; no toca la red."""
+        if chat in self._cierres and not texto.strip().startswith("/"):
+            return self._responder_cierre(chat, texto)
         orden = _orden(texto)
         if orden is None:
             return AYUDA
@@ -379,6 +384,8 @@ class Bot:
             return self._ahora()
         if nombre == "uso":
             return enrutador.texto_uso(self._ctx)
+        if nombre == "cierre":
+            return self._empezar_cierre(chat)
         return self._foco(chat, argumentos)
 
     def _status(self):
@@ -480,6 +487,53 @@ class Bot:
                         raise
                     self._decir("Telegram: no he podido avisar de que %s se agotó (el chat no admite mensajes)." % a["nombre"])
             enrutador.agotado_avisado(self._ctx, a["proveedor"])
+
+    # ------------------------------------------------------------ cierre del día (diario y ánimo)
+
+    def _empezar_cierre(self, chat):
+        if not diario.activo(self._ctx):
+            return "El cierre del día está apagado (diario.activo)."
+        self._cierres[chat] = {"resp": [], "desde": self._mono()}
+        return "Cierre del día. Contesta en una línea; «-» para saltar una pregunta.\n" + diario.preguntas(self._ctx)[0]
+
+    def _responder_cierre(self, chat, texto):
+        c = self._cierres[chat]
+        c["desde"] = self._mono()
+        qs = diario.preguntas(self._ctx)
+        t = " ".join(texto.split())
+        if len(c["resp"]) < len(qs):
+            c["resp"].append("" if t in ("-", "—") else t[:diario.MAX_RESPUESTA])
+            if len(c["resp"]) < len(qs):
+                return qs[len(c["resp"])]
+            return "Último: ¿qué tal tu ánimo hoy, del 1 al 5?"
+        if t not in ("1", "2", "3", "4", "5"):
+            return "Dime un número del 1 al 5."
+        del self._cierres[chat]
+        try:
+            r = diario.guardar(self._ctx, c["resp"], int(t))
+        except ValueError as e:
+            return "No he podido guardar el diario: %s" % e
+        return "Guardado en %s con ánimo %s. Buenas noches." % (r["nota"], t)
+
+    def _preguntar_cierre(self):
+        """A la hora de diario.hora pregunta una vez a los chats autorizados; si en 30 min no contestan, se cierra sin insistir."""
+        ahora = self._mono()
+        for chat in [k for k, v in self._cierres.items() if ahora - v["desde"] > diario.ESPERA_MAX]:
+            del self._cierres[chat]
+        if not diario.toca_preguntar(self._ctx):
+            return
+        autorizados = self.autorizados()
+        if not autorizados:
+            return
+        diario.preguntado(self._ctx)
+        for chat in sorted(autorizados):
+            try:
+                self._enviar(chat, self._empezar_cierre(chat))
+            except ErrorTelegram as e:
+                self._cierres.pop(chat, None)
+                if e.fatal or e.codigo not in (400, 403):
+                    raise
+                self._decir("Telegram: no he podido empezar el cierre del día (el chat no admite mensajes).")
 
     def _avisar_trimestral(self):
         """Una vez por trimestre, cuando empieza a tocar la revisión de los objetivos anuales."""

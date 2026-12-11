@@ -33,6 +33,7 @@ CONF_DEF = {
     "telegram": {"activo": False, "chat_ids": []},
     "mappy": {"activo": True, "carpeta": "", "notas_apple": True, "bandeja_apple": "Bandeja", "procesadas_apple": "Procesadas"},
     "chats": {"activo": True, "claude": "", "minutos": 15},
+    "diario": {"activo": True, "hora": "21:30", "preguntas": ""},
 }
 
 
@@ -84,6 +85,7 @@ _CAMPOS_EDITOR = {
     "telegram": {"activo": bool, "chat_ids": list},
     "mappy": {"activo": bool, "carpeta": str, "notas_apple": bool, "bandeja_apple": str, "procesadas_apple": str},
     "chats": {"activo": bool, "claude": str, "minutos": int},
+    "diario": {"activo": bool, "hora": str, "preguntas": str},
 }
 _LIMITES_EDITOR = {
     "puerto": (1, 65535),
