@@ -300,6 +300,31 @@ function crearServidor(op = {}) {
       Object.assign(modelo.trimestral, { hecha: modelo.hoy, nota: (c.nota || '').trim(), ultima: { trimestre: modelo.trimestral.trimestre, fecha: modelo.hoy } });
       return salida({ trimestral: copia(modelo.trimestral) });
     },
+    '/api/persona/nueva': c => {
+      if (typeof c.nombre !== 'string' || !c.nombre.trim()) throw new ErrorHTTP(400, 'Escribe el nombre.');
+      const x = { id: 'p-' + (modelo.personas.lista.length + 2), nombre: c.nombre.trim(), relacion: c.relacion || 'personal', cada: 30, ultimo: '',
+        cumple: '', notas: '', proyecto: '', historial: [], dias: null, toca: false, cumple_en: null };
+      modelo.personas.lista.push(x);
+      return salida({ persona: x });
+    },
+    '/api/persona/editar': c => {
+      const x = modelo.personas.lista.find(y => y.id === c.id);
+      if (!x) throw new ErrorHTTP(400, 'Esa persona no existe.');
+      for (const k of ['nombre', 'relacion', 'cada', 'cumple', 'notas', 'proyecto']) if (k in c) x[k] = c[k];
+      return salida({ persona: x });
+    },
+    '/api/persona/borrar': c => {
+      modelo.personas.lista = modelo.personas.lista.filter(x => x.id !== c.id);
+      return salida();
+    },
+    '/api/persona/contacto': c => {
+      const x = modelo.personas.lista.find(y => y.id === c.id);
+      if (!x) throw new ErrorHTTP(400, 'Esa persona no existe.');
+      Object.assign(x, { ultimo: '2026-11-04', dias: 0, toca: false });
+      x.historial.unshift({ fecha: '2026-11-04', nota: c.nota || '' });
+      modelo.personas.toca = modelo.personas.lista.filter(y => y.toca).length;
+      return salida({ persona: x });
+    },
     '/api/vencimiento/nuevo': c => {
       if (typeof c.nombre !== 'string' || !c.nombre.trim()) throw new ErrorHTTP(400, 'Escribe el vencimiento.');
       if (!/^\d{4}-\d{2}-\d{2}$/.test(c.fecha || '')) throw new ErrorHTTP(400, 'Falta la fecha del vencimiento.');
