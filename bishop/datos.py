@@ -4,6 +4,7 @@ Viven en un único JSON (`estado.json`, en la carpeta de datos). Lo demás (casi
 correo, conocimiento) se sigue leyendo de las bóvedas: aquí solo está lo que no tiene otro sitio donde vivir.
 Leer nunca escribe (salvo reparar un archivo roto) y cada escritura es atómica y deja la anterior en `.bak`.
 """
+import copy
 import json
 import math
 import os
@@ -30,6 +31,8 @@ PRIORIDAD_DEF = 2               # 1 crítica · 2 importante · 3 si hay tiempo 
 MAX_ELEMENTOS = 2000
 MAX_HIST = 3000
 MAX_DIAS = 366
+MAX_HABITOS = 30
+MAX_LARGO, MAX_OBJETIVOS, MAX_OBJ_TEXTO, MAX_OBJ_UNIDAD = 200, 5, 120, 20
 FOCO_MAX = 240
 TAREA_MAX = 480
 VENTANA_AVISO = 30              # minutos: una sesión terminada hace más no se avisa (el bot acaba de arrancar)
@@ -159,8 +162,32 @@ def _areas(lista):
         a = previas.get(id_, {})
         out.append({"id": id_, "n": _texto(a.get("n"), 40, nombre), "tipo": _en(a.get("tipo"), TIPOS, tipo),
                     "meta": _texto(a.get("meta"), 140, "Por definir"), "prog": _entero(a.get("prog"), 0, 100, 0),
-                    "plazo": _texto(a.get("plazo"), 40, "—")})
+                    "plazo": _texto(a.get("plazo"), 40, "—"), "largo": _texto(a.get("largo"), MAX_LARGO),
+                    "objetivos": _objetivos(a.get("objetivos"))})
     return out
+
+
+def _numero(v, defecto=None):
+    """Número finito de 0 a 1e9 (redondeado a 2 decimales) o el defecto."""
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or (isinstance(v, float) and not math.isfinite(v)):
+        return defecto
+    if not 0 <= v <= 1e9:
+        return defecto
+    v = round(float(v), 2)
+    return int(v) if v.is_integer() else v
+
+
+def _objetivos(lista):
+    out = []
+    for o in lista if isinstance(lista, list) else []:
+        if not isinstance(o, dict):
+            continue
+        texto, meta = _texto(o.get("texto"), MAX_OBJ_TEXTO), _numero(o.get("meta"))
+        if not texto or not meta:
+            continue
+        out.append({"texto": texto, "actual": min(_numero(o.get("actual"), 0), meta * 10), "meta": meta,
+                    "unidad": _texto(o.get("unidad"), MAX_OBJ_UNIDAD)})
+    return out[:MAX_OBJETIVOS]
 
 
 def _dias(v):
@@ -185,6 +212,10 @@ def _habitos(lista):
         meta = _entero(h.get("meta_semana"), 1, 7, 0)
         if meta:
             item["meta_semana"] = meta
+        if h.get("tipo") == "evitar" and not item.get("entreno"):
+            item.pop("meta_semana", None)
+            item["tipo"] = "evitar"
+            item["desde"] = _fecha(h.get("desde")) or (item["dias"][0] if item["dias"] else "")
         items.append(item)
     siguiente = max([int(i) for i in ocupados if i.isdigit()] or [0]) + 1
     for item in items:
@@ -416,8 +447,26 @@ def actualizar(ctx, cambiar):
 
 # ---------------------------------------------------------------- hábitos
 
+def _estadisticas_evitar(h, hoy):
+    """Hábito a eliminar: «dias» son los días en que se hizo. Racha = días seguidos sin hacerlo (hoy incluido)."""
+    dias = sorted(x for x in h["dias"] if x <= hoy.isoformat())
+    hecho = hoy.isoformat() in dias
+    inicio = _fecha(h.get("desde"))
+    inicio = date.fromisoformat(inicio) if inicio else None
+    if dias:
+        tras = date.fromisoformat(dias[-1]) + timedelta(days=1)
+        inicio = max(inicio, tras) if inicio else tras
+    racha = 0 if hecho or inicio is None or inicio > hoy else (hoy - inicio).days + 1
+    caidas = set(dias)
+    validos = [hoy - timedelta(days=i) for i in range(30)]
+    mes = sum(1 for x in validos if x.isoformat() not in caidas and (h.get("desde") or "") <= x.isoformat())
+    return {"racha": racha, "hoy": hecho, "mes": mes}
+
+
 def estadisticas(h, hoy):
     """Racha (días seguidos hasta hoy, o hasta ayer si hoy aún no), si hoy está hecho y cuántos de los últimos 30 días."""
+    if h.get("tipo") == "evitar":
+        return _estadisticas_evitar(h, hoy)
     dias = set(h["dias"])
     hecho = hoy.isoformat() in dias
     d, racha = (hoy if hecho else hoy - timedelta(days=1)), 0
@@ -448,6 +497,88 @@ def habito_marcar(ctx, hid, hecho):
         (dias.add if hecho else dias.discard)(ctx.hoy().isoformat())
         h["dias"] = sorted(dias)[-MAX_DIAS:]
         return dict(h, **estadisticas(h, ctx.hoy()))
+    return actualizar(ctx, cambiar)
+
+
+def habito_nuevo(ctx, nombre, area=None, tipo="hacer"):
+    """Hábito nuevo; «evitar» es uno que se quiere eliminar (se marca el día que se hace y la racha cuenta días sin él)."""
+    n = _pedir_texto(nombre, 80, "el hábito")
+    ar = _pedir_area(area, "personal")
+    if tipo not in ("hacer", "evitar"):
+        raise ValueError("El tipo tiene que ser «hacer» o «evitar».")
+
+    def cambiar(d):
+        if len(d["habitos"]) >= MAX_HABITOS:
+            raise ValueError("Hay demasiados hábitos: borra alguno.")
+        if any(x["n"].lower() == n.lower() for x in d["habitos"]):
+            raise ValueError("Ya hay un hábito con ese nombre.")
+        h = {"id": max([int(x["id"]) for x in d["habitos"] if str(x["id"]).isdigit()] or [0]) + 1, "n": n, "ar": ar, "dias": []}
+        if tipo == "evitar":
+            h.update(tipo="evitar", desde=ctx.hoy().isoformat())
+        d["habitos"].append(h)
+        return dict(h, **estadisticas(h, ctx.hoy()))
+    return actualizar(ctx, cambiar)
+
+
+def habito_borrar(ctx, hid):
+    def cambiar(d):
+        h = _habito(d, hid)
+        if h.get("entreno"):
+            raise ValueError("El entreno no se borra: cuenta en la puntuación.")
+        d["habitos"].remove(h)
+        return {"id": h["id"]}
+    return actualizar(ctx, cambiar)
+
+
+# ---------------------------------------------------------------- objetivos anuales y largo plazo por área
+
+def _pedir_numero(v, que, cero=True):
+    n = _numero(v)
+    if n is None or (not cero and n == 0):
+        raise ValueError("%s tiene que ser un número%s." % (que, " mayor que 0" if not cero else " de 0 en adelante"))
+    return n
+
+
+def area_objetivos(ctx, area, largo, objetivos):
+    """Sustituye el «largo plazo» y los objetivos a 12 meses de un área (hasta 5, con actual / meta y unidad)."""
+    ar = _pedir_area(area, None)
+    if ar is None:
+        raise ValueError("Falta el área.")
+    lp = _limpio(largo) if largo is not None else ""
+    if len(lp) > MAX_LARGO:
+        raise ValueError("El largo plazo, como mucho %d caracteres." % MAX_LARGO)
+    if not isinstance(objetivos, list) or len(objetivos) > MAX_OBJETIVOS:
+        raise ValueError("Hasta %d objetivos por área." % MAX_OBJETIVOS)
+    lista = []
+    for o in objetivos:
+        if not isinstance(o, dict):
+            raise ValueError("Cada objetivo es {texto, actual, meta, unidad}.")
+        lista.append({"texto": _pedir_texto(o.get("texto"), MAX_OBJ_TEXTO, "el objetivo"),
+                      "actual": _pedir_numero(o.get("actual", 0), "«actual»"),
+                      "meta": _pedir_numero(o.get("meta"), "La meta", cero=False),
+                      "unidad": _pedir_texto(o.get("unidad"), MAX_OBJ_UNIDAD, "") if _limpio(o.get("unidad")) else ""})
+
+    def cambiar(d):
+        a = next(x for x in d["areas"] if x["id"] == ar)
+        a["largo"], a["objetivos"] = lp, _objetivos(lista)
+        return copy.deepcopy(a)
+    return actualizar(ctx, cambiar)
+
+
+def objetivo_avance(ctx, area, indice, actual):
+    """Cambia solo el valor actual de un objetivo."""
+    ar = _pedir_area(area, None)
+    v = _pedir_numero(actual, "«actual»")
+    if isinstance(indice, bool) or not isinstance(indice, int):
+        raise ValueError("Ese objetivo no existe.")
+
+    def cambiar(d):
+        a = next((x for x in d["areas"] if x["id"] == ar), None)
+        if a is None or not 0 <= indice < len(a["objetivos"]):
+            raise ValueError("Ese objetivo no existe.")
+        o = a["objetivos"][indice]
+        o["actual"] = min(v, o["meta"] * 10)
+        return dict(o)
     return actualizar(ctx, cambiar)
 
 
