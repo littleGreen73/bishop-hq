@@ -268,6 +268,22 @@ function crearServidor(op = {}) {
       if (i >= 0) modelo.notas.splice(i, 1);
       return salida({ borrado: i >= 0 });
     },
+    '/api/bloque/nuevo': c => {      // como datos.bloque_nuevo
+      if (typeof c.ini !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(c.ini)) throw new ErrorHTTP(400, 'La hora tiene que ser hh:mm.');
+      const fecha = pedirFecha(c.fecha), min = pedirMinutos(c.minutos, 30, 240), texto = pedirTexto(c.texto, 200, 'qué vas a hacer'), ar = pedirArea(c.area, 'personal');
+      const m = Number(c.ini.slice(0, 2)) * 60 + Number(c.ini.slice(3)) + min, fin = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+      if (m > 1440) throw new ErrorHTTP(400, 'El bloque no puede pasar de medianoche.');
+      if (modelo.bloques.lista.some(b => b.fecha === fecha && b.ini < fin && c.ini < b.fin)) throw new ErrorHTTP(400, 'Ya hay un bloque en esa franja.');
+      const b = { id: `b-${modelo.bloques.lista.length + 1}x`, fecha, ini: c.ini, fin, texto, ar, ...(c.tarea ? { tarea: c.tarea } : {}) };
+      modelo.bloques.lista.push(b);
+      return salida({ bloque: copia(b) });
+    },
+    '/api/bloque/borrar': c => {
+      const i = modelo.bloques.lista.findIndex(b => b.id === c.id);
+      if (i < 0) throw new ErrorHTTP(400, 'Ese bloque no existe.');
+      modelo.bloques.lista.splice(i, 1);
+      return salida({ bloque: { id: c.id } });
+    },
     '/api/semana/equilibrio': c => {    // como datos.equilibrio_guardar
       const p = c.puntos, areas = modelo.equilibrio.areas;
       if (!p || typeof p !== 'object' || Array.isArray(p) || Object.entries(p).some(([k, v]) => !areas.includes(k) || !Number.isInteger(v) || v < 1 || v > 10))
