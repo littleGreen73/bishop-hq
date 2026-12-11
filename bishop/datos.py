@@ -32,6 +32,7 @@ MAX_ELEMENTOS = 2000
 MAX_HIST = 3000
 MAX_DIAS = 366
 MAX_HABITOS = 30
+ENERGIAS = ("baja", "media", "alta")
 MAX_LARGO, MAX_OBJETIVOS, MAX_OBJ_TEXTO, MAX_OBJ_UNIDAD = 200, 5, 120, 20
 FOCO_MAX = 240
 TAREA_MAX = 480
@@ -130,6 +131,14 @@ def _pedir_prioridad(v):
         return PRIORIDAD_DEF
     if isinstance(v, bool) or not isinstance(v, int) or v not in (1, 2, 3):
         raise ValueError("La prioridad tiene que ser 1 (crítica), 2 (importante) o 3 (si hay tiempo).")
+    return v
+
+
+def _pedir_energia(v):
+    if v is None or v == "":
+        return ""
+    if v not in ENERGIAS:
+        raise ValueError("La energía tiene que ser baja, media o alta.")
     return v
 
 
@@ -244,6 +253,8 @@ def _tareas(lista):
                     "min": _entero(t.get("min"), 1, TAREA_MAX, 25), "due": _fecha(t.get("due")) or "", "hecha": hecha,
                     "hecha_en": (_fecha(t.get("hecha_en")) or "") if hecha else "", "voz": t.get("voz") is True,
                     "creada": _fecha(t.get("creada")) or "", "prioridad": _entero(t.get("prioridad"), 1, 3, PRIORIDAD_DEF)})
+        if t.get("energia") in ENERGIAS:
+            out[-1]["energia"] = t["energia"]
     return out[-MAX_ELEMENTOS:]
 
 
@@ -776,8 +787,9 @@ def bloque_borrar(ctx, bid):
 
 # ---------------------------------------------------------------- tareas propias (las que no están en ninguna nota)
 
-def tarea_nueva(ctx, texto, area=None, minutos=None, due=None, origen=None, voz=False, prioridad=None):
+def tarea_nueva(ctx, texto, area=None, minutos=None, due=None, origen=None, voz=False, prioridad=None, energia=None):
     nombre = _pedir_texto(texto, MAX_TEXTO, "la tarea")
+    en = _pedir_energia(energia)
     pri = _pedir_prioridad(prioridad)
     ar = _pedir_area(area, "personal")
     m = _pedir_minutos(minutos, 25, TAREA_MAX)
@@ -792,6 +804,8 @@ def tarea_nueva(ctx, texto, area=None, minutos=None, due=None, origen=None, voz=
         ahora = ctx.ahora()
         t = {"id": _id_nuevo("u-", {x["id"] for x in d["tareas"]}, ahora), "x": nombre, "p": p, "ar": ar, "min": m, "due": f,
              "hecha": False, "hecha_en": "", "voz": voz, "creada": ahora.date().isoformat(), "prioridad": pri}
+        if en:
+            t["energia"] = en
         d["tareas"].append(t)
         return dict(t)
     return actualizar(ctx, cambiar)
@@ -806,6 +820,40 @@ def tarea_prioridad(ctx, tid, prioridad):
             raise ValueError("Esa tarea no existe.")
         t["prioridad"] = pri
         return dict(t)
+    return actualizar(ctx, cambiar)
+
+
+def tarea_energia(ctx, tid, energia):
+    """Energía que pide una tarea propia: baja, media, alta o "" (sin indicar)."""
+    en = _pedir_energia(energia)
+
+    def cambiar(d):
+        t = next((x for x in d["tareas"] if x["id"] == tid), None) if isinstance(tid, str) else None
+        if t is None:
+            raise ValueError("Esa tarea no existe.")
+        if en:
+            t["energia"] = en
+        else:
+            t.pop("energia", None)
+        return dict(t)
+    return actualizar(ctx, cambiar)
+
+
+def energia_hoy(d, hoy):
+    """La energía que dijiste tener hoy, o "" si aún no la has dicho."""
+    e = d.get("energia_hoy")
+    return e["nivel"] if isinstance(e, dict) and e.get("fecha") == hoy.isoformat() and e.get("nivel") in ENERGIAS else ""
+
+
+def energia_hoy_guardar(ctx, nivel):
+    en = _pedir_energia(nivel)
+
+    def cambiar(d):
+        if en:
+            d["energia_hoy"] = {"fecha": ctx.hoy().isoformat(), "nivel": en}
+        else:
+            d.pop("energia_hoy", None)
+        return en
     return actualizar(ctx, cambiar)
 
 

@@ -121,9 +121,11 @@ def _tareas(e, d, hoy, proyectos):
             col = _columna(due, hoy, domingo)
             filas.append(((ORDEN_COL[col], pri, t["due"], 0, n), {
                 "id": t["id"], "x": t["x"], "p": _origen(t["archivo"], proyectos), "d": _etiqueta(col, due), "col": col,
-                "ar": _area_casilla(t.get("texto"), t["archivo"], proyectos), "min": MINUTOS, "voz": bool(t["voz"]),
+                "ar": _area_casilla(t.get("texto"), t["archivo"], proyectos), "min": t.get("dur") or MINUTOS, "voz": bool(t["voz"]),
                 "due": t["due"], "hecha": bool(t["hecha"]), "archivo": t["archivo"], "linea": t["linea"], "texto": t["texto"],
                 "pri": pri}))
+            if t.get("en"):
+                filas[-1][1]["en"] = t["en"]
         n += 1
     for t in d["tareas"]:
         due = fecha_de(t["due"]) if t["due"] else None
@@ -134,6 +136,8 @@ def _tareas(e, d, hoy, proyectos):
             filas.append(((ORDEN_COL[col], t["prioridad"], t["due"] or "9999", 1, n), {
                 "id": t["id"], "x": t["x"], "p": t["p"], "d": _etiqueta(col, due), "col": col, "ar": t["ar"], "min": t["min"],
                 "voz": t["voz"], "due": t["due"], "hecha": t["hecha"], "propia": True, "pri": t["prioridad"]}))
+            if t.get("energia"):
+                filas[-1][1]["en"] = t["energia"]
         n += 1
     vistos = {}
     for t in e["tareas"]:
@@ -157,15 +161,28 @@ def _tareas(e, d, hoy, proyectos):
 
 def _motivo(t):
     critica = "Es de prioridad 1. " if t.get("pri") == 1 else ""
+    if t.get("min", 25) <= MIN_DESPEJAR and t["col"] != "v":
+        return critica + "Se hace en %d min: despéjala ya." % t["min"]
     if t["col"] == "v":
         return critica + "Está vencida desde el %s. Quitártela ahora libera el resto del día." % t["d"]
     return critica + ("Es para hoy y es lo siguiente de tu plan." if not critica else "Es para hoy.")
 
 
-def _ahora(tareas):
-    """La siguiente acción: antes las de prioridad 1; dentro de cada prioridad, lo vencido (lo más antiguo primero) y luego lo de hoy."""
+NIVEL_ENERGIA = {"baja": 1, "media": 2, "alta": 3}
+MIN_DESPEJAR = 3        # lo que se hace en 3 minutos o menos va antes («despejar»)
+
+
+def _orden_ahora(t, energia):
+    """Clave de «¿Qué hago ahora?»: prioridad 1 → lo que no pide más energía de la que tienes hoy → vencidas → ≤ 3 min → resto."""
+    pide = NIVEL_ENERGIA.get(t.get("en"), 0)
+    return (t.get("pri", 2) != 1, bool(energia) and pide > NIVEL_ENERGIA.get(energia, 3), t["col"] != "v", t.get("min", 25) > MIN_DESPEJAR)
+
+
+def _ahora(tareas, energia=""):
+    """La siguiente acción: antes las de prioridad 1; luego lo que encaja con la energía de hoy; lo vencido (lo más antiguo
+    primero), lo de 3 minutos o menos y luego lo de hoy."""
     pend = [t for t in tareas if not t["hecha"] and not t.get("ro") and t["col"] in ("v", "h")]
-    cola = sorted([t for t in pend if t["col"] == "v"] + [t for t in pend if t["col"] == "h"], key=lambda t: t.get("pri", 2) != 1)
+    cola = sorted([t for t in pend if t["col"] == "v"] + [t for t in pend if t["col"] == "h"], key=lambda t: _orden_ahora(t, energia))
     if not cola:
         return {"tarea": None, "pendientes": 0,
                 "motivo": "Nada pendiente para hoy. Buen momento para avanzar en la factoría o revisar Decidir."}
@@ -413,7 +430,7 @@ def modelo(ctx, forzar=False):
     return {
         "fuente": "demo" if ctx.demo else "real", "hoy": hoy_iso, "generado": ahora.strftime(datos.FMT_MOMENTO),
         "areas": copy.deepcopy(d["areas"]), "habitos": habitos,
-        "tareas": tareas, "hechas_hoy": hechas_hoy, "ahora": _ahora(tareas),
+        "tareas": tareas, "hechas_hoy": hechas_hoy, "ahora": _ahora(tareas, datos.energia_hoy(d, hoy)), "energia_hoy": datos.energia_hoy(d, hoy),
         "decidir": copy.deepcopy(e["decidir"]), "bandeja": copy.deepcopy(e["bandeja"]), "correo": _correo(e, hoy),
         "conocimiento": copy.deepcopy(e["conocimiento"]), "biblia": copy.deepcopy(e["biblia"]),
         "notas": [dict(n) for n in sorted(d["notas"], key=lambda n: n["c"], reverse=True)],
