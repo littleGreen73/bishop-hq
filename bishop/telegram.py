@@ -14,7 +14,7 @@ import urllib.error
 import urllib.request
 from datetime import date, datetime, timedelta
 
-from . import datos, panel
+from . import capsula, datos, panel
 from .config import ENV_TELEGRAM
 
 API = "https://api.telegram.org"
@@ -212,6 +212,7 @@ class Bot:
                 if not self._saltado:
                     self._saltar_pendientes()
                 self._avisar_sesiones()
+                self._avisar_capsula()
                 self._sondear()
                 fallos = 0
             except Exception as e:
@@ -457,6 +458,25 @@ class Bot:
             self._enviadas.add(clave)
             datos.foco_avisado(self._ctx, [clave])
 
+
+    def _avisar_capsula(self):
+        """El día de apertura avisa a los chats autorizados de que la cápsula del tiempo ya se puede leer (sin la carta)."""
+        c = capsula.por_avisar(self._ctx)
+        if c is None:
+            return
+        autorizados = self.autorizados()
+        if not autorizados:
+            return
+        texto = ("Hoy se abre tu cápsula del tiempo, la que escribiste el %s. La tienes en el panel, en Inicio y en Semana."
+                 % date.fromisoformat(c["escrita"]).strftime("%d/%m/%Y"))
+        for chat in sorted(autorizados):
+            try:
+                self._enviar(chat, texto)
+            except ErrorTelegram as e:
+                if e.fatal or e.codigo not in (400, 403):
+                    raise
+                self._decir("Telegram: no he podido avisar de la cápsula del tiempo (el chat no admite mensajes).")
+        capsula.avisada(self._ctx)
 
 def chats_autorizados(ctx):
     """Los números de chat de telegram.chat_ids (enteros, o texto con un entero); lo que no lo sea se ignora."""

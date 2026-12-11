@@ -11,7 +11,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import __version__, compilar, config, conocimiento, datos, decidir, ia, panel, mcp, musica, tareas
+from . import __version__, capsula, compilar, config, conocimiento, datos, decidir, ia, panel, mcp, musica, tareas
 from .config import HOST, PUERTO
 from .estado import diagnostico, estado_cache
 
@@ -210,6 +210,11 @@ def _p_apunte_borrar(ctx, d):
     return _propio(ctx, borrado=datos.nota_borrar(ctx, _campo(d, "id")))
 
 
+def _p_capsula(ctx, d):
+    r = capsula.escribir(ctx, _campo(d, "carta"), d.get("abrir"), _logico(d, "reescribir", False))
+    return _propio(ctx, capsula=r)
+
+
 def _p_ollama(ctx, d):
     return {"text": ia.preguntar_ollama(ctx, _campo(d, "messages"), d.get("model"))}
 
@@ -231,6 +236,7 @@ POSTS = {"/api/tarea": _p_tarea, "/api/decidir": _p_decidir, "/api/compilar": _p
          "/api/compilar/cancelar": _p_cancelar, "/api/nota/guardar": _p_guardar, "/api/raw/descartar": _p_descartar,
          "/api/foco": _p_foco, "/api/habito": _p_habito, "/api/tarea/nueva": _p_tarea_nueva,
          "/api/tarea/propia": _p_tarea_propia, "/api/apunte": _p_apunte, "/api/apunte/borrar": _p_apunte_borrar,
+         "/api/capsula": _p_capsula,
          "/api/ollama": _p_ollama, "/api/music": _p_music, "/api/claude": _p_claude,
          "/api/configuracion": _p_configuracion}
 

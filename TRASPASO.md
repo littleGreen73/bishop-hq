@@ -38,7 +38,7 @@ BISHOP es el centro de mando personal de Luis Miguel: correo, trabajo, tareas, c
 | Áreas | 6 áreas → meta → hábitos con racha, proyectos y tareas; desglose de la puntuación |
 | Conocimiento | Embudo captado → revisado → útil → wiki; notas por revisar; compilar y revisar una a una |
 | Decidir | Cola de validación (`revisar/` y `_para_conocimiento/`; en la demo, también "Traspaso" de lo vencido) |
-| Semana | Revisión semanal (lo cerrado, lo atascado y lo aprendido), puntuación media y mapa diario de 16 semanas: Trabajo, Personal, Tareas, Entrenos y Foco; cada actividad tiene un color estable de la paleta de acentos y la intensidad muestra su cantidad o los minutos de foco |
+| Semana | Revisión semanal (lo cerrado, lo atascado y lo aprendido), puntuación media y mapa diario de 16 semanas: Trabajo, Personal, Tareas, Entrenos y Foco; cada actividad tiene un color estable de la paleta de acentos y la intensidad muestra su cantidad o los minutos de foco. Debajo de «Planificar», la **cápsula del tiempo**: una carta que se sella hasta la fecha elegida (por defecto el 31 de diciembre del año que viene), se guarda en `personal/capsula-AAAA.md` de la bóveda de conocimiento y, ese día, sale en Inicio y en Semana con las metas de entonces y las de ahora; el bot de Telegram avisa |
 | La IA | Con servidor, el estado real de Ollama, Claude, Gmail, Calendar y las bóvedas; sin servidor, además, sesiones de Claude Code, ejecuciones, flujos n8n, servidor MCP y órdenes de Telegram de ejemplo |
 | Prompt | Chat con Auto / Ollama / Claude, contexto, "Guardar en", dock con la Biblia de prompts |
 | Sistema | Fuentes y bóvedas informadas por el modelo; equipos, Syncthing, Tailscale, n8n y métricas se muestran como pendientes hasta que exista una fuente conectada |
