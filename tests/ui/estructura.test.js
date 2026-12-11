@@ -7,7 +7,7 @@ const ORDEN_DOCK = ['inicio', 'tareas', 'correo', 'foco', 'prompt', 'sistema', '
 const ETIQUETA = {
   hoy: 'Hoy', trabajo: 'Trabajo', informacion: 'Información', ia: 'IA', sistema: 'Sistema', ajustes: 'Ajustes', foco: 'Foco', musica: 'Música'
 };
-const VISTAS_ESPERADAS = ['inicio', 'tareas', 'calendario', 'correo', 'proyectos', 'areas', 'conocimiento', 'decidir', 'revision', 'ia', 'prompt', 'foco', 'notas', 'mapa', 'mappy', 'sistema', 'salud', 'terminal', 'configuracion'];
+const VISTAS_ESPERADAS = ['inicio', 'tareas', 'calendario', 'correo', 'proyectos', 'areas', 'conocimiento', 'decidir', 'revision', 'ia', 'prompt', 'foco', 'notas', 'mapa', 'mappy', 'personas', 'sistema', 'salud', 'terminal', 'configuracion'];
 
 const hrefs = lista => lista.map(a => a.attrs.href.slice(1));
 const actuales = a => a.$$('#dock [aria-current="page"]');
@@ -310,7 +310,7 @@ test('las 19 vistas existen y V coincide con la lista de pantallas', () => {
   const a = cargarApp();
   assert.deepEqual(a.eval('Object.keys(V)').sort(), [...VISTAS_ESPERADAS].sort());
   assert.deepEqual(a.eval('VISTAS.map(v=>v[0])').sort(), [...VISTAS_ESPERADAS].sort());
-  assert.deepEqual(a.eval('VISTAS.map(v=>v[0])'), ['inicio', 'tareas', 'calendario', 'correo', 'proyectos', 'areas', 'conocimiento', 'decidir', 'revision', 'ia', 'prompt', 'foco', 'notas', 'mapa', 'mappy', 'sistema', 'salud', 'terminal', 'configuracion']);
+  assert.deepEqual(a.eval('VISTAS.map(v=>v[0])'), ['inicio', 'tareas', 'calendario', 'correo', 'proyectos', 'areas', 'conocimiento', 'decidir', 'revision', 'ia', 'prompt', 'foco', 'notas', 'mapa', 'mappy', 'personas', 'sistema', 'salud', 'terminal', 'configuracion']);
 });
 
 test('Sistema, Salud y Terminal diferencian estados observados de integraciones pendientes', () => {

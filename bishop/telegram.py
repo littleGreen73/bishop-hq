@@ -14,7 +14,7 @@ import urllib.error
 import urllib.request
 from datetime import date, datetime, timedelta
 
-from . import capsula, datos, diario, enrutador, panel, trimestral, vencimientos
+from . import capsula, datos, diario, enrutador, panel, personas, trimestral, vencimientos
 from .config import ENV_TELEGRAM
 
 API = "https://api.telegram.org"
@@ -43,6 +43,8 @@ AYUDA = ("Soy BISHOP. Puedes pedirme:\n"
          "/foco parar · parar la sesión en marcha\n"
          "/uso · cómo van Claude, ChatGPT, Antigravity y Ollama\n"
          "/cierre · cierre del día: cinco preguntas y tu ánimo\n"
+         "/personas · cumpleaños y con quién hace tiempo que no hablas\n"
+         "/contacto Nombre [nota] · apuntar que hoy has hablado con alguien\n"
          "/vence [nombre dd/mm] · lo que vence pronto, o apuntar un vencimiento (p. ej. /vence ITV 15/03)\n"
          "También entiendo «BISHOP, dime status».")
 DURACION_MAL = ("La duración tiene que ser un número entero de minutos, de 1 a %d. Por ejemplo: /foco 25 revisar propuesta."
@@ -110,7 +112,7 @@ def _orden(texto):
         return None
     partes = t[1:].split(None, 1)
     nombre = partes[0].split("@", 1)[0].lower() if partes else ""
-    if nombre not in ("status", "ahora", "foco", "uso", "cierre", "vence"):
+    if nombre not in ("status", "ahora", "foco", "uso", "cierre", "vence", "personas", "contacto"):
         return None
     return nombre, partes[1].strip() if len(partes) > 1 else ""
 
@@ -219,6 +221,7 @@ class Bot:
                 self._avisar_capsula()
                 self._avisar_trimestral()
                 self._avisar_vencimientos()
+                self._avisar_personas()
                 self._preguntar_cierre()
                 self._avisar_agotados()
                 self._sondear()
@@ -390,6 +393,13 @@ class Bot:
             return self._empezar_cierre(chat)
         if nombre == "vence":
             return self._vence(argumentos)
+        if nombre == "personas":
+            return personas.resumen(self._ctx) or "Nada que recordar hoy: ni cumpleaños ni contactos pendientes."
+        if nombre == "contacto":
+            try:
+                return personas.contacto_por_texto(self._ctx, argumentos)
+            except ValueError as e:
+                return str(e)
         return self._foco(chat, argumentos)
 
     def _status(self):
@@ -569,6 +579,23 @@ class Bot:
                     raise
                 self._decir("Telegram: no he podido avisar de los vencimientos (el chat no admite mensajes).")
         vencimientos.avisados(self._ctx, {x["id"] for x in xs})
+
+    def _avisar_personas(self):
+        """Una vez al día, de 9:00 en adelante: cumpleaños de hoy y con quién toca hablar."""
+        if self._ctx.ahora().hour < 9:
+            return
+        texto = personas.por_avisar(self._ctx)
+        autorizados = self.autorizados()
+        if not texto or not autorizados:
+            return
+        for chat in sorted(autorizados):
+            try:
+                self._enviar(chat, texto)
+            except ErrorTelegram as e:
+                if e.fatal or e.codigo not in (400, 403):
+                    raise
+                self._decir("Telegram: no he podido avisar de las personas (el chat no admite mensajes).")
+        personas.avisado(self._ctx)
 
     def _avisar_trimestral(self):
         """Una vez por trimestre, cuando empieza a tocar la revisión de los objetivos anuales."""

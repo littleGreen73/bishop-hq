@@ -446,7 +446,7 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line2);border-
 .bloqfoco{margin-bottom:6px}.dockbq{font-size:12px;white-space:nowrap}
 .cierrec{display:flex;flex-direction:column;gap:6px}.cierrec .fld{padding:6px 10px;font-size:13px}.ansem{display:flex;gap:6px;font-size:15px}
 .nbv #nbar{width:130px}
-.aldia{margin:0 0 14px}.vencc{margin-top:16px}.vlist{list-style:none;margin:8px 0 12px;padding:0}.vlist li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0 7px 10px;border-left:3px solid var(--c);border-bottom:1px solid var(--line)}.vlist li.vwarn b{color:var(--warn)}.vlist li.vbad b{color:var(--bad)}.vform{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end}.vform label{display:flex;flex-direction:column;gap:4px}.aldia-l{margin:6px 0 8px;padding-left:18px}.aldia-l li{margin:2px 0}
+.aldia{margin:0 0 14px}.vencc{margin-top:16px}.pnform{display:flex;gap:8px;align-items:center}.pnform #pnn{width:200px}.perav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.personas{display:grid;grid-template-columns:minmax(220px,1fr) 2fr;gap:16px;align-items:start}.perfi{display:flex;flex-direction:column;gap:12px}.percon{display:flex;gap:8px}.percon input{flex:1}.perform{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.perform label{display:flex;flex-direction:column;gap:4px}.perwide{grid-column:1/-1}.perform textarea.fld{padding:8px 10px;resize:vertical}.perhis{list-style:none;margin:0;padding:0}.perhis li{padding:5px 0;border-bottom:1px solid var(--line)}@media (max-width:820px){.personas{grid-template-columns:1fr}}.vlist{list-style:none;margin:8px 0 12px;padding:0}.vlist li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0 7px 10px;border-left:3px solid var(--c);border-bottom:1px solid var(--line)}.vlist li.vwarn b{color:var(--warn)}.vlist li.vbad b{color:var(--bad)}.vform{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end}.vform label{display:flex;flex-direction:column;gap:4px}.aldia-l{margin:6px 0 8px;padding-left:18px}.aldia-l li{margin:2px 0}
 .ligform{display:flex;flex-direction:column;gap:10px}.ligform label{display:flex;flex-direction:column;gap:4px}.ligrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .cruce{display:flex;flex-direction:column;gap:6px}.crh{display:grid;grid-template-columns:minmax(0,1.2fr) 1fr 1fr;gap:8px;align-items:center}.crb{display:flex;gap:6px;align-items:center}.cb{display:block;height:6px;border-radius:3px}.cb.con{background:var(--ac)}.cb.sin{background:var(--mu2)}
 .trimc{display:flex;flex-direction:column;gap:8px;border-color:var(--ac)}
@@ -1222,17 +1222,18 @@ const ICON = {
   musica:'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
   notas:'M5 4h14v16H5zM9 9h6M9 13h6M9 17h3',
   mappy:'M4 7l8-4 8 4-8 4-8-4zm0 5l8 4 8-4M4 17l8 4 8-4',
+  personas:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 3.5a4 4 0 0 1 0 7.5M22 21v-1a6 6 0 0 0-4-5.6',
   mapa:'M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0zM3.2 5a1.8 1.8 0 1 0 3.6 0 1.8 1.8 0 1 0-3.6 0zM17.2 5a1.8 1.8 0 1 0 3.6 0 1.8 1.8 0 1 0-3.6 0zM10.2 20a1.8 1.8 0 1 0 3.6 0 1.8 1.8 0 1 0-3.6 0zM6.4 6.4l4 4M17.6 6.4l-4 4M12 14v4.2',
   sistema:'M3 4h18v13H3zM8 21h8m-4-4v4',
   salud:'M3 12h4l3-7 4 14 3-7h4',
   terminal:'M4 5l6 6-6 6m8 0h8',
   configuracion:'M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M2 14h4m4-6h4m4 8h4'
 };
-const VISTAS = [['inicio','Inicio'],['tareas','Tareas'],['calendario','Calendario'],['correo','Correo'],['proyectos','Proyectos'],['areas','Áreas'],['conocimiento','Conocimiento'],['decidir','Decidir'],['revision','Semana'],['ia','La IA'],['prompt','Prompt'],['foco','Foco'],['notas','Notas'],['mapa','Mapa'],['mappy','Mappy'],['sistema','Sistema'],['salud','Salud'],['terminal','Terminal'],['configuracion','Configuración']];
+const VISTAS = [['inicio','Inicio'],['tareas','Tareas'],['calendario','Calendario'],['correo','Correo'],['proyectos','Proyectos'],['areas','Áreas'],['conocimiento','Conocimiento'],['decidir','Decidir'],['revision','Semana'],['ia','La IA'],['prompt','Prompt'],['foco','Foco'],['notas','Notas'],['mapa','Mapa'],['mappy','Mappy'],['personas','Personas'],['sistema','Sistema'],['salud','Salud'],['terminal','Terminal'],['configuracion','Configuración']];
 const GRUPOS_DOCK = [
   {id:'hoy', nombre:'Hoy', icono:'M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42 1.42M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', vistas:['inicio','calendario']},
   {id:'trabajo', nombre:'Trabajo', icono:'M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4m-8 2v4', vistas:['tareas','proyectos','areas','decidir','revision']},
-  {id:'informacion', nombre:'Información', icono:'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5', vistas:['correo','notas','mapa','mappy','conocimiento']},
+  {id:'informacion', nombre:'Información', icono:'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5', vistas:['correo','notas','mapa','mappy','personas','conocimiento']},
   {id:'ia', nombre:'IA', icono:'M12 3v3m0 12v3M3 12h3m12 0h3M7 7h10v10H7z', vistas:['prompt','ia']},
   {id:'sistema', nombre:'Sistema', icono:'M3 4h18v13H3zM8 21h8m-4-4v4', vistas:['sistema','salud','terminal']},
   {id:'ajustes', nombre:'Ajustes', icono:ICON.configuracion, vistas:['configuracion']}
@@ -2325,6 +2326,10 @@ async function crearBoveda(){
 const FASES_LIGERO = ['Por empezar','En marcha','Bloqueado','Pausado','Hecho'];
 S.ligBorrar = null;
 S.vencBorrar = null;
+S.persona = null; S.perBorrar = null; S.filtroPR = 'Todas';
+const PER_REL = {cliente:'Cliente',club:'Club',trabajo:'Trabajo',empleo:'Empleo',personal:'Personal'};
+let PER = {lista:[{id:'p1',nombre:'Ana López',relacion:'cliente',cada:30,ultimo:'2026-09-28',cumple:'11-12',notas:'Consultoría de IA para su despacho.',proyecto:'',historial:[{fecha:'2026-09-28',nota:'Llamada de descubrimiento'}],dias:37,toca:true,cumple_en:8},
+  {id:'p2',nombre:'Javi (club de motos)',relacion:'club',cada:60,ultimo:'2026-10-25',cumple:'',notas:'',proyecto:'',historial:[],dias:10,toca:false,cumple_en:null}], toca:1, cumples:[{id:'p1',nombre:'Ana López',en:8}]};   // modelo.personas; esto, solo de ejemplo
 function ligeroHTML(p){
   const st=estancado(p);
   return cabecera('Proyectos / '+esc(p.n), 'sin bóveda') + `<div class="vh"><div class="pback"><button class="btn" data-proy="">← Proyectos</button><div><span class="eb">${esc(areaN(p.ar))} · sin bóveda</span><h1>${esc(p.n)}</h1></div></div><span class="big">${p.w} %</span></div>
@@ -2769,6 +2774,65 @@ V.mappy = () => {
      <span class="muted xs mono">${x.origen==='notas'?'Notas':'Carpeta'}${x.fecha?' · '+esc(diaMes(x.fecha.slice(0,10))):''}${x.imagen?' · foto':''}</span></button>`).join('') || `<span class="muted sm2">${MAPPY.cargando?'Leyendo…':'Vacía'}</span>`}</div></div>
    ${mappyDetalle(sel)}</section>`;
 };
+const perHace = x => x.dias===null ? 'sin contacto apuntado' : x.dias===0 ? 'hablasteis hoy' : `hace ${plural(x.dias,'día')}`;
+const perCumple = c => c.en===0 ? 'hoy' : c.en===1 ? 'mañana' : `en ${c.en} días`;
+V.personas = () => {
+  const cuenta=n=>n==='Todas'?PER.lista.length:PER.lista.filter(x=>PER_REL[x.relacion]===n).length;
+  const filtro=S.filtroPR||'Todas', items=PER.lista.filter(x=>filtro==='Todas'||PER_REL[x.relacion]===filtro);
+  if(!items.some(x=>x.id===S.persona)) S.persona=items.length?items[0].id:null;
+  const sel=items.find(x=>x.id===S.persona);
+  return cabecera('Personas', `${plural(PER.lista.length,'persona')}${PER.toca?` · ${PER.toca} por contactar`:''}`) +
+  `<div class="vh"><div><h1>Personas</h1><div class="sub h1-sub">Para no perder el hilo. Se queda en este equipo: no se lo pasa a ninguna IA.</div></div>
+    <form id="pnform" class="pnform" autocomplete="off"><label class="vhid" for="pnn">Nombre</label><input id="pnn" class="fld" maxlength="80" placeholder="Persona nueva…"><label class="vhid" for="pnr">Relación</label><select id="pnr" class="fld">${Object.keys(PER_REL).map(k=>`<option value="${k}">${PER_REL[k]}</option>`).join('')}</select><button class="btn" type="submit">Añadir</button></form></div>
+   ${PER.cumples.length||PER.toca?`<div class="card perav">${PER.cumples.map(c=>`<span class="tag${c.en===0?' warn':''}">🎂 ${esc(c.nombre)} · ${perCumple(c)}</span>`).join(' ')}${PER.toca?` <span class="muted sm">Hace tiempo que no hablas con: ${PER.lista.filter(x=>x.toca).map(x=>`<button class="btn sm" data-per="${esc(x.id)}">${esc(x.nombre)}</button>`).join(' ')}</span>`:''}</div>`:''}
+   <div class="nbar">${pills(['Todas',...Object.values(PER_REL)].map(n=>[n,cuenta(n)]),filtro,'PR')}</div>
+   <section class="personas grow"><div class="card sc"><div class="mlist" role="list" aria-label="Personas">${items.map(x=>`<button class="mpi" role="listitem" data-per="${esc(x.id)}" aria-pressed="${x.id===S.persona}">
+     <span class="mrow"><b>${esc(x.nombre)}</b>${x.toca?'<span class="tag warn">toca</span>':`<span class="tag">${esc(PER_REL[x.relacion])}</span>`}</span>
+     <span class="muted xs">${esc(perHace(x))}${x.cumple_en!==null&&x.cumple_en<=14?` · cumple ${perCumple({en:x.cumple_en})}`:''}</span></button>`).join('') || '<span class="muted sm2">Nadie todavía. Añade a alguien arriba.</span>'}</div></div>
+   ${sel?perFicha(sel):'<div class="card muted">Elige a alguien de la lista.</div>'}</section>`;
+};
+function perFicha(x){
+  const proys=PROY.map(p=>p.n);
+  return `<div class="card perfi"><h2>${esc(x.nombre)} <span class="muted sm">${esc(perHace(x))}${x.cada?` · cada ${x.cada} días`:' · sin aviso'}</span></h2>
+   <div class="percon"><label class="vhid" for="pcn">Nota del contacto</label><input id="pcn" class="fld" maxlength="200" placeholder="De qué hablasteis (opcional)"><button class="btn pri" data-act="per-contacto">Registrar contacto</button></div>
+   <form class="perform" data-perform="${esc(x.id)}" autocomplete="off">
+    <label>Nombre<input id="pfn" class="fld" maxlength="80" value="${esc(x.nombre)}"></label>
+    <label>Relación<select id="pfr" class="fld">${Object.keys(PER_REL).map(k=>`<option value="${k}"${k===x.relacion?' selected':''}>${PER_REL[k]}</option>`).join('')}</select></label>
+    <label>Hablar cada (días; 0 = sin aviso)<input id="pfc" class="fld" type="number" min="0" max="365" value="${x.cada}"></label>
+    <label>Cumpleaños (mm-dd)<input id="pfb" class="fld" maxlength="5" placeholder="03-15" value="${esc(x.cumple)}"></label>
+    <label>Proyecto<input id="pfp" class="fld" maxlength="80" list="pfpl" value="${esc(x.proyecto)}"><datalist id="pfpl">${proys.map(n=>`<option value="${esc(n)}">`).join('')}</datalist></label>
+    <label class="perwide">Notas<textarea id="pfo" class="fld" maxlength="1000" rows="3">${esc(x.notas)}</textarea></label>
+    <div class="crow perwide"><button class="btn pri" type="submit">Guardar</button><button class="btn" type="button" data-act="per-borrar">${S.perBorrar===x.id?'¿Seguro? Pulsa otra vez':'Borrar'}</button></div></form>
+   <h3 class="eb">Historial</h3><ul class="perhis">${x.historial.map(h=>`<li><span class="mono muted sm">${esc(diaMes(h.fecha))}</span> ${esc(h.nota||'Contacto')}</li>`).join('')||'<li class="muted sm">Aún no hay contactos apuntados.</li>'}</ul></div>`
+}
+async function nuevaPersona(){
+  const i=$('#pnn'), nombre=i?i.value.trim():'';
+  if(!nombre){ toast('Escribe el nombre'); if(i) i.focus(); return }
+  const r=await escribir('/api/persona/nueva',{nombre, relacion:($('#pnr')||{}).value||'personal'});
+  if(r&&r.ok){ const c=$('#pnn'); if(c) c.value=''; S.filtroPR='Todas'; S.persona=txt(r.j.persona&&r.j.persona.id)||null; toast(`${nombre}, añadida`); render() }
+}
+async function guardarPersona(id){
+  const v=k=>(($('#'+k)||{}).value||'');
+  const cada=Math.round(+v('pfc'));
+  if(!(cada>=0&&cada<=365)){ toast('«Hablar cada» va de 0 a 365 días'); return }
+  const cumple=v('pfb').trim();
+  if(cumple&&!/^\d{2}-\d{2}$/.test(cumple)){ toast('El cumpleaños, como mm-dd (03-15)'); return }
+  const r=await escribir('/api/persona/editar',{id, nombre:v('pfn').trim(), relacion:v('pfr'), cada, cumple, proyecto:v('pfp').trim(), notas:v('pfo').trim()});
+  if(r&&r.ok){ toast('Guardado'); render() }
+}
+async function accionPersona(act){
+  const x=PER.lista.find(y=>y.id===S.persona); if(!x) return;
+  if(act==='per-contacto'){
+    const n=$('#pcn'), nota=n?n.value.trim():'';
+    const r=await escribir('/api/persona/contacto', nota?{id:x.id, nota}:{id:x.id});
+    if(r&&r.ok) toast(`Apuntado: hoy has hablado con ${x.nombre}`);
+  } else if(act==='per-borrar'){
+    if(S.perBorrar!==x.id){ S.perBorrar=x.id; render(); return }
+    S.perBorrar=null;
+    const r=await escribir('/api/persona/borrar',{id:x.id}); if(r&&r.ok){ S.persona=null; toast(`${x.nombre}, borrada`) }
+  }
+  render();
+}
 V.notas = () => {
   const dest=S.nAr&&AREAS[S.nAr]?S.nAr:areaCaptura(), hoy=D.notas.filter(n=>n.c.slice(0,10)===HOY).length;
   const cuenta=n=>n==='Todas'?D.notas.length:D.notas.filter(x=>areaN(x.ar)===n).length;
@@ -3089,6 +3153,11 @@ function aplicarModelo(m, forzar, t){
   TRIM = {toca:tr.toca===true, trimestre:txt(tr.trimestre), proxima:txt(tr.proxima), hasta:txt(tr.hasta), hecha:txt(tr.hecha), nota:txt(tr.nota), equilibrio:typeof tr.equilibrio==='number'?tr.equilibrio:null,
     objetivos:lista(tr.objetivos).filter(o=>o&&typeof o==='object').map(o=>({ar:AREAS[o.ar]?o.ar:'personal', texto:txt(o.texto), actual:num(o.actual), meta:num(o.meta), unidad:txt(o.unidad), pc:Math.max(0,Math.min(100,Math.round(num(o.pc))))})),
     ultima:tr.ultima&&typeof tr.ultima==='object'?{trimestre:txt(tr.ultima.trimestre), fecha:txt(tr.ultima.fecha)}:null};
+  const pe=m.personas&&typeof m.personas==='object'?m.personas:{}, nul=v=>typeof v==='number'?Math.round(v):null;
+  PER = {lista:lista(pe.lista).filter(x=>x&&typeof x==='object'&&txt(x.id)&&txt(x.nombre)).map(x=>({id:txt(x.id), nombre:txt(x.nombre), relacion:PER_REL[x.relacion]?x.relacion:'personal',
+    cada:Math.round(num(x.cada)), ultimo:txt(x.ultimo), cumple:txt(x.cumple), notas:txt(x.notas), proyecto:txt(x.proyecto),
+    historial:lista(x.historial).filter(h=>h&&typeof h==='object').map(h=>({fecha:txt(h.fecha), nota:txt(h.nota)})), dias:nul(x.dias), toca:x.toca===true, cumple_en:nul(x.cumple_en)})),
+    toca:Math.round(num(pe.toca)), cumples:lista(pe.cumples).filter(c=>c&&typeof c==='object').map(c=>({id:txt(c.id), nombre:txt(c.nombre), en:Math.round(num(c.en))}))};
   const vc=m.vencimientos&&typeof m.vencimientos==='object'?m.vencimientos:{};
   VENC = {lista:lista(vc.lista).filter(x=>x&&typeof x==='object'&&/^\d{4}-\d{2}-\d{2}$/.test(x.fecha)).map(x=>({id:txt(x.id), nombre:txt(x.nombre), categoria:VENC_CAT[x.categoria]?x.categoria:'otro',
     fecha:x.fecha, repeticion:VENC_REP[x.repeticion]?x.repeticion:'ninguna', aviso:Math.round(num(x.aviso)), importe:typeof x.importe==='number'?x.importe:null,
@@ -3398,6 +3467,8 @@ document.addEventListener('click',e=>{
   else if(d.act==='capsula-sellar') sellarCapsula();
   else if(d.act==='crear-boveda') crearBoveda();
   else if(d.act==='crear-ligero') crearLigero();
+  else if(d.act==='per-contacto'||d.act==='per-borrar') accionPersona(d.act);
+  else if(d.per!==undefined){ S.persona=d.per; S.perBorrar=null; if(ACTUAL!=='personas') ir('personas'); else render() }
   else if(d.act==='venc-borrar'||d.act==='venc-renovar'||d.act==='venc-tarea') accionVenc(d.act, d.vid);
   else if(d.act==='poner-al-dia') ponerAlDia();
   else if(d.act==='aldia-decidir') ir('decidir');
@@ -3458,7 +3529,7 @@ document.addEventListener('input',e=>{
   }
 });
 function enviarPrompt(){ const p=$('#p'), t=p?p.value.trim():''; if(t){ p.value=''; preguntar(t) } }
-document.addEventListener('submit',e=>{ e.preventDefault(); if(e.target&&e.target.id==='ntform') enviarTarea(); else if(e.target&&e.target.id==='acform') agregarAcento(); else if(e.target&&e.target.id==='config-form') guardarConfigEditor(); else if(e.target&&e.target.id==='nhform') nuevoHabito(); else if(e.target&&e.target.id==='vform') nuevoVenc(); else if(e.target&&e.target.dataset&&e.target.dataset.ligform) guardarLigero(e.target.dataset.ligform); else if(e.target&&e.target.dataset&&e.target.dataset.objform) guardarObjetivos(e.target.dataset.objform); else enviarPrompt() });
+document.addEventListener('submit',e=>{ e.preventDefault(); if(e.target&&e.target.id==='ntform') enviarTarea(); else if(e.target&&e.target.id==='acform') agregarAcento(); else if(e.target&&e.target.id==='config-form') guardarConfigEditor(); else if(e.target&&e.target.id==='nhform') nuevoHabito(); else if(e.target&&e.target.id==='vform') nuevoVenc(); else if(e.target&&e.target.id==='pnform') nuevaPersona(); else if(e.target&&e.target.dataset&&e.target.dataset.perform) guardarPersona(e.target.dataset.perform); else if(e.target&&e.target.dataset&&e.target.dataset.ligform) guardarLigero(e.target.dataset.ligform); else if(e.target&&e.target.dataset&&e.target.dataset.objform) guardarObjetivos(e.target.dataset.objform); else enviarPrompt() });
 document.addEventListener('keydown',e=>{
   const el=e.target, tecla=e.key;
   if(tecla==='Escape'&&LECTOR.abierto){ e.preventDefault(); cerrarLector(); return }

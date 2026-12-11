@@ -11,7 +11,7 @@ const INDEX = leerIndex();
 const { script: SCRIPT } = partirIndex(INDEX);
 const CSS = [...INDEX.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1]).join('\n');
 
-const VISTAS = ['inicio', 'tareas', 'calendario', 'correo', 'proyectos', 'areas', 'conocimiento', 'decidir', 'revision', 'ia', 'prompt', 'foco', 'notas', 'mapa', 'mappy', 'sistema', 'salud', 'terminal', 'configuracion'];
+const VISTAS = ['inicio', 'tareas', 'calendario', 'correo', 'proyectos', 'areas', 'conocimiento', 'decidir', 'revision', 'ia', 'prompt', 'foco', 'notas', 'mapa', 'mappy', 'personas', 'sistema', 'salud', 'terminal', 'configuracion'];
 
 const linea = idx => INDEX.slice(0, idx).split('\n').length;
 const hexAHsl = hex => {

@@ -6,7 +6,7 @@ import copy
 import re
 from datetime import date, timedelta
 
-from . import capsula, datos, diario, enrutador, ligeros, registro, trimestral, vencimientos
+from . import capsula, datos, diario, enrutador, ligeros, registro, personas, trimestral, vencimientos
 from .estado import estado_cache
 from .md import fecha_de
 from .tareas import RE_SELLO
@@ -454,5 +454,5 @@ def modelo(ctx, forzar=False):
                  "activo": activo,
                  "min_hoy": min_hoy, "sesiones_hoy": sesiones_hoy},
         "puntuacion": {"total": sum(partes), "tareas": partes[0], "foco": partes[1], "hab": partes[2], "ent": partes[3]},
-        "semana": _semana(e, d, hoy, mias), "capsula": capsula.ver(ctx, d), "foco_semana": datos.foco_semana(d, hoy), "equilibrio": datos.equilibrio(d, hoy), "bloques": datos.bloques(d, ahora), "trimestral": trimestral.ver(d, hoy), "vencimientos": vencimientos.ver(d, hoy), "diario": diario.ver(ctx, d), "stats": _stats(e, ctx, proyectos, hoy),
+        "semana": _semana(e, d, hoy, mias), "capsula": capsula.ver(ctx, d), "foco_semana": datos.foco_semana(d, hoy), "equilibrio": datos.equilibrio(d, hoy), "bloques": datos.bloques(d, ahora), "trimestral": trimestral.ver(d, hoy), "vencimientos": vencimientos.ver(d, hoy), "personas": personas.ver(d, hoy), "diario": diario.ver(ctx, d), "stats": _stats(e, ctx, proyectos, hoy),
         "fuentes": dict(e["fuentes"], bovedas=list(e["fuentes"]["bovedas"])), "motores": _motores(ctx, e)}
