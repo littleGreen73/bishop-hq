@@ -18,6 +18,7 @@ def analizar(argv=None):
     modo.add_argument("--resumen", action="store_true", help="imprime el resumen corto del día")
     modo.add_argument("--diagnostico", action="store_true", help="comprueba rutas, bóvedas, motores y fuentes")
     modo.add_argument("--probar", action="store_true", help="con --diagnostico, hace una pregunta real a Claude")
+    modo.add_argument("--chats", action="store_true", help="recoge las sesiones de Claude Code terminadas y las destila en las bóvedas")
     modo.add_argument("--json", action="store_true", help="imprime el estado completo en JSON")
     modo.add_argument("--demo", action="store_true", help="usa datos de ejemplo en una carpeta temporal (sin --raiz ni --datos)")
     srv = p.add_argument_group("servidor")
@@ -56,6 +57,21 @@ def _diagnostico(ctx, probar):
     return 0
 
 
+def _chats(ctx):
+    """Pasada del recolector (para una tarea programada: launchd en macOS, Programador de tareas en Windows)."""
+    from . import chats
+    try:
+        proyectos = [{"repo": p.get("repo"), "b": p.get("b")} for p in estado(ctx)["proyectos"]]
+        r = chats.recoger(ctx, 20, proyectos)
+    except ValueError as e:
+        print(e, file=sys.stderr)
+        return 2
+    for x in r["recogidas"]:
+        print("%s · %s → %s%s" % (x["fecha"], x["titulo"], x["nota"], "" if x["destilado"] else " (sin destilar)"))
+    print("Recogidas: %d. Quedan: %d." % (len(r["recogidas"]), r["quedan"]))
+    return 0
+
+
 def ejecutar(ctx, a):
     if a.estatico:
         e = estado(ctx)
@@ -67,6 +83,8 @@ def ejecutar(ctx, a):
         return 0
     if a.diagnostico:
         return _diagnostico(ctx, a.probar)
+    if a.chats:
+        return _chats(ctx)
     if a.json:
         print(json.dumps(estado(ctx), ensure_ascii=False, indent=1))
         return 0

@@ -44,6 +44,7 @@ La guía completa, con Gmail, Calendar, Claude, Syncthing y el arranque automát
 | `--diagnostico` | Comprueba rutas, bóvedas, motores, fuentes y Telegram |
 | `--probar` | Con `--diagnostico`, hace una pregunta real a Claude |
 | `--resumen` | Imprime el resumen corto del día (proyectos, tareas, Decidir y conocimiento) |
+| `--chats` | Recoge las sesiones de Claude Code terminadas y las destila (con Ollama, en local) en notas de la bóveda de cada proyecto; para una tarea programada |
 | `--json` | Imprime el estado completo en JSON |
 | `--estatico` | Escribe `estado.js` para abrir `bishop-legado.html` sin servidor (solo lectura) |
 | `--puerto N` | Usa otro puerto (por defecto el 8770; el 8765 lo usa `dashboard.py`) |

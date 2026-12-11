@@ -32,6 +32,7 @@ CONF_DEF = {
     "compilar": {"segundos": 1800},
     "telegram": {"activo": False, "chat_ids": []},
     "mappy": {"activo": True, "carpeta": "", "notas_apple": True, "bandeja_apple": "Bandeja", "procesadas_apple": "Procesadas"},
+    "chats": {"activo": True, "claude": "", "minutos": 15},
 }
 
 
@@ -82,6 +83,7 @@ _CAMPOS_EDITOR = {
     "compilar": {"segundos": int},
     "telegram": {"activo": bool, "chat_ids": list},
     "mappy": {"activo": bool, "carpeta": str, "notas_apple": bool, "bandeja_apple": str, "procesadas_apple": str},
+    "chats": {"activo": bool, "claude": str, "minutos": int},
 }
 _LIMITES_EDITOR = {
     "puerto": (1, 65535),
@@ -93,6 +95,7 @@ _LIMITES_EDITOR = {
     "gmail.max": (1, 100),
     "calendario.dias": (1, 366),
     "compilar.segundos": (1, 86400),
+    "chats.minutos": (0, 1440),
 }
 
 

@@ -1,5 +1,5 @@
 'use strict';
-/* Contexto de IA por bóveda: Proyectos lo prepara, Prompt elige la bóveda y la manda al enrutador, y se crea una bóveda nueva. */
+/* Contexto de IA por bóveda (Proyectos y Prompt) y recolector de chats (Conocimiento). */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { abrir, abrirSinServidor, toast, texto, sinErrores } = require('./servidor_ayuda.js');
@@ -57,4 +57,17 @@ test('sin servidor no hay selector de bóveda ni formulario de crear', async () 
   a.ir('proyectos');
   assert.equal(a.$('#nbv'), null);
   assert.deepEqual(a.llamadasFetch, []);
+});
+
+test('Conocimiento recoge los chats de Claude Code', async () => {
+  const a = await abrir();
+  a.ir('conocimiento');
+  await a.asentar();
+  assert.match(a.$('[data-act="recoger-chats"]').textContent, /Recoger chats \(2\)/);
+  a.click('[data-act="recoger-chats"]');
+  await a.asentar();
+  assert.equal(a.servidor.de('/api/chats/recoger', 'POST').length, 1);
+  assert.match(toast(a), /2 chats en sus bóvedas.*Decidir/);
+  assert.equal(a.$('[data-act="recoger-chats"]').attrs.disabled !== undefined, true);
+  assert.deepEqual(sinErrores(a), []);
 });
