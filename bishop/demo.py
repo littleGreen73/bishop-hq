@@ -109,5 +109,6 @@ def contexto(destino, hoy=None, origen=None, aqui=None):
         "gmail": {"activo": True, "archivo": str(d / "fuentes" / "gmail.json")},
         "calendario": {"activo": True, "ics": (d / "fuentes" / "calendario.ics").as_uri(), "dias": 45},
         "telegram": {"activo": False},
+        "mappy": {"activo": True, "carpeta": str(d / "fuentes" / "mappy"), "notas_apple": False},     # nunca las Notas de verdad
     }
     return Contexto(d / "bovedas", d / "datos", conf=conf, aqui=aqui, hoy=hoy, demo=True)

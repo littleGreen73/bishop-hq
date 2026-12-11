@@ -444,6 +444,17 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line2);border-
 .fld{width:100%;min-height:36px;padding:0 10px;border:1px solid var(--line2);border-radius:10px;background:var(--card2)}
 .nbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .nbar .fld{width:260px;background:var(--card)}
+.mappy{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px}
+.mappy .mlist{display:flex;flex-direction:column;gap:6px;padding:4px}
+.mpi{display:flex;flex-direction:column;gap:3px;text-align:left;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card2);width:100%}
+.mpi[aria-pressed="true"]{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,var(--card2))}
+.mpi .mrow{gap:8px}.mpi b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mpd{display:flex;flex-direction:column;gap:12px;padding:14px 16px}
+.mpd pre{white-space:pre-wrap;word-break:break-word;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font:13px/1.45 var(--sans,inherit);max-height:220px;overflow:auto}
+.mpf{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px}
+.mpf label{display:flex;flex-direction:column;gap:5px}
+.mpa{display:flex;gap:8px;flex-wrap:wrap}
+.mpfu{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 /* formulario «Nueva tarea» (Tareas): una línea que pasa a dos si no cabe */
 .ntform{display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex:1 1 460px;justify-content:flex-end}
 .ntform .fld{width:auto;min-width:0}
@@ -1164,17 +1175,18 @@ const ICON = {
   foco:'M12 8v4l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
   musica:'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
   notas:'M5 4h14v16H5zM9 9h6M9 13h6M9 17h3',
+  mappy:'M4 7l8-4 8 4-8 4-8-4zm0 5l8 4 8-4M4 17l8 4 8-4',
   mapa:'M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0zM3.2 5a1.8 1.8 0 1 0 3.6 0 1.8 1.8 0 1 0-3.6 0zM17.2 5a1.8 1.8 0 1 0 3.6 0 1.8 1.8 0 1 0-3.6 0zM10.2 20a1.8 1.8 0 1 0 3.6 0 1.8 1.8 0 1 0-3.6 0zM6.4 6.4l4 4M17.6 6.4l-4 4M12 14v4.2',
   sistema:'M3 4h18v13H3zM8 21h8m-4-4v4',
   salud:'M3 12h4l3-7 4 14 3-7h4',
   terminal:'M4 5l6 6-6 6m8 0h8',
   configuracion:'M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M2 14h4m4-6h4m4 8h4'
 };
-const VISTAS = [['inicio','Inicio'],['tareas','Tareas'],['calendario','Calendario'],['correo','Correo'],['proyectos','Proyectos'],['areas','Áreas'],['conocimiento','Conocimiento'],['decidir','Decidir'],['revision','Semana'],['ia','La IA'],['prompt','Prompt'],['foco','Foco'],['notas','Notas'],['mapa','Mapa'],['sistema','Sistema'],['salud','Salud'],['terminal','Terminal'],['configuracion','Configuración']];
+const VISTAS = [['inicio','Inicio'],['tareas','Tareas'],['calendario','Calendario'],['correo','Correo'],['proyectos','Proyectos'],['areas','Áreas'],['conocimiento','Conocimiento'],['decidir','Decidir'],['revision','Semana'],['ia','La IA'],['prompt','Prompt'],['foco','Foco'],['notas','Notas'],['mapa','Mapa'],['mappy','Mappy'],['sistema','Sistema'],['salud','Salud'],['terminal','Terminal'],['configuracion','Configuración']];
 const GRUPOS_DOCK = [
   {id:'hoy', nombre:'Hoy', icono:'M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42 1.42M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', vistas:['inicio','calendario']},
   {id:'trabajo', nombre:'Trabajo', icono:'M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4m-8 2v4', vistas:['tareas','proyectos','areas','decidir','revision']},
-  {id:'informacion', nombre:'Información', icono:'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5', vistas:['correo','notas','mapa','conocimiento']},
+  {id:'informacion', nombre:'Información', icono:'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5', vistas:['correo','notas','mapa','mappy','conocimiento']},
   {id:'ia', nombre:'IA', icono:'M12 3v3m0 12v3M3 12h3m12 0h3M7 7h10v10H7z', vistas:['prompt','ia']},
   {id:'sistema', nombre:'Sistema', icono:'M3 4h18v13H3zM8 21h8m-4-4v4', vistas:['sistema','salud','terminal']},
   {id:'ajustes', nombre:'Ajustes', icono:ICON.configuracion, vistas:['configuracion']}
@@ -1200,11 +1212,12 @@ function badge(v){
   if(v==='correo') return sinServidor() ? D.correo.filter(c=>c.m==='r').length : CORREO.no_leidos;
   if(v==='ia') return sinServidor() ? SES.length : 0;      // las sesiones de Claude Code de la demo no existen con servidor
   if(v==='proyectos') return PROY.filter(estancado).length;
+  if(v==='mappy') return sinServidor() ? 0 : MAPPY.pendientes;
   return 0 }
 function badgeGrupo(g){
   if(g==='hoy') return badge('tareas');
   if(g==='trabajo') return badge('decidir')+badge('proyectos');
-  if(g==='informacion') return badge('correo')+badge('conocimiento');
+  if(g==='informacion') return badge('correo')+badge('conocimiento')+badge('mappy');
   if(g==='ia') return badge('ia');
   return 0;
 }
@@ -2189,6 +2202,91 @@ function listaNotas(){
   return [...new Set(ver.map(n=>n.c.slice(0,10)))].map(k=>`<h2 class="ndia">${k===HOY?'Hoy · ':''}${esc(fechaLarga(k))}</h2>`+
     ver.filter(n=>n.c.slice(0,10)===k).map(n=>`<article class="nota${S.nota===n.id?' hl':''}" data-nid="${esc(n.id)}" tabindex="-1"><i class="dot" style="background:${colorArea(n.ar)}" aria-hidden="true"></i><time datetime="${esc(n.c)}">${esc(n.c.slice(11,16))}</time><div class="nt">${esc(n.t)}<span class="nar">${esc(areaN(n.ar))}</span></div><div class="na"><button class="btn sm" data-nmapa="${esc(n.id)}">Ver en el mapa</button><button class="btn sm" data-nborrar="${esc(n.id)}" aria-label="Borrar la nota: ${esc(recortar(n.t,60))}">Borrar</button></div></article>`).join('')).join('');
 }
+/* ====== Mappy: bandeja de notas capturadas fuera de BISHOP ====== */
+const MAPPY = {cargado:false, cargando:false, proponiendo:false, error:'', activo:true, fuentes:[], items:[], pendientes:0, sin_propuesta:0, pedido:false};
+const MAPPY_EJEMPLO = [
+  {id:'f:llamar-fisio.txt', origen:'carpeta', t:'Llamar al fisio para cambiar la cita', texto:'Llamar al fisio para cambiar la cita', fecha:'', imagen:false,
+   propuesta:{accion:'tarea', area:'salud', titulo:'Llamar al fisio para cambiar la cita', fecha:'', confianza:82, motivo:'Hay algo que hacer', origen:'ollama'}},
+  {id:'a:ejemplo-2', origen:'notas', t:'Artículo sobre agentes con memoria', texto:'Leído en un boletín: la memoria por proyecto mejora a los agentes.\n\nIdea: probar el patrón en Bishop.', fecha:'', imagen:false,
+   propuesta:{accion:'obsidian', area:'estudio', titulo:'Agentes con memoria', fecha:'', confianza:74, motivo:'Es una referencia para guardar', origen:'ollama'}},
+  {id:'f:idea-charla.txt', origen:'carpeta', t:'Charla sobre Ollama en local', texto:'Charla: cómo usar Ollama en local para clasificar notas', fecha:'', imagen:false,
+   propuesta:{accion:'apunte', area:'estudio', titulo:'Charla sobre Ollama en local', fecha:'', confianza:61, motivo:'Es una idea corta', origen:'ollama'}}
+];
+const MAPPY_ACCIONES = [['tarea','Tarea'],['apunte','Apunte'],['obsidian','A Obsidian'],['archivar','Archivar']];
+const mappyItems = () => sinServidor() ? MAPPY_EJEMPLO : MAPPY.items;
+function mappyNormal(j){
+  const prop = p => p&&typeof p==='object' ? {accion:MAPPY_ACCIONES.some(a=>a[0]===p.accion)?p.accion:'apunte', area:AREAS[p.area]?p.area:'personal', titulo:txt(p.titulo),
+    fecha:/^\d{4}-\d{2}-\d{2}$/.test(txt(p.fecha))?p.fecha:'', confianza:Math.max(0,Math.min(100,num(p.confianza))), motivo:txt(p.motivo), origen:txt(p.origen)} : null;
+  MAPPY.activo = j.activo!==false;
+  MAPPY.fuentes = lista(j.fuentes).filter(f=>f&&typeof f==='object').map(f=>({id:txt(f.id), n:txt(f.n), ok:!!f.ok, motivo:txt(f.motivo)}));
+  MAPPY.items = lista(j.items).filter(x=>x&&typeof x==='object'&&txt(x.id)).map(x=>({id:txt(x.id), origen:txt(x.origen), t:txt(x.t)||'Nota sin título', texto:txt(x.texto), fecha:txt(x.fecha), imagen:!!x.imagen, propuesta:prop(x.propuesta)}));
+  MAPPY.pendientes = MAPPY.items.length; MAPPY.sin_propuesta = MAPPY.items.filter(x=>!x.propuesta).length;
+  MAPPY.cargado = true; MAPPY.error = '';
+  if(!MAPPY.items.some(x=>x.id===S.mappySel)) S.mappySel = MAPPY.items.length ? MAPPY.items[0].id : null;
+}
+async function cargarMappy(){
+  if(sinServidor()||MAPPY.cargando) return;
+  MAPPY.cargando=true; if(ACTUAL==='mappy') render();
+  const r=await peticion('GET','/api/mappy');
+  MAPPY.cargando=false;
+  if(r.ok&&r.j) mappyNormal(r.j); else MAPPY.error=r.error||'No se pudo leer la bandeja de Mappy.';
+  if(ACTUAL==='mappy') render();
+  if(r.ok&&MAPPY.sin_propuesta&&!MAPPY.pedido){ MAPPY.pedido=true; proponerMappy() }      // una vez por visita: Ollama tarda unos segundos por nota
+}
+async function proponerMappy(id){
+  if(sinServidor()){ avisoEjemplo(); return }
+  if(MAPPY.proponiendo) return;
+  MAPPY.proponiendo=true; if(ACTUAL==='mappy') render();
+  const r=await peticion('POST','/api/mappy/proponer', id?{id}:{}, 180000);
+  MAPPY.proponiendo=false;
+  if(r.ok&&r.j) mappyNormal(r.j); else toast(r.error);
+  if(ACTUAL==='mappy') render();
+}
+async function resolverMappy(accion){
+  const it=mappyItems().find(x=>x.id===S.mappySel); if(!it) return;
+  const t=$('#mpt'), a=$('#mpa'), f=$('#mpf');
+  const cuerpo={id:it.id, accion, titulo:t?t.value.trim():'', area:a?a.value:'', fecha:f?f.value:''};
+  if(accion==='tarea'&&!cuerpo.titulo){ toast('La tarea necesita un título'); if(t) t.focus(); return }
+  const r=await escribir('/api/mappy/resolver', cuerpo, j=>{ if(j&&j.mappy) mappyNormal(j.mappy) });
+  if(r&&r.ok){ toast(txt(r.j&&r.j.resultado)||'Hecho'); render() }
+}
+function mappyFuentes(){
+  if(sinServidor()) return '<span class="tag">Datos de ejemplo</span>';
+  if(!MAPPY.fuentes.length) return '<span class="muted sm2">Sin fuentes: elige una carpeta en Configuración → Aplicación → Mappy.</span>';
+  return MAPPY.fuentes.map(f=>`<span class="tag ${f.ok?'ok':'warn'}" title="${esc(f.motivo)}">${esc(f.n)}${f.ok?'':' · '+esc(f.motivo)}</span>`).join('');
+}
+function mappyDetalle(it){
+  if(!it) return `<div class="card mpd grow"><span class="muted">${MAPPY.cargando?'Leyendo la bandeja…':'La bandeja está vacía. Lo que guardes en la carpeta de Mappy o en Notas · Bandeja aparecerá aquí.'}</span></div>`;
+  const p=it.propuesta, rec=p?p.accion:'', titulo=p&&p.titulo||it.t, area=p?p.area:'personal';
+  const motivo = p ? `<div class="mpfu"><span class="tag ok">Propuesta: ${esc((MAPPY_ACCIONES.find(a=>a[0]===p.accion)||['',''])[1])}</span><span class="tag">${p.confianza} % de confianza</span><span class="muted sm2">${esc(p.motivo)}${p.origen==='reglas'?' · sin Ollama, por reglas':''}</span></div>`
+    : `<div class="mpfu"><span class="muted sm2">${MAPPY.proponiendo?'Pensando una propuesta…':'Sin propuesta todavía.'}</span>${MAPPY.proponiendo?'':`<button class="btn sm" data-mappy="proponer1">Proponer</button>`}</div>`;
+  return `<div class="card mpd grow sc" aria-label="Nota seleccionada"><div class="mrow"><h2>${esc(it.t)}</h2><span class="mono muted xs">${it.origen==='notas'?'Notas de Apple':'Carpeta'}${it.fecha?' · '+esc(diaMes(it.fecha.slice(0,10))):''}</span></div>
+   ${it.texto?`<pre>${esc(it.texto)}</pre>`:`<span class="muted sm2">${it.imagen?'Es una foto: todavía no se lee. Puedes archivarla o guardarla en Obsidian tal cual.':'Nota vacía.'}</span>`}
+   ${motivo}
+   <div class="mpf"><label><span class="eb">Título</span><input id="mpt" class="fld" maxlength="200" value="${esc(titulo)}"></label>
+    <label><span class="eb">Área</span><select id="mpa" class="fld">${AV.map(a=>`<option value="${esc(a.id)}"${a.id===area?' selected':''}>${esc(a.n)}</option>`).join('')}</select></label>
+    <label><span class="eb">Fecha</span><input id="mpf" class="fld" type="date" value="${esc(p?p.fecha:'')}"></label></div>
+   <div class="mpa">${MAPPY_ACCIONES.map(([k,n])=>`<button class="btn${k===rec?' pri':''}" data-mappy-accion="${k}">${n}</button>`).join('')}</div>
+   <span class="muted sm2">Nada se aplica hasta que eliges. Lo resuelto pasa a Procesadas.</span></div>`;
+}
+V.mappy = () => {
+  const real=!sinServidor();
+  if(real&&!MAPPY.cargado&&!MAPPY.cargando&&!MAPPY.error) setTimeout(cargarMappy,0);
+  const items=mappyItems();
+  if(!items.some(x=>x.id===S.mappySel)) S.mappySel=items.length?items[0].id:null;
+  const sel=items.find(x=>x.id===S.mappySel);
+  const estado = real&&!MAPPY.activo ? 'Apagado' : `${plural(items.length,'nota')} en la bandeja`;
+  const aviso = real&&MAPPY.error ? `<div class="card sm2" role="alert"><span class="config-alert error">${esc(MAPPY.error)}</span> <button class="btn sm" data-mappy="recargar">Reintentar</button></div>`
+    : real&&!MAPPY.activo ? '<div class="card sm2 muted" role="status">Mappy está apagado (mappy.activo).</div>' : '';
+  return cabecera('Mappy', estado) +
+  `<div class="vh"><div><h1>Mappy</h1><div class="sub h1-sub">Lo que capturas fuera de BISHOP, con una propuesta para ordenarlo. Tú eliges.</div></div>
+    <div class="mpa">${MAPPY.proponiendo?'<span class="muted sm2" role="status">Proponiendo…</span>':`<button class="btn" data-mappy="proponer"${real&&!MAPPY.sin_propuesta?' disabled':''}>Proponer${real&&MAPPY.sin_propuesta?` (${MAPPY.sin_propuesta})`:''}</button>`}<button class="btn" data-mappy="recargar">Recargar</button></div></div>
+   <div class="mpfu">${mappyFuentes()}</div>${aviso}
+   <section class="mappy grow"><div class="card sc"><div class="mlist" role="list" aria-label="Bandeja">${items.map(x=>`<button class="mpi" role="listitem" data-mappy-sel="${esc(x.id)}" aria-pressed="${x.id===S.mappySel}">
+     <span class="mrow"><b>${esc(x.t)}</b>${x.propuesta?`<span class="tag">${esc((MAPPY_ACCIONES.find(a=>a[0]===x.propuesta.accion)||['',''])[1])} · ${x.propuesta.confianza} %</span>`:'<span class="tag warn">sin propuesta</span>'}</span>
+     <span class="muted xs mono">${x.origen==='notas'?'Notas':'Carpeta'}${x.fecha?' · '+esc(diaMes(x.fecha.slice(0,10))):''}${x.imagen?' · foto':''}</span></button>`).join('') || `<span class="muted sm2">${MAPPY.cargando?'Leyendo…':'Vacía'}</span>`}</div></div>
+   ${mappyDetalle(sel)}</section>`;
+};
 V.notas = () => {
   const dest=S.nAr&&AREAS[S.nAr]?S.nAr:areaCaptura(), hoy=D.notas.filter(n=>n.c.slice(0,10)===HOY).length;
   const cuenta=n=>n==='Todas'?D.notas.length:D.notas.filter(x=>areaN(x.ar)===n).length;
@@ -2671,8 +2769,9 @@ function ir(v){
   if(grupo){ ULTIMAS_VISTAS[grupo.id]=v; try{localStorage.setItem('bishop-vistas-grupo',JSON.stringify(ULTIMAS_VISTAS))}catch(e){} }
   try{ if(location.hash!=='#'+v) history.replaceState(null,'','#'+v) }catch(e){}
   render(); try{ scrollTo(0,0) }catch(e){}
+  if(v==='mappy'&&!sinServidor()){ MAPPY.pedido=false; cargarMappy() }      // cada visita relee la bandeja
 }
-const BORRADORES = ['p','nt','qn','tn','tdue','tmin','tar','cap','capabre'];      // campos de texto cuyo contenido sobrevive a un repintado de la misma vista
+const BORRADORES = ['p','nt','qn','tn','tdue','tmin','tar','cap','capabre'];   // los de Mappy (mpt, mpa, mpf) no: cambian con la nota elegida      // campos de texto cuyo contenido sobrevive a un repintado de la misma vista
 const claveFoco = el => [el.id||'', el.tagName||'', (el.getAttribute&&el.getAttribute('href'))||'', JSON.stringify(el.dataset||{})].join('|');
 function restaurarFoco(clave){
   for(const el of document.querySelectorAll('#app button,#app a,#app input,#app textarea,#app select,#app [role="button"],#dock a,#dock button')) if(claveFoco(el)===clave){ try{ el.focus({preventScroll:true}) }catch(e){} break }
@@ -2730,6 +2829,11 @@ document.addEventListener('click',e=>{
   else if(d.nota){ S.nota=d.nota; ir('notas'); verNota() }
   else if(d.nmapa){ const n=D.notas.find(x=>x.id===d.nmapa); if(n){ S.rama=n.ar; S.nota=n.id; ir('mapa') } }
   else if(d.nborrar){ borrarNota(d.nborrar); render() }
+  else if(d.mappySel){ S.mappySel=d.mappySel; render() }
+  else if(d.mappyAccion){ if(sinServidor()) avisoEjemplo(); else resolverMappy(d.mappyAccion) }
+  else if(d.mappy==='proponer'){ proponerMappy() }
+  else if(d.mappy==='proponer1'){ proponerMappy(S.mappySel) }
+  else if(d.mappy==='recargar'){ if(sinServidor()) avisoEjemplo(); else { MAPPY.pedido=false; MAPPY.error=''; cargarMappy() } }
   else if(d.mapa==='todo'){ S.rama=null; render() }
   else if(d.area){ S.area=(S.area+ +d.area+AV.length)%AV.length; render() }
   else if(d.preset){ if(F.activa) toast('La duración se elige antes de empezar'); else { F.minutos=DURACIONES[+d.preset]||25; F.total=F.restante=F.minutos*60 } render() }

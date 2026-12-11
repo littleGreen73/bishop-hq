@@ -36,7 +36,7 @@ RE_ID_APPLE = re.compile(r"^[A-Za-z0-9:/._\-]+$")
 RE_NOMBRE_CARPETA = re.compile(r"^[^\"\\\n\r]{1,80}$")
 VERBOS_TAREA = re.compile(r"\b(llamar|comprar|pagar|enviar|mandar|preparar|revisar|reservar|hacer|escribir|pedir|renovar|"
                           r"terminar|entregar|contestar|responder|apuntar|recoger|llevar)\b", re.I)
-REGLAS_AREA = (("salud", r"entren|gimnas|m[eé]dic|dentista|dieta|macros|correr|pesas"),
+REGLAS_AREA = (("salud", r"entren|gimnas|fisio|m[eé]dic|dentista|dieta|macros|correr|pesas"),
                ("estudio", r"curso|estudi|leer|libro|aprender|clase|examen"),
                ("cliente", r"cliente|propuesta|factura para|presupuesto"),
                ("finanzas", r"factura|pago|pagar|banco|€|euros|seguro|hipoteca|impuesto"),
