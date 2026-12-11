@@ -446,7 +446,7 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line2);border-
 .bloqfoco{margin-bottom:6px}.dockbq{font-size:12px;white-space:nowrap}
 .cierrec{display:flex;flex-direction:column;gap:6px}.cierrec .fld{padding:6px 10px;font-size:13px}.ansem{display:flex;gap:6px;font-size:15px}
 .nbv #nbar{width:130px}
-.aldia{margin:0 0 14px}.aldia-l{margin:6px 0 8px;padding-left:18px}.aldia-l li{margin:2px 0}
+.aldia{margin:0 0 14px}.vencc{margin-top:16px}.vlist{list-style:none;margin:8px 0 12px;padding:0}.vlist li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0 7px 10px;border-left:3px solid var(--c);border-bottom:1px solid var(--line)}.vlist li.vwarn b{color:var(--warn)}.vlist li.vbad b{color:var(--bad)}.vform{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end}.vform label{display:flex;flex-direction:column;gap:4px}.aldia-l{margin:6px 0 8px;padding-left:18px}.aldia-l li{margin:2px 0}
 .ligform{display:flex;flex-direction:column;gap:10px}.ligform label{display:flex;flex-direction:column;gap:4px}.ligrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .cruce{display:flex;flex-direction:column;gap:6px}.crh{display:grid;grid-template-columns:minmax(0,1.2fr) 1fr 1fr;gap:8px;align-items:center}.crb{display:flex;gap:6px;align-items:center}.cb{display:block;height:6px;border-radius:3px}.cb.con{background:var(--ac)}.cb.sin{background:var(--mu2)}
 .trimc{display:flex;flex-direction:column;gap:8px;border-color:var(--ac)}
@@ -792,6 +792,10 @@ let SEMANA_RESUMEN = {titular:'Buena semana, con dos frenos',   // modelo.semana
   aprendido:['Bases no ve tareas: Dataview para eso','Long polling evita exponer el Mac','Whisper turbo cabe con Qwen 7B en 16 GB']};
 let EQUI = {semana:'', actual:{trabajo:7,cliente:6,salud:8,estudio:5,personal:6}, anterior:{trabajo:6,cliente:6,salud:6,estudio:7,personal:5}, historico:[{semana:'2026-W48',media:5.8},{semana:'2026-W49',media:6},{semana:'2026-W50',media:6.4}], areas:['trabajo','cliente','salud','estudio','personal']};   // modelo.equilibrio; esto, solo de ejemplo
 let BLOQ = [{id:'b-ej1', fecha:HOY, ini:'09:00', fin:'10:30', texto:'Test de paridad PS vs Python', ar:'trabajo'},{id:'b-ej2', fecha:HOY, ini:'18:00', fin:'19:00', texto:'Entreno · pierna', ar:'salud'}];   // modelo.bloques.lista; esto, solo de ejemplo
+let VENC = {lista:[{id:'v1',nombre:'ITV del coche',categoria:'vehiculo',fecha:'2026-11-20',repeticion:'anual',aviso:30,importe:45,area:'personal',tarea:'',falta:16,vencido:false,avisar:true},
+  {id:'v2',nombre:'Seguro del hogar',categoria:'seguro',fecha:'2027-02-01',repeticion:'anual',aviso:30,importe:310,area:'personal',tarea:'',falta:89,vencido:false,avisar:false}], avisar:1, mensual:29.58};   // modelo.vencimientos; esto, solo de ejemplo
+const VENC_CAT = {vehiculo:'Vehículo',seguro:'Seguro',suscripcion:'Suscripción',documento:'Documento',salud:'Salud',otro:'Otro'};
+const VENC_REP = {ninguna:'No se repite',mensual:'Mensual',trimestral:'Trimestral',semestral:'Semestral',anual:'Anual'};
 let TRIM = {toca:false, trimestre:'', proxima:'', hecha:'', nota:'', objetivos:[], equilibrio:null, ultima:null};   // modelo.trimestral
 let FOCO_SEMANA = {semana:'', items:['Cerrar la Fase 2 de BISHOP','Entrenar 4 días'], anterior:[]};      // modelo.foco_semana; esto, solo de ejemplo
 let CAPSULA = null;           // modelo.capsula: estado de la cápsula del tiempo; null = sin servidor (se calcula una sin escribir)
@@ -1809,8 +1813,52 @@ V.areas = () => {
     ${S.objEdit===a.id ? objEditorHTML(a) : objetivosHTML(a)}
     ${hs.map(habHTML).join('')}
     ${ps.length?`<div class="pl muted sm">Proyectos: ${ps.map(p=>`<a href="#proyectos" data-goproy="${esc(p.id)}"${estancado(p)?' class="stuck"':''}>${esc(p.n)}</a>`).join(' · ')}</div>`:''}
-    ${a.pend&&sinServidor()?'<div class="muted sm">Lo dejamos en pendientes hasta reorganizar Notion y su encaje con las bóvedas y las páginas de Obsidian.</div>':''}</article>` }).join('')}</section>`;
+    ${a.pend&&sinServidor()?'<div class="muted sm">Lo dejamos en pendientes hasta reorganizar Notion y su encaje con las bóvedas y las páginas de Obsidian.</div>':''}</article>` }).join('')}</section>` + vencHTML();
 };
+const euros = n => `${(Math.round(n*100)/100).toFixed(2).replace('.',',').replace(',00','')} €`;
+function vencCuando(x){
+  const f=fechaDMA(x.fecha);
+  return x.falta<0 ? `venció hace ${plural(-x.falta,'día')} (${f})` : x.falta===0 ? 'vence hoy' : x.falta===1 ? 'vence mañana' : `en ${x.falta} días · ${f}`
+}
+function vencHTML(){
+  const l=VENC.lista;
+  return `<section class="card vencc" aria-label="Vencimientos"><h2>Vencimientos${VENC.avisar?` <span class="tag warn">${VENC.avisar} por renovar</span>`:''}${VENC.mensual?` <span class="muted sm">· ${euros(VENC.mensual)} al mes en lo que se repite</span>`:''}</h2>
+   <ul class="vlist">${l.map(x=>`<li class="${x.vencido?'vbad':x.avisar?'vwarn':''}" style="--c:${colorArea(x.area)}"><span><b>${esc(x.nombre)}</b> <span class="muted sm">${esc(VENC_CAT[x.categoria])} · ${esc(vencCuando(x))}${x.repeticion!=='ninguna'?' · '+esc(VENC_REP[x.repeticion].toLowerCase()):''}${x.importe!==null?' · '+euros(x.importe):''}</span></span>
+    <span class="acts">${x.tarea?'<span class="muted sm">con tarea</span>':`<button class="btn sm" data-act="venc-tarea" data-vid="${esc(x.id)}" title="Crea la tarea «Renovar: …» con esta fecha">A tareas</button>`}<button class="btn sm" data-act="venc-renovar" data-vid="${esc(x.id)}" title="${x.repeticion==='ninguna'?'Lo quita de la lista':'Pasa la fecha al siguiente periodo'}">${x.repeticion==='ninguna'?'Hecho':'Renovado'}</button><button class="btn sm" data-act="venc-borrar" data-vid="${esc(x.id)}">${S.vencBorrar===x.id?'¿Seguro? Pulsa otra vez':'Borrar'}</button></span></li>`).join('')||'<li class="muted">Nada apuntado. También puedes decirle al bot «/vence ITV 15/03».</li>'}</ul>
+   <form id="vform" class="vform" autocomplete="off" aria-label="Apuntar un vencimiento">
+    <label>Qué vence<input id="vn" class="fld" maxlength="80" placeholder="ITV, seguro, DNI…"></label>
+    <label>Fecha<input id="vf" class="fld" type="date"></label>
+    <label>Tipo<select id="vc" class="fld">${Object.keys(VENC_CAT).map(k=>`<option value="${k}">${VENC_CAT[k]}</option>`).join('')}</select></label>
+    <label>Se repite<select id="vr" class="fld">${Object.keys(VENC_REP).map(k=>`<option value="${k}">${VENC_REP[k]}</option>`).join('')}</select></label>
+    <label>Avisar (días antes)<input id="va" class="fld" type="number" min="0" max="365" value="30"></label>
+    <label>Importe (€)<input id="vi" class="fld" type="number" min="0" step="0.01" placeholder="opcional"></label>
+    <button class="btn pri" type="submit">Apuntar</button></form></section>`
+}
+async function nuevoVenc(){
+  const v=k=>(($('#'+k)||{}).value||'').trim();
+  if(!v('vn')){ toast('Escribe qué vence'); return }
+  if(!v('vf')){ toast('Pon la fecha'); return }
+  const aviso=Math.round(+v('va'));
+  if(!(aviso>=0&&aviso<=365)){ toast('El aviso va de 0 a 365 días'); return }
+  const cuerpo={nombre:v('vn'), fecha:v('vf'), categoria:v('vc')||'otro', repeticion:v('vr')||'ninguna', aviso};
+  if(v('vi')!==''){ const i=+v('vi'); if(!(i>=0)){ toast('El importe tiene que ser un número'); return } cuerpo.importe=i }
+  const r=await escribir('/api/vencimiento/nuevo',cuerpo);
+  if(r&&r.ok){ ['vn','vf','vi'].forEach(k=>{ const e=$('#'+k); if(e) e.value='' }); toast(`Apuntado: ${cuerpo.nombre}`); render() }
+}
+async function accionVenc(act, id){
+  const x=VENC.lista.find(y=>y.id===id); if(!x) return;
+  if(act==='venc-borrar'){
+    if(S.vencBorrar!==id){ S.vencBorrar=id; render(); return }
+    S.vencBorrar=null;
+    const r=await escribir('/api/vencimiento/borrar',{id}); if(r&&r.ok) toast(`Borrado: ${x.nombre}`);
+  } else if(act==='venc-renovar'){
+    const r=await escribir('/api/vencimiento/renovar',{id});
+    if(r&&r.ok){ const n=r.j&&r.j.vencimiento; toast(n?`${x.nombre}: la próxima vez, ${fechaDMA(n.fecha)}`:`${x.nombre}: hecho`) }
+  } else if(act==='venc-tarea'){
+    const r=await escribir('/api/vencimiento/tarea',{id}); if(r&&r.ok) toast(`Tarea creada: Renovar: ${x.nombre}`);
+  }
+  render();
+}
 V.foco = () => {
   const [gc,gn]=brilloHora(), c=2*Math.PI*46, prog=F.total?1-F.restante/F.total:0, a=F.activa, tk=F.task, tele=!!a&&a.origen==='telegram';
   const cand=candidatas().slice(0,4);
@@ -2276,6 +2324,7 @@ async function crearBoveda(){
 /* Proyectos sin bóveda: viven en estado.json, se editan aquí y se pueden pasar a bóveda */
 const FASES_LIGERO = ['Por empezar','En marcha','Bloqueado','Pausado','Hecho'];
 S.ligBorrar = null;
+S.vencBorrar = null;
 function ligeroHTML(p){
   const st=estancado(p);
   return cabecera('Proyectos / '+esc(p.n), 'sin bóveda') + `<div class="vh"><div class="pback"><button class="btn" data-proy="">← Proyectos</button><div><span class="eb">${esc(areaN(p.ar))} · sin bóveda</span><h1>${esc(p.n)}</h1></div></div><span class="big">${p.w} %</span></div>
@@ -3040,6 +3089,11 @@ function aplicarModelo(m, forzar, t){
   TRIM = {toca:tr.toca===true, trimestre:txt(tr.trimestre), proxima:txt(tr.proxima), hasta:txt(tr.hasta), hecha:txt(tr.hecha), nota:txt(tr.nota), equilibrio:typeof tr.equilibrio==='number'?tr.equilibrio:null,
     objetivos:lista(tr.objetivos).filter(o=>o&&typeof o==='object').map(o=>({ar:AREAS[o.ar]?o.ar:'personal', texto:txt(o.texto), actual:num(o.actual), meta:num(o.meta), unidad:txt(o.unidad), pc:Math.max(0,Math.min(100,Math.round(num(o.pc))))})),
     ultima:tr.ultima&&typeof tr.ultima==='object'?{trimestre:txt(tr.ultima.trimestre), fecha:txt(tr.ultima.fecha)}:null};
+  const vc=m.vencimientos&&typeof m.vencimientos==='object'?m.vencimientos:{};
+  VENC = {lista:lista(vc.lista).filter(x=>x&&typeof x==='object'&&/^\d{4}-\d{2}-\d{2}$/.test(x.fecha)).map(x=>({id:txt(x.id), nombre:txt(x.nombre), categoria:VENC_CAT[x.categoria]?x.categoria:'otro',
+    fecha:x.fecha, repeticion:VENC_REP[x.repeticion]?x.repeticion:'ninguna', aviso:Math.round(num(x.aviso)), importe:typeof x.importe==='number'?x.importe:null,
+    area:AREAS[x.area]?x.area:'personal', tarea:txt(x.tarea), falta:Math.round(num(x.falta)), vencido:x.vencido===true, avisar:x.avisar===true})),
+    avisar:Math.round(num(vc.avisar)), mensual:num(vc.mensual)};
   const eq=m.equilibrio&&typeof m.equilibrio==='object'?m.equilibrio:{}, pts=o=>{ const r={}; if(o&&typeof o==='object') Object.keys(o).forEach(k=>{ const n=Math.round(num(o[k])); if(AREAS[k]&&n>=1&&n<=10) r[k]=n }); return r };
   EQUI = {semana:txt(eq.semana), actual:pts(eq.actual), anterior:pts(eq.anterior), historico:lista(eq.historico).filter(h=>h&&typeof h==='object').map(h=>({semana:txt(h.semana), media:num(h.media)})), areas:lista(eq.areas).filter(a=>AREAS[a])};
   const cp = m.capsula && typeof m.capsula==='object' ? m.capsula : null;
@@ -3344,6 +3398,7 @@ document.addEventListener('click',e=>{
   else if(d.act==='capsula-sellar') sellarCapsula();
   else if(d.act==='crear-boveda') crearBoveda();
   else if(d.act==='crear-ligero') crearLigero();
+  else if(d.act==='venc-borrar'||d.act==='venc-renovar'||d.act==='venc-tarea') accionVenc(d.act, d.vid);
   else if(d.act==='poner-al-dia') ponerAlDia();
   else if(d.act==='aldia-decidir') ir('decidir');
   else if(d.act==='lig-boveda') ligeroABoveda();
@@ -3403,7 +3458,7 @@ document.addEventListener('input',e=>{
   }
 });
 function enviarPrompt(){ const p=$('#p'), t=p?p.value.trim():''; if(t){ p.value=''; preguntar(t) } }
-document.addEventListener('submit',e=>{ e.preventDefault(); if(e.target&&e.target.id==='ntform') enviarTarea(); else if(e.target&&e.target.id==='acform') agregarAcento(); else if(e.target&&e.target.id==='config-form') guardarConfigEditor(); else if(e.target&&e.target.id==='nhform') nuevoHabito(); else if(e.target&&e.target.dataset&&e.target.dataset.ligform) guardarLigero(e.target.dataset.ligform); else if(e.target&&e.target.dataset&&e.target.dataset.objform) guardarObjetivos(e.target.dataset.objform); else enviarPrompt() });
+document.addEventListener('submit',e=>{ e.preventDefault(); if(e.target&&e.target.id==='ntform') enviarTarea(); else if(e.target&&e.target.id==='acform') agregarAcento(); else if(e.target&&e.target.id==='config-form') guardarConfigEditor(); else if(e.target&&e.target.id==='nhform') nuevoHabito(); else if(e.target&&e.target.id==='vform') nuevoVenc(); else if(e.target&&e.target.dataset&&e.target.dataset.ligform) guardarLigero(e.target.dataset.ligform); else if(e.target&&e.target.dataset&&e.target.dataset.objform) guardarObjetivos(e.target.dataset.objform); else enviarPrompt() });
 document.addEventListener('keydown',e=>{
   const el=e.target, tecla=e.key;
   if(tecla==='Escape'&&LECTOR.abierto){ e.preventDefault(); cerrarLector(); return }
