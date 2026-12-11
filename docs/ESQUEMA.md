@@ -1,6 +1,6 @@
 # Esquema técnico de BISHOP
 
-Referencia para quien toca el código o conecta algo con él: configuración, ficheros de datos, API HTTP, los modelos JSON que pinta el panel y las herramientas MCP. Para el uso diario, ver el [README](../README.md) y la [guía del piloto](../GUIA-PILOTO.md); para lo que cambió respecto a la versión anterior, [MIGRACION.md](MIGRACION.md).
+Referencia para quien toca el código o conecta algo con él: configuración, ficheros de datos, API HTTP, los modelos JSON que pinta el panel y las herramientas MCP. Para el uso diario, ver el [README](../README.md) y la [guía del piloto](../GUIA-PILOTO.md).
 
 ## 1. Configuración
 

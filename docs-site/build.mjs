@@ -14,7 +14,6 @@ export const GUIDES = [
   'GUIA-PILOTO.md',
   'TRASPASO.md',
   'docs/ESQUEMA.md',
-  'docs/MIGRACION.md',
 ];
 
 export const PANEL = 'index.html';

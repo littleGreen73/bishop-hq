@@ -1,14 +1,14 @@
 # BISHOP — traspaso a Claude Code
 
-> Contexto para continuar en Claude Code. Este fichero está en la raíz del repo `bishop` (rama `feat/mvp`): pásale este texto a Claude Code al empezar. La guía de uso es `GUIA-PILOTO.md`; el detalle técnico (configuración, datos, rutas HTTP, MCP y Telegram), `docs/ESQUEMA.md`; y lo que cambió respecto al piloto anterior, `docs/MIGRACION.md`.
+> Contexto para continuar en Claude Code. Este fichero está en la raíz del repo `bishop-hq`: pásale este texto a Claude Code al empezar. La guía de uso es `GUIA-PILOTO.md` y el detalle técnico (configuración, datos, rutas HTTP, MCP y Telegram), `docs/ESQUEMA.md`.
 
 ## Qué es
 
-BISHOP es el centro de mando personal de Luis Miguel: correo, trabajo, tareas, calendario, conocimiento e IA. El asistente que vive detrás se llama igual. Corre en el **Mac Mini M4 (16 GB)**, con entrada por **Telegram** cuando no está en casa. Los nombres anteriores del proyecto y cómo pasar a BISHOP están en `docs/MIGRACION.md`.
+BISHOP es el centro de mando personal de Luis Miguel: correo, trabajo, tareas, calendario, conocimiento e IA. El asistente que vive detrás se llama igual. Corre en el **Mac Mini M4 (16 GB)**, con entrada por **Telegram** cuando no está en casa.
 
 ## Estado actual
 
-- **MVP en la rama `feat/mvp`.** El servidor es el paquete `bishop/` (`python -m bishop`; solo biblioteca estándar, Python 3.9 o posterior). El panel es `index.html`: una sola página, HTML + CSS + JS vanilla, sin dependencias ni build, que pinta lo que calcula `/api/panel`.
+- **MVP en `main`.** El servidor es el paquete `bishop/` (`python -m bishop`; solo biblioteca estándar, Python 3.9 o posterior). El panel es `index.html`: una sola página, HTML + CSS + JS vanilla, sin dependencias ni build, que pinta lo que calcula `/api/panel`.
 - Lo propio del panel (tareas creadas ahí, hábitos, notas rápidas y sesiones de foco) se guarda en `datos/estado.json`, junto al programa; el Markdown de las bóvedas solo se toca cuando se aprueba o se marca algo.
 - Sin servidor, o con `python -m bishop --demo`, el panel usa datos de ejemplo y lo avisa junto al buscador.
 - Bot de Telegram real y opcional (`/status`, `/ahora`, `/foco`), apagado por defecto.
