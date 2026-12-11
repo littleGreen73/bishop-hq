@@ -2,7 +2,7 @@
 
 BISHOP lee tus bóvedas reales (**Knowledge-vault**, **Hodie-vault**, **Criba-vault**, **Software-Factory-vault** y **Bishop-vault**) y, si lo activas, tu Gmail y tu Google Calendar. Guarda aparte lo suyo: hábitos, tareas sueltas, apuntes y sesiones de foco. Todo funciona en local y solo usa Python 3.9 o posterior, sin instalar nada más.
 
-¿Vienes de la versión anterior? Sigue antes [docs/MIGRACION.md](docs/MIGRACION.md). Para el detalle técnico (configuración, ficheros de datos, API), [docs/ESQUEMA.md](docs/ESQUEMA.md).
+Para el detalle técnico (configuración, ficheros de datos, API), [docs/ESQUEMA.md](docs/ESQUEMA.md).
 
 ## Qué hay en esta carpeta
 
@@ -158,7 +158,7 @@ La carpeta del programa está dentro de lo que sincroniza Syncthing, así que el
 **/<carpeta del programa>/estado.js
 ```
 
-Cada equipo guarda lo suyo en `datos/` (hábitos, tareas, notas, foco y decisiones): el PC y el Mac Mini no comparten estado. El `decisiones.jsonl` suelto es el de la versión anterior y `estado.js` es un fichero generado. Los pasos para pasar de la versión anterior a esta están en [docs/MIGRACION.md](docs/MIGRACION.md).
+Cada equipo guarda lo suyo en `datos/` (hábitos, tareas, notas, foco y decisiones): el PC y el Mac Mini no comparten estado. `estado.js` es un fichero generado.
 
 ## 10. Para Telegram
 
@@ -260,10 +260,6 @@ node --test tests/ui
 ```
 
 La primera ejecuta todas las pruebas: las del programa, las de los lanzadores y de estos documentos y, si tienes Node, también las del panel. La segunda ejecuta solo las del panel. No hay que instalar nada (el programa solo usa la biblioteca estándar de Python 3.9 o posterior) y tardan unos minutos.
-
-## Migrar desde la versión anterior
-
-Los cambios de nombre, de ficheros y de arranque desde el piloto anterior, con los pasos para el PC y para el Mac Mini, están en [docs/MIGRACION.md](docs/MIGRACION.md). **Antes de cambiar de rama, copia tus datos**: Git borraría el `decisiones.jsonl` y la configuración de antes.
 
 ## Paneles dentro de Obsidian (DASHBOARD.md)
 

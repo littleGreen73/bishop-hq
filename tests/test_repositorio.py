@@ -18,7 +18,6 @@ from .ayuda import NOMBRES_ANTIGUOS
 RAIZ = Path(__file__).resolve().parent.parent
 
 # Lo único que puede nombrar lo de antes es la guía que explica la mudanza.
-PERMITIDOS = ("docs/MIGRACION.md",)
 # No viajan con el código: datos de uso, configuración privada y secretos (estos ni se abren).
 CARPETAS_AJENAS = (".git", "__pycache__", "node_modules", ".venv", "venv")
 RUTAS_AJENAS = ("datos", "demo/.datos")
@@ -77,14 +76,14 @@ def apartado(texto, numero):
 
 
 class TestNombresDeAntes(unittest.TestCase):
-    """Tras la mudanza a BISHOP no queda nada con el nombre anterior, salvo la guía de migración."""
+    """Solo queda el nombre BISHOP: ningún fichero ni texto usa los nombres de antes."""
 
     @classmethod
     def setUpClass(cls):
         cls.rutas = ficheros_del_repositorio()
 
     def test_se_revisa_todo_el_repositorio(self):
-        for esperada in ("README.md", "docs/MIGRACION.md", "docs/ESQUEMA.md", "index.html", "bishop/cli.py",
+        for esperada in ("README.md", "docs/ESQUEMA.md", "index.html", "bishop/cli.py",
                          "tests/ayuda.py", "demo/manifiesto.json"):
             self.assertIn(esperada, self.rutas)
         for ajena in ("bishop.local.json", "decisiones.jsonl", ".gmail_clave", ".telegram_token"):
@@ -101,17 +100,12 @@ class TestNombresDeAntes(unittest.TestCase):
     def test_ningun_texto_usa_los_nombres_de_antes(self):
         for ruta in self.rutas:
             fichero = RAIZ / ruta
-            if ruta in PERMITIDOS or fichero.stat().st_size > MAX_BYTES:
+            if fichero.stat().st_size > MAX_BYTES:
                 continue
             texto = fichero.read_bytes().decode("utf-8", "replace")
             with self.subTest(ruta):
                 for antiguo in NOMBRES_ANTIGUOS:
                     self.assertNotIn(antiguo, texto)
-
-    def test_la_guia_de_migracion_si_cuenta_lo_de_antes(self):
-        texto = (RAIZ / PERMITIDOS[0]).read_text(encoding="utf-8")
-        for antiguo in NOMBRES_ANTIGUOS:
-            self.assertIn(antiguo, texto)
 
 
 class TestGit(unittest.TestCase):
@@ -199,7 +193,7 @@ class TestLanzadores(unittest.TestCase):
 class TestDocumentacion(unittest.TestCase):
     """Los documentos existen, no tienen enlaces rotos y el README cita todas las opciones del programa."""
 
-    DOCUMENTOS = ("README.md", "GUIA-PILOTO.md", "TRASPASO.md", "docs/ESQUEMA.md", "docs/MIGRACION.md")
+    DOCUMENTOS = ("README.md", "GUIA-PILOTO.md", "TRASPASO.md", "docs/ESQUEMA.md")
 
     def test_los_documentos_existen(self):
         for nombre in self.DOCUMENTOS:

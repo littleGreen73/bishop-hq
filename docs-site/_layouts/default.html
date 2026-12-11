@@ -17,7 +17,7 @@
   <div class="wrap top-row">
     <a class="brand" href="{{ '/' | relative_url }}"><img class="logo" src="{{ '/assets/icono.svg' | relative_url }}" alt="" width="26" height="26"> {{ site.title }}</a>
     <nav aria-label="Secciones">
-      {% assign links = "/|Inicio,/README.html|README,/GUIA-PILOTO.html|Guía piloto,/docs/ESQUEMA.html|Esquema técnico,/TRASPASO.html|Traspaso,/docs/MIGRACION.html|Migración" | split: "," %}
+      {% assign links = "/|Inicio,/README.html|README,/GUIA-PILOTO.html|Guía piloto,/docs/ESQUEMA.html|Esquema técnico,/TRASPASO.html|Traspaso" | split: "," %}
       {% for l in links %}{% assign p = l | split: "|" %}
       <a href="{{ p[0] | relative_url }}"{% if page.url == p[0] %} aria-current="page"{% endif %}>{{ p[1] }}</a>
       {% endfor %}

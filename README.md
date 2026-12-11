@@ -90,7 +90,8 @@ bishop-legado.html    el panel anterior (/legado)
 bishop.json    configuración común
 demo/             bóvedas, correo y datos de ejemplo para --demo y las pruebas
 tests/            pruebas (unittest) y tests/ui (node:test)
-docs/             ESQUEMA.md y MIGRACION.md
+docs/             ESQUEMA.md (configuración, datos, API y MCP)
+docs-site/        la web de documentación (GitHub Pages)
 datos/            lo que guarda la app (se crea sola; fuera de git)
 ```
 
@@ -101,7 +102,6 @@ Todas las guías se pueden leer también en la web: https://littlegreen73.github
 - [GUIA-PILOTO.md](GUIA-PILOTO.md): uso diario, fuentes, Syncthing y arranque en el Mac Mini.
 - [TRASPASO.md](TRASPASO.md): decisiones de diseño, estado del MVP y siguientes pasos.
 - [docs/ESQUEMA.md](docs/ESQUEMA.md): configuración, ficheros de datos, API HTTP y herramientas MCP.
-- [docs/MIGRACION.md](docs/MIGRACION.md): qué cambió de nombre y cómo pasar de la versión anterior.
 
 ## Privacidad y seguridad
 
