@@ -444,6 +444,7 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line2);border-
 .fld{width:100%;min-height:36px;padding:0 10px;border:1px solid var(--line2);border-radius:10px;background:var(--card2)}
 .nbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .nbar .fld{width:260px;background:var(--card)}
+.nbv{display:flex;gap:8px;align-items:center}.nbv .fld{width:200px}
 .mappy{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px}
 .mappy .mlist{display:flex;flex-direction:column;gap:6px;padding:4px}
 .mpi{display:flex;flex-direction:column;gap:3px;text-align:left;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card2);width:100%}
@@ -1934,6 +1935,7 @@ V.prompt = () => {
   <div class="card chat"><div class="chathead"><h2>Prompt</h2><div class="seg" role="group" aria-label="Modelo">${mods.map(([n,c])=>`<button data-mod="${esc(n)}" aria-pressed="${S.modelo===n}"><span class="dot s7" style="background:${c}"></span>${esc(n)}</button>`).join('')}</div></div>
    <div class="msgs" id="msgs">${S.chat.map(m=>`<div class="msg${m.me?' me':''}"><span class="eb">${m.me?'Tú':esc(m.who)}</span>${m.motivo?`<span class="muted sm" data-motivo>${esc(m.motivo)}</span>`:''}<div class="bub">${esc(m.t)}</div></div>`).join('')}</div>
    <form class="composer" id="form"><div class="chips"><span class="eb">Contexto</span>${D.ctx.map(c=>`<button type="button" class="chip" data-ctx="${esc(c)}" aria-pressed="${S.ctx===c}">${esc(c)}</button>`).join('')}
+     ${real&&BOVEDAS.lista&&BOVEDAS.lista.length?`<span class="eb gap">Bóveda</span>${[['','Por defecto'],...BOVEDAS.lista.map(b=>[b.id,(b.principal?'Principal · ':'')+nombreBoveda(b.id)])].map(([id,n])=>`<button type="button" class="chip" data-boveda="${esc(id)}" aria-pressed="${(S.boveda||'')===id}">${esc(n)}</button>`).join('')}`:''}
      ${dest?`<span class="eb gap">Guardar en</span>${D.destinos.map(d=>`<button type="button" class="chip" data-dest="${esc(d)}" aria-pressed="${S.dest===d}">${esc(d)}</button>`).join('')}`:''}</div>
     <div class="box"><label for="p" class="vhid">Escribe tu prompt</label><textarea id="p" rows="2" placeholder="${ayuda}"></textarea>
      ${real?'':`<button type="button" class="ic" data-act="voz" aria-label="Dictar">${svg('M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3')}</button>`}
@@ -2074,12 +2076,44 @@ let PROY = [      // ejemplo: con servidor, modelo.proyectos
 const UMBRAL = 7; // días sin cambios para marcar un proyecto como estancado (igual que bishop: DIAS_ESTANCADO)
 const estancado = p => p.f!=='Pausado' && p.dias>=UMBRAL;
 S.proy = null;
+/* ====== Bóvedas: contexto de IA por proyecto (CONTEXTO.md y CLAUDE.md / AGENTS.md / GEMINI.md) ====== */
+const BOVEDAS = {lista:null, cargando:false, error:''};
+const nombreBoveda = b => txt(b).replace(/-vault$/,'').replace(/-/g,' ');
+async function cargarBovedas(){
+  if(sinServidor()||BOVEDAS.cargando) return;
+  BOVEDAS.cargando=true;
+  const r=await peticion('GET','/api/bovedas');
+  BOVEDAS.cargando=false;
+  if(r.ok&&r.j) BOVEDAS.lista=lista(r.j.bovedas).filter(b=>b&&typeof b==='object'&&txt(b.id)).map(b=>({id:txt(b.id), principal:!!b.principal, contexto:!!b.contexto, listo:!!b.listo, enlaces:b.enlaces&&typeof b.enlaces==='object'?b.enlaces:{}}));
+  else BOVEDAS.error=r.error||'No se pudieron leer las bóvedas.';
+  if(ACTUAL==='prompt'||ACTUAL==='proyectos') render();
+}
+async function prepararBoveda(id){
+  const r=await peticion('POST','/api/boveda/preparar',{id});
+  if(!r.ok){ toast(r.error); return }
+  if(Array.isArray(r.j.bovedas)){ BOVEDAS.lista=null; await cargarBovedas() }
+  const b=r.j.boveda||{}, resp=lista(b.respetados);
+  toast(resp.length ? `Contexto preparado. No he tocado ${resp.join(', ')}: ya existía y no es de BISHOP.` : `Contexto de IA listo en ${nombreBoveda(id)}: edita CONTEXTO.md`);
+}
+async function crearBoveda(){
+  const i=$('#nbv'), nombre=i?i.value.trim():'';
+  if(nombre.length<2){ toast('Escribe el nombre del proyecto'); if(i) i.focus(); return }
+  const r=await escribir('/api/boveda/crear',{nombre});
+  if(r&&r.ok){ const b=r.j.boveda||{}; const c=$('#nbv'); if(c) c.value=''; BOVEDAS.lista=null; cargarBovedas();
+    toast(txt(b.aviso)||`Bóveda ${txt(b.id)} creada con su CONTEXTO.md`); render() }
+}
+function contextoIAProyecto(b){
+  if(sinServidor()||!BOVEDAS.lista) return '';
+  const x=BOVEDAS.lista.find(y=>y.id===b); if(!x) return '';
+  return x.listo ? '<span class="ok" title="CLAUDE.md, AGENTS.md y GEMINI.md apuntan a CONTEXTO.md">Contexto IA: listo</span>'
+    : `<span>Contexto IA: ${x.contexto?'faltan enlaces':'sin CONTEXTO.md'} <button class="btn sm" data-boveda-preparar="${esc(b)}">Preparar contexto IA</button></span>`;
+}
 V.proyectos = () => {
   const real=!sinServidor();                     // con servidor los proyectos son de solo lectura: viven en las bóvedas
   const p = PROY.find(x=>x.id===S.proy);
   const est = f => f==='Bloqueado'?'var(--bad)':'var(--mu)';
   const nE = PROY.filter(estancado).length;
-  if(!p) return cabecera('Proyectos',plural(PROY.length,'proyecto')) + `<div class="vh"><h1>Proyectos</h1><span class="muted">${nE?`<span class="warn">${nE} estancado${nE===1?'':'s'}</span> · `:''}se marca tras ${UMBRAL} días sin cambios</span></div>
+  if(!p) return cabecera('Proyectos',plural(PROY.length,'proyecto')) + `<div class="vh"><h1>Proyectos</h1><span class="muted">${nE?`<span class="warn">${nE} estancado${nE===1?'':'s'}</span> · `:''}se marca tras ${UMBRAL} días sin cambios</span>${real?`<span class="nbv"><label class="vhid" for="nbv">Nombre del proyecto nuevo</label><input id="nbv" class="fld" maxlength="60" placeholder="Proyecto nuevo…"><button class="btn" data-act="crear-boveda">Crear bóveda</button></span>`:''}</div>
    <section class="pgrid grow sc">${PROY.map(x=>{ const st=estancado(x), act=x.f!=='Pausado';
     return `<button class="pcard${st?' stuck':''}" data-proy="${esc(x.id)}">
     <span class="pt"><span class="eb"><span style="color:${colorArea(x.ar)}" aria-hidden="true">●</span> ${esc(areaN(x.ar))} · ${esc(x.a)}</span><span class="pst">${st?`<span class="tag warn">parado ${x.dias} días</span>`:''}<span class="linea" style="color:${est(x.f)}" title="${esc(x.f)}">${esc(x.f)}</span></span></span>
@@ -2096,7 +2130,7 @@ V.proyectos = () => {
    <div class="card sc"><h2 class="ch">Tareas abiertas</h2>${p.tareas.map(t=>real?`<div class="row"><span>${esc(t)}</span></div>`:`<label class="row check"><input type="checkbox"><span>${esc(t)}</span></label>`).join('') || '<p class="muted nm">Sin tareas abiertas.</p>'}</div>
    <div class="card sc"><h2 class="ch">Decisiones (ADR)</h2>${p.adr.map(t=>`<div class="row"><span>${esc(t)}</span></div>`).join('') || '<p class="muted nm">Sin decisiones registradas.</p>'}</div>
   </section>
-  <div class="mono muted sm meta1"><span>Repositorio: ${esc(p.repo)}</span><span>Bóveda: ${esc(p.b)}</span><span>Último: ${esc(p.c)} · ${esc(p.hace)}</span></div>`;
+  <div class="mono muted sm meta1"><span>Repositorio: ${esc(p.repo)}</span><span>Bóveda: ${esc(p.b)}</span><span>Último: ${esc(p.c)} · ${esc(p.hace)}</span>${contextoIAProyecto(p.b)}</div>`;
 };
 
 /* ====== Cápsula del tiempo ======
@@ -2487,7 +2521,7 @@ async function preguntar(texto){
     if(S.dest!=='No guardar') toast('Datos de ejemplo: no se guarda en '+S.dest);
   } else {
     const prov = PROVEEDOR_DE[S.modelo] || 'auto';
-    const r = await peticion('POST', CONFIG.iaBridge, {prompt:ctx+texto, tipo:tipoPregunta(texto), proveedor:prov}, 600000);
+    const r = await peticion('POST', CONFIG.iaBridge, {prompt:ctx+texto, tipo:tipoPregunta(texto), proveedor:prov, ...(S.boveda?{boveda:S.boveda}:{})}, 600000);
     resp.t = r.ok ? (r.j && typeof r.j.text==='string' && r.j.text.trim() ? r.j.text : 'Sin respuesta.') : r.error;
     if(r.ok){ resp.who = txt(r.j.nombre) || who; resp.motivo = txt(r.j.motivo) }
     else resp.who = (prov==='auto' ? 'BISHOP' : S.modelo)+' · sin respuesta';
@@ -2770,6 +2804,7 @@ function ir(v){
   try{ if(location.hash!=='#'+v) history.replaceState(null,'','#'+v) }catch(e){}
   render(); try{ scrollTo(0,0) }catch(e){}
   if(v==='mappy'&&!sinServidor()){ MAPPY.pedido=false; cargarMappy() }      // cada visita relee la bandeja
+  if((v==='prompt'||v==='proyectos')&&!sinServidor()&&!BOVEDAS.lista) cargarBovedas();
 }
 const BORRADORES = ['p','nt','qn','tn','tdue','tmin','tar','cap','capabre'];   // los de Mappy (mpt, mpa, mpf) no: cambian con la nota elegida      // campos de texto cuyo contenido sobrevive a un repintado de la misma vista
 const claveFoco = el => [el.id||'', el.tagName||'', (el.getAttribute&&el.getAttribute('href'))||'', JSON.stringify(el.dataset||{})].join('|');
@@ -2829,6 +2864,8 @@ document.addEventListener('click',e=>{
   else if(d.nota){ S.nota=d.nota; ir('notas'); verNota() }
   else if(d.nmapa){ const n=D.notas.find(x=>x.id===d.nmapa); if(n){ S.rama=n.ar; S.nota=n.id; ir('mapa') } }
   else if(d.nborrar){ borrarNota(d.nborrar); render() }
+  else if(d.bovedaPreparar){ prepararBoveda(d.bovedaPreparar) }
+  else if(d.boveda!==undefined&&b.closest('#form')){ S.boveda=d.boveda; const x=(BOVEDAS.lista||[]).find(y=>y.id===S.boveda); if(x&&!x.principal&&!x.listo) toast('Esa bóveda aún no tiene su contexto de IA: prepáralo en Proyectos'); render() }
   else if(d.mappySel){ S.mappySel=d.mappySel; render() }
   else if(d.mappyAccion){ if(sinServidor()) avisoEjemplo(); else resolverMappy(d.mappyAccion) }
   else if(d.mappy==='proponer'){ proponerMappy() }
@@ -2880,6 +2917,7 @@ document.addEventListener('click',e=>{
   else if(d.act==='voz') sinServidor() ? toast('Datos de ejemplo: el dictado no está disponible') : aunNo();
   else if(d.act==='nueva') nuevaTarea();
   else if(d.act==='capsula-sellar') sellarCapsula();
+  else if(d.act==='crear-boveda') crearBoveda();
   else if(d.act==='capsula-reescribir'||d.act==='capsula-nueva'){ S.capReescribir=true; render(); const t=$('#cap'); if(t) t.focus() }
   else if(d.act==='capsula-cancelar'){ S.capReescribir=false; render() }
   else if(d.act==='compilar') sinServidor() ? toast('Datos de ejemplo: no se compila nada al wiki') : aunNo();
