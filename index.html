@@ -445,6 +445,7 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line2);border-
 .blq{grid-column:2;z-index:2;margin:1px 90px 1px 2px;border-radius:8px;background:color-mix(in srgb,var(--c) 22%,var(--card));border-left:3px solid var(--c);padding:3px 8px;display:flex;gap:8px;align-items:flex-start;font-size:12.5px;overflow:hidden;min-height:0}.blq b{flex:1;font-weight:500;overflow:hidden;text-overflow:ellipsis}
 .bloqfoco{margin-bottom:6px}.dockbq{font-size:12px;white-space:nowrap}
 .cierrec{display:flex;flex-direction:column;gap:6px}.cierrec .fld{padding:6px 10px;font-size:13px}.ansem{display:flex;gap:6px;font-size:15px}
+.cruce{display:flex;flex-direction:column;gap:6px}.crh{display:grid;grid-template-columns:minmax(0,1.2fr) 1fr 1fr;gap:8px;align-items:center}.crb{display:flex;gap:6px;align-items:center}.cb{display:block;height:6px;border-radius:3px}.cb.con{background:var(--ac)}.cb.sin{background:var(--mu2)}
 .trimc{display:flex;flex-direction:column;gap:8px;border-color:var(--ac)}
 .enhoy{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.enhoy .eb{margin-right:4px}
 .entag{font:inherit;font-size:11px;color:var(--mu);background:none;border:1px solid var(--line2);border-radius:999px;padding:0 6px;margin-right:6px;cursor:default}button.entag{cursor:pointer}.entag.vacio{opacity:.45}
@@ -798,7 +799,7 @@ let SEMANA_HEAT_DETALLE = null; // modelo.semana.heat_detail: trabajo, personal,
 let CONOCIMIENTO_STATS = {captado:261, revisado:249, util:71, wiki:59, descartado:178, hoy:14, pendientes:12, prompts:6, repos:9};   // modelo.stats.conocimiento; pendientes = insignia del dock
 let BANDEJA_STATS = {captados:38, utiles:12, porRevisar:9, descartados:17};   // modelo.stats.bandeja
 let PUNTOS = null;             // modelo.puntuacion {total, tareas, foco, hab, ent}; null = puntuacion() la calcula en local
-let DIARIO = {activo:true, hora:'21:30', preguntas:['¿Qué ha ido bien hoy?','¿De qué estás agradecido?','¿Qué te ha costado?','¿Qué aprendes de hoy?','¿Cuál es tu intención para mañana?'], hecho:false, animo:null, semana:[], puede:true};   // modelo.diario
+let DIARIO = {activo:true, hora:'21:30', preguntas:['¿Qué ha ido bien hoy?','¿De qué estás agradecido?','¿Qué te ha costado?','¿Qué aprendes de hoy?','¿Cuál es tu intención para mañana?'], hecho:false, animo:null, semana:[], puede:true, cruce:{dias:21, minimo:14, habitos:[{id:'1',n:'Entreno',con:4.2,sin:3.1,dias_con:9},{id:'2',n:'Macros apuntadas',con:3.9,sin:3.4,dias_con:12},{id:'7',n:'Picar entre horas',evitar:true,con:2.8,sin:3.9,dias_con:5}]}};   // modelo.diario
 let CERO = {fecha:'', ocultas:0};   // modelo.empezar_de_cero
 let ENERGIA_HOY = '';           // modelo.energia_hoy: baja, media, alta o vacío
 const ENERGIAS = {baja:['Baja',1], media:['Media',2], alta:['Alta',3]};
@@ -2330,6 +2331,14 @@ function cierreHTML(){
    <div class="enhoy" role="group" aria-label="Ánimo de hoy"><span class="eb">Ánimo</span>${[1,2,3,4,5].map(n=>`<button class="chip" data-animo="${n}" aria-pressed="${sel===n}" aria-label="Ánimo ${n} de 5">${CARAS[n]} ${n}</button>`).join('')}</div>
    <div class="crow"><button class="btn pri sm" data-act="cierre-guardar"${real&&DIARIO.puede?'':' title="Datos de ejemplo"'}>${DIARIO.hecho?'Reescribir el cierre':'Guardar el cierre'}</button></div></section>`;
 }
+function cruceHTML(){
+  const c=DIARIO.cruce; if(!DIARIO.activo||!c) return '';
+  if(c.dias<c.minimo) return `<section class="card cruce" aria-label="Hábitos y ánimo"><h2>Hábitos y ánimo</h2><span class="muted sm2">Faltan datos: llevas ${c.dias} de ${c.minimo} días con ánimo. Con el cierre del día se va llenando.</span></section>`;
+  const barra=(v,cl)=>v===null?'<span class="muted xs">—</span>':`<span class="cb ${cl}" style="width:${Math.round(v/5*100)}%"></span><span class="mono xs">${v}</span>`;
+  return `<section class="card cruce" aria-label="Hábitos y ánimo"><h2>Hábitos y ánimo</h2><span class="muted sm2">Ánimo medio (1-5) los días que lo hiciste y los que no · ${c.dias} días.</span>
+   ${c.habitos.map(h=>`<div class="crh" data-cruce="${esc(h.id)}"><span class="sm">${h.evitar?'<span class="tag sm">evitar</span> ':''}${esc(h.n)}</span><span class="crb">${barra(h.con,'con')}</span><span class="crb">${barra(h.sin,'sin')}</span></div>`).join('')}
+   <div class="crh muted xs"><span></span><span>con el hábito</span><span>sin él</span></div></section>`;
+}
 async function guardarCierre(){
   const animo=S.animo||DIARIO.animo;
   if(!animo){ toast('Elige tu ánimo de hoy, del 1 al 5'); return }
@@ -2543,7 +2552,7 @@ V.revision = () => {
    ${lst('Aprendido','var(--estudio)',R.aprendido)}
   </section>
   </div>
-  <div class="revr">${trimHTML()}${cierreHTML()}${focoSemanaHTML()}${ruedaHTML()}<section class="card col sc"><h2>Planificar la semana que viene</h2>${PLAN.map((t,i)=>`<label class="check${S.plan.has(i)?' done':''}"><input type="checkbox" data-plan="${i}"${S.plan.has(i)?' checked':''}><span>${esc(t)}</span></label>`).join('')}
+  <div class="revr">${trimHTML()}${cierreHTML()}${focoSemanaHTML()}${ruedaHTML()}${cruceHTML()}<section class="card col sc"><h2>Planificar la semana que viene</h2>${PLAN.map((t,i)=>`<label class="check${S.plan.has(i)?' done':''}"><input type="checkbox" data-plan="${i}"${S.plan.has(i)?' checked':''}><span>${esc(t)}</span></label>`).join('')}
    <span class="muted sm2">${S.plan.size} de ${PLAN.length} hechos${real?' · lista de apoyo: no se guarda':''}</span></section>
   ${capsulaHTML()}</div></div>`;
 };
@@ -2991,7 +3000,8 @@ function aplicarModelo(m, forzar, t){
   ENERGIA_HOY = ENERGIAS[m.energia_hoy] ? m.energia_hoy : '';
   const di=m.diario&&typeof m.diario==='object'?m.diario:null;
   if(di) DIARIO={activo:di.activo!==false, hora:/^\d{2}:\d{2}$/.test(di.hora)?di.hora:'21:30', preguntas:lista(di.preguntas).map(txt).filter(Boolean).slice(0,8), hecho:di.hecho===true,
-    animo:[1,2,3,4,5].includes(di.animo)?di.animo:null, semana:lista(di.semana).filter(x=>x&&typeof x==='object').map(x=>({fecha:txt(x.fecha), animo:[1,2,3,4,5].includes(x.animo)?x.animo:null})), puede:di.puede!==false};
+    animo:[1,2,3,4,5].includes(di.animo)?di.animo:null, semana:lista(di.semana).filter(x=>x&&typeof x==='object').map(x=>({fecha:txt(x.fecha), animo:[1,2,3,4,5].includes(x.animo)?x.animo:null})), puede:di.puede!==false,
+    cruce:(c=>({dias:Math.max(0,num(c.dias)), minimo:num(c.minimo,14)||14, habitos:lista(c.habitos).filter(h=>h&&typeof h==='object').map(h=>({id:txt(h.id), n:txt(h.n), evitar:!!h.evitar, con:typeof h.con==='number'?h.con:null, sin:typeof h.sin==='number'?h.sin:null, dias_con:num(h.dias_con)}))}))(di.cruce&&typeof di.cruce==='object'?di.cruce:{})};
   const c0=m.empezar_de_cero&&typeof m.empezar_de_cero==='object'?m.empezar_de_cero:{}; CERO={fecha:txt(c0.fecha), ocultas:Math.max(0,Math.round(num(c0.ocultas)))};
   AHORA = ah && typeof ah==='object' ? {tarea: ah.tarea && typeof ah.tarea==='object' ? {...ah.tarea, id:txt(ah.tarea.id)} : null, pendientes:num(ah.pendientes), motivo:txt(ah.motivo)} : null;
   FUENTES = m.fuentes && typeof m.fuentes==='object' ? m.fuentes : null;

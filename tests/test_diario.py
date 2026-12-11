@@ -82,3 +82,23 @@ class TestTelegram(Base):
         self.bot.atender(CHAT, "/cierre")
         self.assertNotIn("¿Mal?", self.bot.atender(CHAT, "/ahora"))
         self.assertEqual(self.bot.atender(CHAT, "Bien"), "¿Mal?")
+
+
+class TestCruce(Base):
+    def test_hace_falta_un_minimo_de_dias(self):
+        d = datos.cargar(self.ctx)
+        d["animo"] = {"2026-12-%02d" % i: 3 for i in range(1, 11)}
+        datos.guardar(self.ctx, d)
+        c = panel.modelo(self.ctx)["diario"]["cruce"]
+        self.assertEqual((c["dias"], c["minimo"], c["habitos"]), (10, 14, []))
+
+    def test_animo_con_y_sin_cada_habito(self):
+        d = datos.cargar(self.ctx)
+        dias = ["2026-11-%02d" % i for i in range(20, 31)] + ["2026-12-%02d" % i for i in range(1, 6)]   # 16 días
+        d["animo"] = {f: (5 if i % 2 == 0 else 2) for i, f in enumerate(dias)}
+        entreno = next(h for h in d["habitos"] if h.get("entreno"))
+        entreno["dias"] = [f for i, f in enumerate(dias) if i % 2 == 0]
+        datos.guardar(self.ctx, d)
+        c = panel.modelo(self.ctx)["diario"]["cruce"]
+        e = next(h for h in c["habitos"] if h["id"] == entreno["id"])
+        self.assertEqual((c["dias"], e["con"], e["sin"], e["dias_con"]), (16, 5.0, 2.0, 8))

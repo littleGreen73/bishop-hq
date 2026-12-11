@@ -28,3 +28,13 @@ test('guardar pide el ánimo, manda las respuestas y lo marca hecho', async () =
   assert.equal(a.$('[data-cierre-chip]'), null);
   assert.deepEqual(sinErrores(a), []);
 });
+
+test('hábitos y ánimo: con pocos días dice cuántos faltan; con datos, una fila por hábito', async () => {
+  const { modeloCon } = require('./servidor_ayuda.js');
+  const a = await abrir();
+  a.ir('revision');
+  assert.match(a.$('.cruce').textContent, /llevas 3 de 14 días/);
+  const b = await abrir({ modelo: modeloCon(m => { m.diario.cruce = { dias: 20, minimo: 14, habitos: [{ id: 1, n: 'Entreno', evitar: false, con: 4.5, sin: 3, dias_con: 9 }] }; }) });
+  b.ir('revision');
+  assert.match(b.$('[data-cruce="1"]').textContent, /Entreno.*4\.5.*3/);
+});

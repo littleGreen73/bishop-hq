@@ -64,7 +64,28 @@ def ver(ctx, d):
     semana = [(hoy - timedelta(days=i)).isoformat() for i in range(6, -1, -1)]
     return {"activo": activo(ctx), "hora": hora(ctx), "preguntas": preguntas(ctx), "hecho": hoy.isoformat() in a,
             "animo": a.get(hoy.isoformat()), "semana": [{"fecha": f, "animo": a.get(f)} for f in semana],
-            "puede": _boveda(ctx) is not None}
+            "puede": _boveda(ctx) is not None, "cruce": cruce(d, hoy)}
+
+
+MIN_DIAS_CRUCE, DIAS_CRUCE = 14, 90
+
+
+def cruce(d, hoy):
+    """Hábitos × ánimo de los últimos 90 días: por hábito, el ánimo medio los días que se cumplió y los que no.
+    Sin al menos 14 días con ánimo, solo dice cuántos hay (sin sacar conclusiones de pocos datos)."""
+    desde = (hoy - timedelta(days=DIAS_CRUCE - 1)).isoformat()
+    a = {k: v for k, v in _animos(d).items() if desde <= k <= hoy.isoformat()}
+    out = {"dias": len(a), "minimo": MIN_DIAS_CRUCE, "habitos": []}
+    if len(a) < MIN_DIAS_CRUCE:
+        return out
+    media = lambda xs: round(sum(xs) / float(len(xs)), 1) if xs else None
+    for h in d["habitos"]:
+        hechos = set(h["dias"])
+        con = [v for k, v in a.items() if k in hechos]
+        sin = [v for k, v in a.items() if k not in hechos]
+        out["habitos"].append({"id": h["id"], "n": h["n"], "evitar": h.get("tipo") == "evitar",
+                               "con": media(con), "sin": media(sin), "dias_con": len(con)})
+    return out
 
 
 def _nota(fecha, pares, animo):
