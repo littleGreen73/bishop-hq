@@ -105,9 +105,12 @@ def _visible(hecha, hecha_en, hoy):
 
 
 def _tareas(e, d, hoy, proyectos):
-    """(tareas para la pantalla, las tuyas para puntuar los días, ids de las hechas hoy)."""
+    """(tareas para la pantalla, las tuyas para puntuar los días, ids de las hechas hoy).
+    Tras «Empezar de cero», lo pendiente con fecha anterior al corte no sale (sigue en su nota o en estado.json)."""
     domingo = hoy + timedelta(days=6 - hoy.weekday())
     filas, mias, n = [], [], 0
+    cor = datos.corte(d)
+    oculta = lambda due, hecha: bool(cor) and not hecha and bool(due) and due < cor
     for t in e["tareas"]:
         if t.get("nota"):
             continue
@@ -117,7 +120,7 @@ def _tareas(e, d, hoy, proyectos):
         pri = t.get("pri", 2)
         mias.append({"x": t["x"], "due": due, "hecha_en": hecha_en, "pri": pri,
                      "ar": _area_casilla(t.get("texto"), t["archivo"], proyectos)})
-        if _visible(t["hecha"], hecha_en, hoy):
+        if _visible(t["hecha"], hecha_en, hoy) and not oculta(t["due"], t["hecha"]):
             col = _columna(due, hoy, domingo)
             filas.append(((ORDEN_COL[col], pri, t["due"], 0, n), {
                 "id": t["id"], "x": t["x"], "p": _origen(t["archivo"], proyectos), "d": _etiqueta(col, due), "col": col,
@@ -131,7 +134,7 @@ def _tareas(e, d, hoy, proyectos):
         due = fecha_de(t["due"]) if t["due"] else None
         hecha_en = fecha_de(t["hecha_en"]) if t["hecha"] and t["hecha_en"] else None
         mias.append({"x": t["x"], "due": due, "hecha_en": hecha_en, "ar": t["ar"], "pri": t["prioridad"]})
-        if _visible(t["hecha"], hecha_en, hoy):
+        if _visible(t["hecha"], hecha_en, hoy) and not oculta(t["due"], t["hecha"]):
             col = _columna(due, hoy, domingo)
             filas.append(((ORDEN_COL[col], t["prioridad"], t["due"] or "9999", 1, n), {
                 "id": t["id"], "x": t["x"], "p": t["p"], "d": _etiqueta(col, due), "col": col, "ar": t["ar"], "min": t["min"],
@@ -157,6 +160,16 @@ def _tareas(e, d, hoy, proyectos):
     tareas = [f[1] for f in filas]
     hechas_hoy = [t["id"] for t in tareas if t["hecha"] and not t.get("ro")]
     return tareas, mias, hechas_hoy
+
+
+def _empezar_de_cero(e, d):
+    """{fecha del corte o "", cuántas pendientes quedan ocultas por él}."""
+    cor = datos.corte(d)
+    if not cor:
+        return {"fecha": "", "ocultas": 0}
+    n = sum(1 for t in e["tareas"] if not t.get("nota") and not t["hecha"] and t["due"] and t["due"] < cor)
+    n += sum(1 for t in d["tareas"] if not t["hecha"] and t["due"] and t["due"] < cor)
+    return {"fecha": cor, "ocultas": n}
 
 
 def _motivo(t):
@@ -430,7 +443,7 @@ def modelo(ctx, forzar=False):
     return {
         "fuente": "demo" if ctx.demo else "real", "hoy": hoy_iso, "generado": ahora.strftime(datos.FMT_MOMENTO),
         "areas": copy.deepcopy(d["areas"]), "habitos": habitos,
-        "tareas": tareas, "hechas_hoy": hechas_hoy, "ahora": _ahora(tareas, datos.energia_hoy(d, hoy)), "energia_hoy": datos.energia_hoy(d, hoy),
+        "tareas": tareas, "hechas_hoy": hechas_hoy, "ahora": _ahora(tareas, datos.energia_hoy(d, hoy)), "energia_hoy": datos.energia_hoy(d, hoy), "empezar_de_cero": _empezar_de_cero(e, d),
         "decidir": copy.deepcopy(e["decidir"]), "bandeja": copy.deepcopy(e["bandeja"]), "correo": _correo(e, hoy),
         "conocimiento": copy.deepcopy(e["conocimiento"]), "biblia": copy.deepcopy(e["biblia"]),
         "notas": [dict(n) for n in sorted(d["notas"], key=lambda n: n["c"], reverse=True)],

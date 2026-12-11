@@ -797,6 +797,7 @@ let SEMANA_HEAT_DETALLE = null; // modelo.semana.heat_detail: trabajo, personal,
 let CONOCIMIENTO_STATS = {captado:261, revisado:249, util:71, wiki:59, descartado:178, hoy:14, pendientes:12, prompts:6, repos:9};   // modelo.stats.conocimiento; pendientes = insignia del dock
 let BANDEJA_STATS = {captados:38, utiles:12, porRevisar:9, descartados:17};   // modelo.stats.bandeja
 let PUNTOS = null;             // modelo.puntuacion {total, tareas, foco, hab, ent}; null = puntuacion() la calcula en local
+let CERO = {fecha:'', ocultas:0};   // modelo.empezar_de_cero
 let ENERGIA_HOY = '';           // modelo.energia_hoy: baja, media, alta o vacío
 const ENERGIAS = {baja:['Baja',1], media:['Media',2], alta:['Alta',3]};
 const DESPEJAR = 3;              // lo de 3 min o menos va antes en «¿Qué hago ahora?»
@@ -1665,6 +1666,13 @@ async function cambiarEnergia(id){
   const r=await escribir('/api/tarea/energia',{id, energia:nueva});
   if(r&&r.ok) toast(nueva?`Pide energía ${nueva}`:'Energía sin indicar');
 }
+S.ceroArmado = false;
+async function empezarDeCero(deshacer){
+  if(!deshacer && !S.ceroArmado){ S.ceroArmado=true; render(); toast('Se ocultan las vencidas sin borrar nada ni tocar tus notas. Pulsa otra vez para confirmar'); return }
+  S.ceroArmado=false;
+  const r=await escribir('/api/empezar-de-cero', deshacer?{deshacer:true}:{});
+  if(r&&r.ok) toast(deshacer?'Vuelven a verse todas las tareas':'Listo: empiezas de cero. Las vencidas siguen en tus notas y se pueden recuperar con «Deshacer»');
+}
 async function cambiarPrioridad(id){
   const t=D.tareas.find(x=>x.id===id); if(!t) return;
   const nueva = (t.pri||2)%3+1;
@@ -1840,9 +1848,10 @@ V.tareas = () => {
     <button class="btn pri" type="submit">Añadir</button></form>`;
   return cabecera('Tareas', sinServidor() ? `${D.tareas.length} en todas las bóvedas` : `${abiertas} abiertas · ${S.hecho.size} hechas hoy`) +
   `<div class="vh"><h1>Tareas</h1>${nueva}<button class="btn" data-act="ahora">¿Qué hago ahora?</button></div>` + focoSemanaLinea() + energiaHoyHTML() +
+  (CERO.fecha?`<div class="cerolinea muted sm2" data-cero>Empezaste de cero el ${esc(fechaDMA(CERO.fecha))}: ${CERO.ocultas} ${CERO.ocultas===1?'tarea antigua oculta':'tareas antiguas ocultas'} (siguen en tus notas). <button class="lnk sm" data-act="cero-deshacer">Deshacer</button></div>`:'') +
   pills(['Todas',...AV.map(a=>a.n),'Por voz'].map(n=>[n,cnt(n)]), S.filtroT, 'T') +
   `<section class="grid4 grow tcols">${cols.map(([k,t,c])=>{ const it=D.tareas.filter(x=>x.col===k&&f(x));
-    return `<div class="card col sc tcol"><div class="mrow"><span class="eb" style="color:${c}">${t}</span><span class="acts">${k==='v'&&it.length&&sinServidor()?'<button class="btn sm" data-act="rollover">Pasar a hoy</button>':''}<span class="mono muted sm">${it.length}</span></span></div>
+    return `<div class="card col sc tcol"><div class="mrow"><span class="eb" style="color:${c}">${t}</span><span class="acts">${k==='v'&&it.length&&sinServidor()?'<button class="btn sm" data-act="rollover">Pasar a hoy</button>':''}${k==='v'&&it.length&&!sinServidor()?`<button class="btn sm" data-act="cero" title="Oculta las vencidas sin borrar nada ni tocar tus notas">${S.ceroArmado?'¿Seguro? Pulsa otra vez':'Empezar de cero'}</button>`:''}<span class="mono muted sm">${it.length}</span></span></div>
     ${it.map(x=>tareaHTML(x,true)).join('') || '<span class="muted sm">Nada por aquí</span>'}</div>` }).join('')}</section>`;
 };
 V.correo = () => {
@@ -2954,6 +2963,7 @@ function aplicarModelo(m, forzar, t){
   PUNTOS = pu && typeof pu==='object' ? {total:num(pu.total), tareas:num(pu.tareas), foco:num(pu.foco), hab:num(pu.hab), ent:num(pu.ent)} : null;
   const ah = m.ahora;
   ENERGIA_HOY = ENERGIAS[m.energia_hoy] ? m.energia_hoy : '';
+  const c0=m.empezar_de_cero&&typeof m.empezar_de_cero==='object'?m.empezar_de_cero:{}; CERO={fecha:txt(c0.fecha), ocultas:Math.max(0,Math.round(num(c0.ocultas)))};
   AHORA = ah && typeof ah==='object' ? {tarea: ah.tarea && typeof ah.tarea==='object' ? {...ah.tarea, id:txt(ah.tarea.id)} : null, pendientes:num(ah.pendientes), motivo:txt(ah.motivo)} : null;
   FUENTES = m.fuentes && typeof m.fuentes==='object' ? m.fuentes : null;
   MOTORES = lista(m.motores).filter(Array.isArray).map(x=>[txt(x[0]), txt(x[1]), txt(x[2]), txt(x[3])]);
@@ -3229,6 +3239,8 @@ document.addEventListener('click',e=>{
   else if(d.act==='crear-boveda') crearBoveda();
   else if(d.act==='foco-semana-guardar') guardarFocoSemana();
   else if(d.act==='equi-guardar') guardarRueda();
+  else if(d.act==='cero') empezarDeCero(false);
+  else if(d.act==='cero-deshacer') empezarDeCero(true);
   else if(d.act==='trim-cerrar') cerrarTrimestral();
   else if(d.diatarea){ S.diaTarea = S.diaTarea===d.diatarea ? null : d.diatarea; render() }
   else if(d.franja) crearBloque(d.franja);

@@ -785,6 +785,29 @@ def bloque_borrar(ctx, bid):
     return actualizar(ctx, cambiar)
 
 
+# ---------------------------------------------------------------- empezar de cero (ocultar lo vencido antiguo, sin borrar nada)
+
+def corte(d):
+    """Fecha (aaaa-mm-dd) desde la que se empezó de cero: lo pendiente con fecha anterior no se enseña. "" si no hay."""
+    c = d.get("empezar_de_cero")
+    return (_fecha(c.get("fecha")) or "") if isinstance(c, dict) else ""
+
+
+def empezar_de_cero(ctx, deshacer=False):
+    """Oculta las tareas pendientes vencidas (de las bóvedas y propias) sin tocar ningún fichero ni borrar nada.
+    Con deshacer=True vuelven a verse todas."""
+    if not isinstance(deshacer, bool):
+        raise ValueError("«deshacer» tiene que ser verdadero o falso.")
+
+    def cambiar(d):
+        if deshacer:
+            d.pop("empezar_de_cero", None)
+        else:
+            d["empezar_de_cero"] = {"fecha": ctx.hoy().isoformat(), "hecho": ctx.ahora().strftime(FMT_MOMENTO)}
+        return corte(d)
+    return actualizar(ctx, cambiar)
+
+
 # ---------------------------------------------------------------- tareas propias (las que no están en ninguna nota)
 
 def tarea_nueva(ctx, texto, area=None, minutos=None, due=None, origen=None, voz=False, prioridad=None, energia=None):

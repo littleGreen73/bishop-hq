@@ -249,6 +249,12 @@ function crearServidor(op = {}) {
       if (typeof c.id !== 'string' || typeof c.texto !== 'string' || typeof c.revision !== 'string') throw new ErrorHTTP(400, 'borrador no válido');
       return { ok: true, resumen: typeof srv.textoIA === 'function' ? srv.textoIA(c) : srv.textoIA };
     },
+    '/api/empezar-de-cero': c => {    // como datos.empezar_de_cero: oculta las vencidas sin tocar nada
+      if (c.deshacer !== undefined && typeof c.deshacer !== 'boolean') throw new ErrorHTTP(400, '«deshacer» tiene que ser verdadero o falso.');
+      if (c.deshacer) { modelo.tareas.push(...(modelo._ocultas || [])); modelo._ocultas = []; modelo.empezar_de_cero = { fecha: '', ocultas: 0 }; }
+      else { modelo._ocultas = modelo.tareas.filter(t => t.col === 'v' && !t.hecha); modelo.tareas = modelo.tareas.filter(t => !(t.col === 'v' && !t.hecha)); modelo.empezar_de_cero = { fecha: modelo.hoy, ocultas: modelo._ocultas.length }; }
+      return salida({ corte: modelo.empezar_de_cero.fecha });
+    },
     '/api/tarea/energia': c => {       // como datos.tarea_energia
       if (!['', 'baja', 'media', 'alta'].includes(c.energia)) throw new ErrorHTTP(400, 'La energía tiene que ser baja, media o alta.');
       const t = modelo.tareas.find(x => x.id === c.id && x.propia);

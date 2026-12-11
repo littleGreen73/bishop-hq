@@ -21,6 +21,7 @@
 "bloques": {"lista":[{"id":"b-1","fecha":"2026-11-04","ini":"09:00","fin":"10:00","texto":"Revisar el PR de la factoría","ar":"trabajo"}],"activo":null},
 "trimestral": {"toca":false,"trimestre":"","proxima":"2026-12-25","ultima":null},
 "energia_hoy": "",
+"empezar_de_cero": {"fecha":"","ocultas":0},
 "equilibrio": {"semana":"2026-W45","actual":{},"anterior":{"trabajo":6,"salud":5},"historico":[{"semana":"2026-W44","media":5.5}],"areas":["trabajo","cliente","salud","estudio","personal"]},
 "foco_semana": {"semana":"2026-W45","items":[],"anterior":["Cerrar la integración del ERP"]},
 "capsula": {"estado":"sin_escribir","abrir":"2026-12-31","escrita":"","faltan":57,"nota":"","puede":true},
