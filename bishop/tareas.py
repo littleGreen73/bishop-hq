@@ -13,6 +13,8 @@ RE_SELLO_ESPACIO = re.compile("\\s*" + RE_SELLO.pattern)
 PRIORIDADES = (("\U0001f53a", 1), ("\u23eb", 1), ("\U0001f53c", 2), ("\U0001f53d", 3), ("\u23ec", 3))
 RE_PRIORIDAD = re.compile("\\s*(?:%s)\ufe0f?" % "|".join(e for e, _ in PRIORIDADES))
 PRIORIDAD_DEF = 2
+RE_ENERGIA = re.compile(r"\[energia::\s*(baja|media|alta)\s*\]", re.I)
+RE_DURACION = re.compile(r"\[duracion::\s*(\d{1,3})\s*(?:min|m)?\s*\]", re.I)
 EXCLUIDAS = ("/tasks/", "/specs/", "/raw/", "/archivo/")
 
 
@@ -33,8 +35,11 @@ def casillas(ctx, bovedas):
                 d = RE_DUE.search(m[4]) if m else None
                 if not d:
                     continue
+                en, dur = RE_ENERGIA.search(m[4]), RE_DURACION.search(m[4])
+                sin_campos = RE_DURACION.sub("", RE_ENERGIA.sub("", m[4]))
                 out.append({"id": "%s:%d" % (r, i),
-                            "x": re.sub(r"\s#[\w\-/]+", "", limpia(RE_PRIORIDAD.sub("", RE_DUE.sub("", RE_SELLO.sub("", m[4]))))).strip(),
+                            "x": re.sub(r"\s#[\w\-/]+", "", limpia(RE_PRIORIDAD.sub("", RE_DUE.sub("", RE_SELLO.sub("", sin_campos))))).strip(),
+                            "en": en[1].lower() if en else "", "dur": min(480, int(dur[1])) if dur and int(dur[1]) else 0,
                             "pri": prioridad(m[4]),
                             "due": d[1], "hecha": m[2].lower() == "x", "archivo": r, "linea": i,
                             "texto": l, "voz": "#voz" in m[4], "p": p.stem, "nota": False})

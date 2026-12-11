@@ -209,7 +209,8 @@ function crearServidor(op = {}) {
       const hoy = modelo.hoy, lunes = new Date(hoy + 'T12:00:00'), dom = fecha(lunes.getTime() + (6 - ((lunes.getDay() + 6) % 7)) * 86400000);
       const col = !due ? 'a' : due < hoy ? 'v' : due === hoy ? 'h' : due <= dom ? 's' : 'a';
       if (c.prioridad !== undefined && ![1, 2, 3].includes(c.prioridad)) throw new ErrorHTTP(400, 'La prioridad tiene que ser 1, 2 o 3.');
-      const t = { id: `u-srv-${++contador}`, x, p: 'BISHOP', d: due ? etiquetaDia(due) : '—', col, ar, min, voz: !!c.voz, due, hecha: false, propia: true, pri: c.prioridad || 2 };
+      if (c.energia !== undefined && !['', 'baja', 'media', 'alta'].includes(c.energia)) throw new ErrorHTTP(400, 'La energía tiene que ser baja, media o alta.');
+      const t = { id: `u-srv-${++contador}`, x, p: 'BISHOP', d: due ? etiquetaDia(due) : '—', col, ar, min, voz: !!c.voz, due, hecha: false, propia: true, pri: c.prioridad || 2, ...(c.energia ? { en: c.energia } : {}) };
       modelo.tareas.push(t);
       const clave = u => [ORDEN_COL[u.col], u.ro ? 1 : 0, u.due || '9999'];
       modelo.tareas = modelo.tareas.map((u, i) => [u, i]).sort(([a, i], [b, j]) => {
@@ -247,6 +248,18 @@ function crearServidor(op = {}) {
     '/api/decidir/resumen': c => {
       if (typeof c.id !== 'string' || typeof c.texto !== 'string' || typeof c.revision !== 'string') throw new ErrorHTTP(400, 'borrador no válido');
       return { ok: true, resumen: typeof srv.textoIA === 'function' ? srv.textoIA(c) : srv.textoIA };
+    },
+    '/api/tarea/energia': c => {       // como datos.tarea_energia
+      if (!['', 'baja', 'media', 'alta'].includes(c.energia)) throw new ErrorHTTP(400, 'La energía tiene que ser baja, media o alta.');
+      const t = modelo.tareas.find(x => x.id === c.id && x.propia);
+      if (!t) throw new ErrorHTTP(400, 'Esa tarea no existe.');
+      if (c.energia) t.en = c.energia; else delete t.en;
+      return salida({ tarea: { id: t.id, energia: c.energia } });
+    },
+    '/api/energia': c => {
+      if (!['', 'baja', 'media', 'alta'].includes(c.nivel)) throw new ErrorHTTP(400, 'La energía tiene que ser baja, media o alta.');
+      modelo.energia_hoy = c.nivel;
+      return salida({ energia_hoy: c.nivel });
     },
     '/api/tarea/prioridad': c => {
       if (![1, 2, 3].includes(c.prioridad)) throw new ErrorHTTP(400, 'La prioridad tiene que ser 1 (crítica), 2 (importante) o 3 (si hay tiempo).');
