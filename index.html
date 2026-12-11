@@ -446,7 +446,7 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line2);border-
 .bloqfoco{margin-bottom:6px}.dockbq{font-size:12px;white-space:nowrap}
 .cierrec{display:flex;flex-direction:column;gap:6px}.cierrec .fld{padding:6px 10px;font-size:13px}.ansem{display:flex;gap:6px;font-size:15px}
 .nbv #nbar{width:130px}
-.aldia{margin:0 0 14px}.vencc{margin-top:16px}.pnform{display:flex;gap:8px;align-items:center}.pnform #pnn{width:200px}.perav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.personas{display:grid;grid-template-columns:minmax(220px,1fr) 2fr;gap:16px;align-items:start}.perfi{display:flex;flex-direction:column;gap:12px}.percon{display:flex;gap:8px}.percon input{flex:1}.perform{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.perform label{display:flex;flex-direction:column;gap:4px}.perwide{grid-column:1/-1}.perform textarea.fld{padding:8px 10px;resize:vertical}.perhis{list-style:none;margin:0;padding:0}.perhis li{padding:5px 0;border-bottom:1px solid var(--line)}@media (max-width:820px){.personas{grid-template-columns:1fr}}.vlist{list-style:none;margin:8px 0 12px;padding:0}.vlist li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0 7px 10px;border-left:3px solid var(--c);border-bottom:1px solid var(--line)}.vlist li.vwarn b{color:var(--warn)}.vlist li.vbad b{color:var(--bad)}.vform{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end}.vform label{display:flex;flex-direction:column;gap:4px}.aldia-l{margin:6px 0 8px;padding-left:18px}.aldia-l li{margin:2px 0}
+.aldia{margin:0 0 14px}.vencc{margin-top:16px}.desc{margin-top:8px;font-size:12.5px}.desl{margin:10px 0;padding-left:20px;display:flex;flex-direction:column;gap:6px}.desl li{display:grid;grid-template-columns:auto minmax(0,1fr) 150px auto;gap:8px;align-items:center}.desl .fld{min-height:30px;font-size:13px}.desg .acts{display:flex;gap:8px}.pnform{display:flex;gap:8px;align-items:center}.pnform #pnn{width:200px}.perav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.personas{display:grid;grid-template-columns:minmax(220px,1fr) 2fr;gap:16px;align-items:start}.perfi{display:flex;flex-direction:column;gap:12px}.percon{display:flex;gap:8px}.percon input{flex:1}.perform{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.perform label{display:flex;flex-direction:column;gap:4px}.perwide{grid-column:1/-1}.perform textarea.fld{padding:8px 10px;resize:vertical}.perhis{list-style:none;margin:0;padding:0}.perhis li{padding:5px 0;border-bottom:1px solid var(--line)}@media (max-width:820px){.personas{grid-template-columns:1fr}}.vlist{list-style:none;margin:8px 0 12px;padding:0}.vlist li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0 7px 10px;border-left:3px solid var(--c);border-bottom:1px solid var(--line)}.vlist li.vwarn b{color:var(--warn)}.vlist li.vbad b{color:var(--bad)}.vform{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end}.vform label{display:flex;flex-direction:column;gap:4px}.aldia-l{margin:6px 0 8px;padding-left:18px}.aldia-l li{margin:2px 0}
 .ligform{display:flex;flex-direction:column;gap:10px}.ligform label{display:flex;flex-direction:column;gap:4px}.ligrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .cruce{display:flex;flex-direction:column;gap:6px}.crh{display:grid;grid-template-columns:minmax(0,1.2fr) 1fr 1fr;gap:8px;align-items:center}.crb{display:flex;gap:6px;align-items:center}.cb{display:block;height:6px;border-radius:3px}.cb.con{background:var(--ac)}.cb.sin{background:var(--mu2)}
 .trimc{display:flex;flex-direction:column;gap:8px;border-color:var(--ac)}
@@ -1804,7 +1804,7 @@ function areaKpi(a){
 V.areas = () => {
   const sc=puntuacion(), partes=[['Tareas',sc.tareas,40],['Foco',sc.foco,30],['Hábitos',sc.hab,20],['Entreno',sc.ent,10]];
   return cabecera('Áreas','Área → meta → hábitos, proyectos y tareas') +
-  `<div class="vh"><div><h1>Áreas y metas</h1><div class="sub h1-sub">Cada tarea, hábito y proyecto cuelga de un área.</div>${nuevoHabitoHTML()}</div>
+  `<div class="vh"><div><h1>Áreas y metas</h1><div class="sub h1-sub">Cada tarea, hábito y proyecto cuelga de un área.</div>${nuevoHabitoHTML()}<label class="config-check desc"><input type="checkbox" id="descad"${S.desCadena?' checked':''}> Desglosar con la cadena de IA (si no, solo Ollama, en local)</label></div>
    <div class="card scard"><div class="smain">${anillo(sc.total,64,'var(--ac)',6)}<div><span class="eb">Puntuación de hoy</span><div class="score"><span class="big">${sc.total}</span><span class="muted">/ 100</span></div></div></div>
     <div class="sp">${partes.map(([n,v,m])=>`<div class="it">${anillo(v/m*100,34,'var(--ac)',4)}<span><b>${v}<small>/${m}</small></b>${n}</span></div>`).join('')}</div>
     <div><span class="eb">Semana</span>${sparkHTML()}</div></div></div>
@@ -2042,23 +2042,23 @@ function bloqueRevisionDecidir(d, estado){
   </div>`;
 }
 V.decidir = () => {
-  const real=!sinServidor(), usados=[...new Set(D.decidir.map(d=>d.tipo))];
+  const real=!sinServidor(), usados=[...new Set(D.decidir.map(d=>d.tipo))];   // los desgloses de metas (DESG) salen arriba, en «Todo»
   const tipos=['Todo',...(real ? [...Object.keys(TIPOS_DECIDIR).filter(n=>usados.includes(n)),...usados.filter(n=>!TIPOS_DECIDIR[n])] : Object.keys(TIPOS_DECIDIR))];
   const filtro=tipos.includes(S.filtroD)?S.filtroD:'Todo';
   const cnt=n=>D.decidir.filter(d=>n==='Todo'||d.tipo===n).length;
   const it=D.decidir.filter(d=>filtro==='Todo'||d.tipo===filtro);
   if(real && S.filtroDV==='Resueltas') return vistaResueltas();
   return cabecera('Decidir','Cola de validación') +
-  `<div class="vh"><div><h1>Te toca decidir</h1><div class="muted h1-sub">BISHOP no hace nada de esto sin tu visto bueno.</div></div><span class="big bigac">${D.decidir.length}</span></div>` +
+  `<div class="vh"><div><h1>Te toca decidir</h1><div class="muted h1-sub">BISHOP no hace nada de esto sin tu visto bueno.</div></div><span class="big bigac">${D.decidir.length+DESG.length}</span></div>` +
   (real ? segDecidir('Por decidir', RESUELTAS.lista?RESUELTAS.lista.length:'') : '') +
   pills(tipos.map(n=>[n,cnt(n)]), filtro, 'D') +
-  `<section class="col grow sc declist">${it.map(d=>{ const i=esc(d.id), t=esc(d.t), ed=DECISION_EDICIONES.get(d.id), modificado=!!ed&&ed.texto!==ed.original, resumenActual=!!ed&&!!ed.resumen&&ed.resumenPara===ed.texto, bloqueado=modificado&&!resumenActual;
+  `<section class="col grow sc declist">${filtro==='Todo'?DESG.map(desgloseHTML).join(''):''}${it.map(d=>{ const i=esc(d.id), t=esc(d.t), ed=DECISION_EDICIONES.get(d.id), modificado=!!ed&&ed.texto!==ed.original, resumenActual=!!ed&&!!ed.resumen&&ed.resumenPara===ed.texto, bloqueado=modificado&&!resumenActual;
     return `<article class="card dec" data-decision-card="${i}" style="--c:${colorTipo(d)}">
      <div class="dec-main"><span class="eb">${esc(d.tipo)}</span>
       <span class="dtx"><b>${t}</b><span class="muted sm2">BISHOP propone: ${esc(d.p)}</span><span class="mono muted sm">${esc(d.o)}</span></span>
       <span class="acts"><button class="btn sm" data-dec-abrir="${i}" aria-expanded="${!!(ed&&ed.abierta)}">${ed&&ed.abierta?'Cerrar lectura':'Leer y editar'}</button>
        <button class="btn" data-dec="${i}" data-ok="0" aria-label="Rechazar: ${t}"${bloqueado?' disabled':''}>Rechazar</button><button class="btn pri" data-dec="${i}" data-ok="1" aria-label="Aprobar: ${t}"${bloqueado?' disabled':''}>Aprobar</button></span>
-     </div>${bloqueRevisionDecidir(d,ed)}</article>` }).join('') || '<div class="card muted">Todo decidido. Buen trabajo.</div>'}</section>` + lectorHTML();
+     </div>${bloqueRevisionDecidir(d,ed)}</article>` }).join('') || (filtro==='Todo'&&DESG.length?'':'<div class="card muted">Todo decidido. Buen trabajo.</div>')}</section>` + lectorHTML();
 };
 const colorSeguro = c => /^(var\(--[a-z0-9-]+\)|#[0-9a-fA-F]{3,8})$/.test(txt(c)) ? txt(c) : 'var(--mu)';      // el servidor manda colores: solo se aceptan variables CSS o hex
 function iaReal(){
@@ -2327,6 +2327,8 @@ const FASES_LIGERO = ['Por empezar','En marcha','Bloqueado','Pausado','Hecho'];
 S.ligBorrar = null;
 S.vencBorrar = null;
 S.persona = null; S.perBorrar = null; S.filtroPR = 'Todas';
+S.desCadena = false; S.desglosando = '';
+let DESG = [];   // modelo.desgloses: metas desglosadas por la IA que esperan en Decidir
 const PER_REL = {cliente:'Cliente',club:'Club',trabajo:'Trabajo',empleo:'Empleo',personal:'Personal'};
 let PER = {lista:[{id:'p1',nombre:'Ana López',relacion:'cliente',cada:30,ultimo:'2026-09-28',cumple:'11-12',notas:'Consultoría de IA para su despacho.',proyecto:'',historial:[{fecha:'2026-09-28',nota:'Llamada de descubrimiento'}],dias:37,toca:true,cumple_en:8},
   {id:'p2',nombre:'Javi (club de motos)',relacion:'club',cada:60,ultimo:'2026-10-25',cumple:'',notas:'',proyecto:'',historial:[],dias:10,toca:false,cumple_en:null}], toca:1, cumples:[{id:'p1',nombre:'Ana López',en:8}]};   // modelo.personas; esto, solo de ejemplo
@@ -2500,10 +2502,44 @@ function objetivosHTML(a){
   const os=a.objetivos||[], real=!sinServidor();
   const filas=os.map((o,i)=>{ const pc=Math.min(100,Math.round(o.actual/o.meta*100));
     return `<div class="obj" data-obj-fila><span class="ot">${esc(o.texto)}</span><span class="mono sm">${fmtNum(o.actual)} / ${fmtNum(o.meta)}${o.unidad?' '+esc(o.unidad):''}</span>
-     <button class="btn sm ob" data-objmas="${esc(a.id)}:${i}" aria-label="Sumar 1 a ${esc(o.texto)}"${real?'':' title="Datos de ejemplo"'}>+1</button>
+     <button class="btn sm ob" data-objmas="${esc(a.id)}:${i}" aria-label="Sumar 1 a ${esc(o.texto)}"${real?'':' title="Datos de ejemplo"'}>+1</button>${botonDesglose(a.id, i, o.texto)}
      <span class="obar" role="progressbar" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(o.texto)}"><i style="width:${pc}%;background:var(--c)"></i></span></div>` }).join('');
-  return `${a.largo?`<div class="largo muted sm2"><span class="eb">Largo plazo</span> ${esc(a.largo)}</div>`:''}${filas}
+  return `${a.largo?`<div class="largo muted sm2"><span class="eb">Largo plazo</span> ${esc(a.largo)} ${botonDesglose(a.id, '', 'el largo plazo')}</div>`:''}${filas}
    ${a.pend?'':`<button class="lnk sm" data-objedit="${esc(a.id)}">${os.length||a.largo?'Editar objetivos':'+ Objetivos a 12 meses'}</button>`}`;
+}
+function botonDesglose(area, i, que){
+  const k=area+':'+i;
+  return S.desglosando===k ? '<span class="muted xs" role="status">Desglosando…</span>'
+    : `<button class="btn sm ob" data-desglosar="${esc(k)}" title="La IA lo parte en 5 a 8 tareas con fecha (método MAP). Se quedan en Decidir hasta que las apruebes." aria-label="Desglosar ${esc(que)} en tareas">Desglosar</button>`
+}
+async function desglosar(k){
+  if(S.desglosando) return;
+  const [area, i]=k.split(':'); S.desglosando=k; render();
+  const cuerpo={area, local:!S.desCadena}; if(i!=='') cuerpo.objetivo=+i;
+  const r=await escribir('/api/desglosar', cuerpo, null, 600000);
+  S.desglosando='';
+  if(r&&r.ok) toast(`${plural(lista(r.j.desglose&&r.j.desglose.tareas).length,'tarea')} propuestas en Decidir`);
+  render();
+}
+function desgloseHTML(x){
+  return `<article class="card dec desg" data-desg="${esc(x.id)}" style="--c:${colorArea(x.area)}"><div class="dec-main"><span class="eb">Desglose · ${esc(areaN(x.area))}</span>
+    <span class="dtx"><b>${esc(x.raiz||x.meta)}</b><span class="muted sm2">${x.ramas.length?esc(x.ramas.join(' · ')):'Tareas propuestas'}</span><span class="mono muted sm">${esc(x.proveedor||'IA')} · ${esc(diaMes(x.fecha))}</span></span></div>
+    <ol class="desl">${x.tareas.map((t,i)=>`<li><input type="checkbox" id="dk-${esc(x.id)}-${i}" checked aria-label="Crear esta tarea"><label class="vhid" for="dt-${esc(x.id)}-${i}">Tarea ${i+1}</label><input class="fld" id="dt-${esc(x.id)}-${i}" maxlength="200" value="${esc(t.texto)}"><label class="vhid" for="df-${esc(x.id)}-${i}">Fecha</label><input class="fld" type="date" id="df-${esc(x.id)}-${i}" value="${esc(t.fecha)}"><span class="muted xs">${t.minutos} min${t.energia?' · '+esc(t.energia):''}</span></li>`).join('')}</ol>
+    <div class="acts"><button class="btn sm pri" data-desg-ok="${esc(x.id)}">Crear las marcadas</button><button class="btn sm" data-desg-no="${esc(x.id)}">Descartar</button></div></article>`
+}
+async function aprobarDesglose(id){
+  const x=DESG.find(y=>y.id===id); if(!x) return;
+  const v=k=>{ const e=document.getElementById(k); return e?e.value.trim():'' };
+  const tareas=x.tareas.map((t,i)=>({t,i})).filter(({i})=>{ const c=document.getElementById(`dk-${id}-${i}`); return c&&c.checked })
+    .map(({t,i})=>({texto:v(`dt-${id}-${i}`), fecha:v(`df-${id}-${i}`), minutos:t.minutos, energia:t.energia}));
+  if(!tareas.length){ toast('Marca al menos una tarea, o descarta el desglose'); return }
+  if(tareas.some(t=>!t.texto)){ toast('Hay una tarea sin texto'); return }
+  const r=await escribir('/api/desglose/aprobar',{id, tareas});
+  if(r&&r.ok){ toast(`${plural(lista(r.j.tareas).length,'tarea')} creada${tareas.length===1?'':'s'}${r.j.nota?' · plan guardado en la bóveda':''}`); render() }
+}
+async function descartarDesglose(id){
+  const r=await escribir('/api/desglose/descartar',{id});
+  if(r&&r.ok){ toast('Desglose descartado'); render() }
 }
 function objEditorHTML(a){
   const os=(a.objetivos||[]).concat([{},{},{},{},{}]).slice(0,5);
@@ -3158,6 +3194,8 @@ function aplicarModelo(m, forzar, t){
     cada:Math.round(num(x.cada)), ultimo:txt(x.ultimo), cumple:txt(x.cumple), notas:txt(x.notas), proyecto:txt(x.proyecto),
     historial:lista(x.historial).filter(h=>h&&typeof h==='object').map(h=>({fecha:txt(h.fecha), nota:txt(h.nota)})), dias:nul(x.dias), toca:x.toca===true, cumple_en:nul(x.cumple_en)})),
     toca:Math.round(num(pe.toca)), cumples:lista(pe.cumples).filter(c=>c&&typeof c==='object').map(c=>({id:txt(c.id), nombre:txt(c.nombre), en:Math.round(num(c.en))}))};
+  DESG = lista(m.desgloses).filter(x=>x&&typeof x==='object'&&txt(x.id)).map(x=>({id:txt(x.id), area:AREAS[x.area]?x.area:'personal', meta:txt(x.meta), fecha:txt(x.fecha),
+    proveedor:txt(x.proveedor), raiz:txt(x.raiz), ramas:lista(x.ramas).filter(r=>typeof r==='string'&&r.trim()).slice(0,4).map(r=>r.trim()), tareas:lista(x.tareas).filter(t=>t&&typeof t==='object').map(t=>({texto:txt(t.texto), minutos:Math.round(num(t.minutos))||25, energia:ENERGIAS[t.energia]?t.energia:'', fecha:txt(t.fecha)}))}));
   const vc=m.vencimientos&&typeof m.vencimientos==='object'?m.vencimientos:{};
   VENC = {lista:lista(vc.lista).filter(x=>x&&typeof x==='object'&&/^\d{4}-\d{2}-\d{2}$/.test(x.fecha)).map(x=>({id:txt(x.id), nombre:txt(x.nombre), categoria:VENC_CAT[x.categoria]?x.categoria:'otro',
     fecha:x.fecha, repeticion:VENC_REP[x.repeticion]?x.repeticion:'ninguna', aviso:Math.round(num(x.aviso)), importe:typeof x.importe==='number'?x.importe:null,
@@ -3468,6 +3506,9 @@ document.addEventListener('click',e=>{
   else if(d.act==='crear-boveda') crearBoveda();
   else if(d.act==='crear-ligero') crearLigero();
   else if(d.act==='per-contacto'||d.act==='per-borrar') accionPersona(d.act);
+  else if(d.desglosar) desglosar(d.desglosar);
+  else if(d.desgOk) aprobarDesglose(d.desgOk);
+  else if(d.desgNo) descartarDesglose(d.desgNo);
   else if(d.per!==undefined){ S.persona=d.per; S.perBorrar=null; if(ACTUAL!=='personas') ir('personas'); else render() }
   else if(d.act==='venc-borrar'||d.act==='venc-renovar'||d.act==='venc-tarea') accionVenc(d.act, d.vid);
   else if(d.act==='poner-al-dia') ponerAlDia();
@@ -3503,6 +3544,7 @@ document.addEventListener('dragover',e=>{ const f=e.target.closest&&e.target.clo
 document.addEventListener('drop',e=>{ const f=e.target.closest&&e.target.closest('[data-franja]'); if(!f) return; e.preventDefault(); let id=''; try{ id=e.dataTransfer.getData('text/plain') }catch(_){} crearBloque(f.dataset.franja, id||S.diaTarea) });
 document.addEventListener('change',e=>{
   const t=e.target, d=t.dataset||{};
+  if(t.id==='descad'){ S.desCadena=t.checked; return }
   if(d.task) marcarTarea(d.task, t.checked);
   if(d.hab) marcarHabito(d.hab, t.checked);
   if(d.plan){ const i=+d.plan; S.plan.has(i)?S.plan.delete(i):S.plan.add(i); render() }

@@ -300,6 +300,24 @@ function crearServidor(op = {}) {
       Object.assign(modelo.trimestral, { hecha: modelo.hoy, nota: (c.nota || '').trim(), ultima: { trimestre: modelo.trimestral.trimestre, fecha: modelo.hoy } });
       return salida({ trimestral: copia(modelo.trimestral) });
     },
+    '/api/desglosar': c => {
+      const x = { id: 'd-1', area: c.area, meta: 'Estar en forma', fecha: '2026-11-04', proveedor: c.local === false ? 'Claude' : 'Ollama',
+        raiz: 'Correr una media maratón', ramas: ['Base aeróbica'],
+        tareas: [{ texto: 'Elegir la carrera', minutos: 15, energia: 'baja', fecha: '2026-11-04' },
+          { texto: 'Hacer el plan', minutos: 45, energia: 'alta', fecha: '2026-11-06' },
+          { texto: 'Comprar zapatillas', minutos: 60, energia: 'media', fecha: '2026-11-09' }] };
+      modelo.desgloses = [x];
+      return salida({ desglose: x });
+    },
+    '/api/desglose/aprobar': c => {
+      if (!modelo.desgloses.some(x => x.id === c.id)) throw new ErrorHTTP(400, 'Ese desglose ya no existe.');
+      modelo.desgloses = modelo.desgloses.filter(x => x.id !== c.id);
+      return salida({ tareas: c.tareas.map((t, i) => ({ id: 'u-d' + i, x: t.texto })), nota: 'Kb/personal/planes/plan.md' });
+    },
+    '/api/desglose/descartar': c => {
+      modelo.desgloses = modelo.desgloses.filter(x => x.id !== c.id);
+      return salida();
+    },
     '/api/persona/nueva': c => {
       if (typeof c.nombre !== 'string' || !c.nombre.trim()) throw new ErrorHTTP(400, 'Escribe el nombre.');
       const x = { id: 'p-' + (modelo.personas.lista.length + 2), nombre: c.nombre.trim(), relacion: c.relacion || 'personal', cada: 30, ultimo: '',
