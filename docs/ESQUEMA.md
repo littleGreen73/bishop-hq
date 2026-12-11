@@ -43,6 +43,11 @@ Tres capas, de menos a más prioridad: los valores por defecto del programa, `bi
 | `compilar.segundos` | `1800` | Tiempo máximo de una compilación |
 | `telegram.activo` | `false` | Arranca el bot de Telegram (se lee solo al arrancar) |
 | `telegram.chat_ids` | `[]` | Números de los chats a los que contesta. El bot los consulta en cada mensaje; el fichero se vuelve a leer cuando el panel hace una petición (recargarlo basta) |
+| `mappy.activo` | `true` | Enseña la bandeja de Mappy (notas capturadas fuera de BISHOP) |
+| `mappy.carpeta` | `""` | Carpeta de notas `.md`/`.txt` (y fotos `.jpg`, `.png`, `.heic`) para Mappy, en Mac y Windows; relativa a `raiz` o absoluta. Vacía: sin carpeta. Lo resuelto pasa a su subcarpeta `Procesadas` |
+| `mappy.notas_apple` | `true` | Solo en macOS: lee también una carpeta de Notas de Apple con AppleScript (la primera vez macOS pide permiso para controlar Notas) |
+| `mappy.bandeja_apple` | `"Bandeja"` | Carpeta de Notas de Apple que lee Mappy |
+| `mappy.procesadas_apple` | `"Procesadas"` | Carpeta de Notas de Apple a la que se mueve cada nota resuelta (se crea si no existe) |
 
 `bishop.json` fija las bóvedas de este proyecto, sube `claude.segundos` a 300 y deja Gmail, calendario y Telegram desactivados. `bishop.local.ejemplo.json` es la plantilla para copiar a `bishop.local.json`.
 
@@ -127,6 +132,7 @@ El registro de lo que se ha hecho desde el panel: una línea JSON por acción, s
 | `nota_editada` | `archivo` | Se guarda una nota de `wiki/` |
 | `raw_descartado` | `archivo` | Se descarta una captura de `raw/`; al deshacerlo, se quita la marca |
 | `compilacion` | `estado`, `fuentes`, `resultado` | Termina una compilación (`hecho`, `error` o `cancelado`) |
+| `mappy` | `id`, `eleccion`, `resultado` | Se resuelve una nota de la bandeja de Mappy (`tarea`, `apunte`, `obsidian` o `archivar`) |
 
 Las acciones sobre hábitos, tareas propias, apuntes y foco no pasan por aquí: sus datos están en `estado.json`.
 
@@ -177,6 +183,7 @@ El servidor solo escucha en `127.0.0.1`, por defecto en el puerto 8770.
 | `/api/decidir/item` | `id` | Contenido UTF-8 completo (máximo 1 MB) y huella SHA-256 del original para detectar cambios concurrentes |
 | `/api/decidir/resueltas` | | `resueltas`: hasta 200 decisiones ya tomadas, las más recientes primero. Cada una trae `id`, `t` (título), `aprobado`, `resultado`, `cuando`, `tipo` (`Wiki` o `Revisar`) y `existe` (si el fichero sigue en la bóveda, y por tanto se puede releer con `/api/decidir/item`) |
 | `/api/uso` | | El enrutador de IA: `cadena` y `proveedores`, cada uno con `id`, `n`, `listo`, `orden`, `agotado_hasta` (vacío si no lo está), `ultimo_error`, `hoy` y `ultimas_5h` (llamadas); Claude suma `uso_pct`, `reserva` y `tope` |
+| `/api/mappy` | | La bandeja de Mappy: `activo`, `fuentes` (`id`, `n`, `ok`, `motivo`), `items` (la más reciente primero: `id` —`a:` Notas de Apple, `f:` carpeta—, `origen`, `t`, `texto`, `fecha`, `imagen` y `propuesta`, o `null` si aún no se ha calculado), `pendientes` y `sin_propuesta`. La `propuesta` trae `accion`, `area`, `titulo`, `fecha`, `proyecto`, `confianza` (0–100), `motivo` y `origen` (`ollama` o `reglas`) |
 | `/api/configuracion` | | `capas` (`comun` y `equipo`), `revisiones` para detectar ediciones concurrentes y el estado booleano de la URL ICS (`ics`); nunca devuelve la URL |
 
 El estado de las bóvedas se guarda en caché 20 segundos; `forzar` lo vuelve a leer.
@@ -193,6 +200,7 @@ Los cambios sobre datos propios devuelven `{"ok": true, "panel": …}` con el mo
 | `/api/tarea/propia` | `id` y `hecha` | `tarea` |
 | `/api/apunte` | `texto` y, opcional, `area` (`personal`) | `apunte` |
 | `/api/apunte/borrar` | `id` | `borrado`: `true` si existía |
+| `/api/mappy/resolver` | `id`, `accion` (`tarea`, `apunte`, `obsidian` o `archivar`) y, opcionales, `titulo`, `area` y `fecha` (por defecto los de la propuesta; `fecha` vacía = sin fecha) | `resultado` (texto) y `mappy` (la bandeja ya sin esa nota). Crea la tarea propia (origen «Mappy») o el apunte, o escribe `raw/inbox/<fecha>-<titulo>.md` en la bóveda de conocimiento (`fuente: mappy`), o solo la archiva; después saca la nota de la bandeja y lo apunta en `decisiones.jsonl` (`accion: "mappy"`) |
 | `/api/capsula` | `carta` (hasta 20 000 caracteres) y, opcionales, `abrir` (`aaaa-mm-dd`, posterior a hoy y a menos de 10 años; por defecto el 31 de diciembre del año que viene si ya es diciembre, o el de este año) y `reescribir` (`true` para sustituir una cápsula aún sellada) | `capsula`: `abrir` y `nota`. Escribe `personal/capsula-AAAA.md` en la bóveda de conocimiento (con `-2`, `-3`… si ya existe otra nota con ese nombre) y la ficha `capsula` en `estado.json` |
 
 | Ruta | Cuerpo | Respuesta (además de `ok`, `estado` y `panel`) |
@@ -207,6 +215,7 @@ Los cambios sobre datos propios devuelven `{"ok": true, "panel": …}` con el mo
 |---|---|---|
 | `/api/compilar` | `archivos` (lista de rutas de `raw/`; vacía: todo lo que esté por compilar) | `{"ok": true, "trabajo": …}`. Lanza Claude Code en la bóveda de conocimiento; necesita `claude.activo` |
 | `/api/compilar/cancelar` | `{}` | `{"ok": true}`; 400 si no hay nada en marcha |
+| `/api/mappy/proponer` | `{}` o `id` | La bandeja (como `/api/mappy`) y `propuestas` (cuántas se calcularon). Sin `id`, hasta 10 notas sin propuesta. Propone Ollama en local (lo de la bandeja no sale del equipo); sin Ollama, unas reglas con confianza 40. Se guarda en `datos/mappy.json` |
 | `/api/ollama` | `messages` (lista de `{role, content}`) y, opcional, `model` | `{"text": …}` |
 | `/api/claude` | `prompt` | `{"text": …}`. Pasa por el enrutador solo con Claude, para que cuente en el uso |
 | `/api/ia` | `prompt` y, opcionales, `tipo` (`general`, `codigo`, `documento` o `rapido`) y `proveedor` (`auto` o uno de `claude`, `chatgpt`, `antigravity` y `ollama`) | `text`, `proveedor`, `nombre`, `motivo` (p. ej. «↪ Claude agotado hasta las 15:40 → responde ChatGPT», vacío si respondió el primero) y `saltados` (`proveedor` y `motivo` de cada uno que no respondió). Con `auto` se sigue `ia.cadena`, saltando lo no conectado, lo agotado y Claude si pasa de la reserva (salvo `codigo` y `documento`); con `rapido` se prueba antes Ollama. Si nadie responde, 502 con el resumen. Con un proveedor concreto, su propio error (503 apagado, 502 fallo o agotado, 504 tiempo) |

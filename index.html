@@ -1450,6 +1450,11 @@ const CAMPOS_CONFIG = [
     ['ia.reserva_claude','Reserva de Claude · % a partir del que solo atiende código y documentos','number'],
     ['ia.claude_llamadas','Llamadas a Claude en 5 h que cuentan como el 100 %','number']
   ]},
+  {titulo:'Mappy', campos:[
+    ['mappy.activo','Activar la bandeja de Mappy','check'],['mappy.carpeta','Carpeta de notas (.md, .txt, fotos) · vacío = ninguna','text'],
+    ['mappy.notas_apple','Leer también Notas de Apple (solo Mac)','check'],['mappy.bandeja_apple','Carpeta de Notas que se lee','text'],
+    ['mappy.procesadas_apple','Carpeta de Notas para lo resuelto','text']
+  ]},
   {titulo:'Gmail', campos:[
     ['gmail.activo','Activar Gmail','check'],['gmail.usuario','Cuenta de Gmail','text'],
     ['gmail.carpeta','Carpeta','text'],['gmail.max','Máximo de mensajes','number'],['gmail.archivo','Archivo de credenciales','text']
