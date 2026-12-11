@@ -26,6 +26,7 @@ CLAVES = ("version", "areas", "habitos", "tareas", "foco", "notas")
 
 MAX_NOTA = 500
 MAX_TEXTO = 200
+PRIORIDAD_DEF = 2               # 1 crítica · 2 importante · 3 si hay tiempo (método NorthPlanner)
 MAX_ELEMENTOS = 2000
 MAX_HIST = 3000
 MAX_DIAS = 366
@@ -121,6 +122,14 @@ def _pedir_area(v, defecto):
     return v
 
 
+def _pedir_prioridad(v):
+    if v is None:
+        return PRIORIDAD_DEF
+    if isinstance(v, bool) or not isinstance(v, int) or v not in (1, 2, 3):
+        raise ValueError("La prioridad tiene que ser 1 (crítica), 2 (importante) o 3 (si hay tiempo).")
+    return v
+
+
 def _pedir_minutos(v, defecto, maximo):
     if v is None:
         return defecto
@@ -203,7 +212,7 @@ def _tareas(lista):
         out.append({"id": tid, "x": x, "p": _texto(t.get("p"), 60, "BISHOP"), "ar": _en(t.get("ar"), AREAS, "personal"),
                     "min": _entero(t.get("min"), 1, TAREA_MAX, 25), "due": _fecha(t.get("due")) or "", "hecha": hecha,
                     "hecha_en": (_fecha(t.get("hecha_en")) or "") if hecha else "", "voz": t.get("voz") is True,
-                    "creada": _fecha(t.get("creada")) or ""})
+                    "creada": _fecha(t.get("creada")) or "", "prioridad": _entero(t.get("prioridad"), 1, 3, PRIORIDAD_DEF)})
     return out[-MAX_ELEMENTOS:]
 
 
@@ -471,8 +480,9 @@ def nota_borrar(ctx, nid):
 
 # ---------------------------------------------------------------- tareas propias (las que no están en ninguna nota)
 
-def tarea_nueva(ctx, texto, area=None, minutos=None, due=None, origen=None, voz=False):
+def tarea_nueva(ctx, texto, area=None, minutos=None, due=None, origen=None, voz=False, prioridad=None):
     nombre = _pedir_texto(texto, MAX_TEXTO, "la tarea")
+    pri = _pedir_prioridad(prioridad)
     ar = _pedir_area(area, "personal")
     m = _pedir_minutos(minutos, 25, TAREA_MAX)
     f = _pedir_fecha(due)
@@ -485,8 +495,20 @@ def tarea_nueva(ctx, texto, area=None, minutos=None, due=None, origen=None, voz=
             raise ValueError("Hay demasiadas tareas propias: borra alguna hecha.")
         ahora = ctx.ahora()
         t = {"id": _id_nuevo("u-", {x["id"] for x in d["tareas"]}, ahora), "x": nombre, "p": p, "ar": ar, "min": m, "due": f,
-             "hecha": False, "hecha_en": "", "voz": voz, "creada": ahora.date().isoformat()}
+             "hecha": False, "hecha_en": "", "voz": voz, "creada": ahora.date().isoformat(), "prioridad": pri}
         d["tareas"].append(t)
+        return dict(t)
+    return actualizar(ctx, cambiar)
+
+
+def tarea_prioridad(ctx, tid, prioridad):
+    pri = _pedir_prioridad(prioridad)
+
+    def cambiar(d):
+        t = next((x for x in d["tareas"] if x["id"] == tid), None) if isinstance(tid, str) else None
+        if t is None:
+            raise ValueError("Esa tarea no existe.")
+        t["prioridad"] = pri
         return dict(t)
     return actualizar(ctx, cambiar)
 

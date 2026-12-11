@@ -175,7 +175,7 @@ class TestTareas(unittest.TestCase):
         self.assertEqual(t, {
             "id": "Libre-vault/tareas.md:2", "x": "Enviar informe", "p": "Tareas", "d": "hoy", "col": "h", "ar": "trabajo", "min": 25,
             "voz": True, "due": "2026-11-04", "hecha": False, "archivo": "Libre-vault/tareas.md", "linea": 2,
-            "texto": "- [ ] Enviar informe #trabajo #voz 📅 2026-11-04"})
+            "texto": "- [ ] Enviar informe #trabajo #voz 📅 2026-11-04", "pri": 2})
 
     def test_el_area_sale_de_la_etiqueta_de_la_carpeta_o_del_proyecto(self):
         ctx = contexto_vacio(self, bovedas=("Proy-vault", "Libre-vault"))
@@ -214,9 +214,9 @@ class TestTareas(unittest.TestCase):
                              propia(2, "Sin día")])
         t = {x["id"]: x for x in panel.modelo(ctx)["tareas"]}
         self.assertEqual(t["u-1"], {"id": "u-1", "x": "Escribir el informe", "p": "BISHOP", "d": "hoy", "col": "h", "ar": "trabajo",
-                                    "min": 40, "voz": True, "due": iso(0), "hecha": False, "propia": True})
+                                    "min": 40, "voz": True, "due": iso(0), "hecha": False, "propia": True, "pri": 2})
         self.assertEqual(t["u-2"], {"id": "u-2", "x": "Sin día", "p": "BISHOP", "d": "—", "col": "a", "ar": "personal", "min": 25,
-                                    "voz": False, "due": "", "hecha": False, "propia": True})
+                                    "voz": False, "due": "", "hecha": False, "propia": True, "pri": 2})
 
     def test_las_propias_hechas_siguen_la_misma_regla_que_las_casillas(self):
         ctx = contexto_vacio(self)

@@ -9,7 +9,16 @@ RE_CASILLA = re.compile(r"^(\s*[-*]\s+\[)([ xX])(\]\s+)(.*)$")
 RE_DUE = re.compile("\U0001f4c5\\s*(\\d{4}-\\d{2}-\\d{2})")
 RE_SELLO = re.compile("\u2705\\s*\\d{4}-\\d{2}-\\d{2}")
 RE_SELLO_ESPACIO = re.compile("\\s*" + RE_SELLO.pattern)
+# Prioridad con los emojis del plugin Tasks de Obsidian: 🔺 ⏫ crítica (1) · 🔼 importante (2) · 🔽 ⏬ si hay tiempo (3)
+PRIORIDADES = (("\U0001f53a", 1), ("\u23eb", 1), ("\U0001f53c", 2), ("\U0001f53d", 3), ("\u23ec", 3))
+RE_PRIORIDAD = re.compile("\\s*(?:%s)\ufe0f?" % "|".join(e for e, _ in PRIORIDADES))
+PRIORIDAD_DEF = 2
 EXCLUIDAS = ("/tasks/", "/specs/", "/raw/", "/archivo/")
+
+
+def prioridad(texto):
+    """1, 2 o 3 según el emoji de prioridad de la casilla; 2 si no lleva."""
+    return next((n for e, n in PRIORIDADES if e in (texto or "")), PRIORIDAD_DEF)
 
 
 def casillas(ctx, bovedas):
@@ -24,7 +33,9 @@ def casillas(ctx, bovedas):
                 d = RE_DUE.search(m[4]) if m else None
                 if not d:
                     continue
-                out.append({"id": "%s:%d" % (r, i), "x": re.sub(r"\s#[\w\-/]+", "", limpia(RE_DUE.sub("", RE_SELLO.sub("", m[4])))).strip(),
+                out.append({"id": "%s:%d" % (r, i),
+                            "x": re.sub(r"\s#[\w\-/]+", "", limpia(RE_PRIORIDAD.sub("", RE_DUE.sub("", RE_SELLO.sub("", m[4]))))).strip(),
+                            "pri": prioridad(m[4]),
                             "due": d[1], "hecha": m[2].lower() == "x", "archivo": r, "linea": i,
                             "texto": l, "voz": "#voz" in m[4], "p": p.stem, "nota": False})
     return out

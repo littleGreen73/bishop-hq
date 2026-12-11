@@ -114,24 +114,26 @@ def _tareas(e, d, hoy, proyectos):
         due, hecha_en = fecha_de(t["due"]), None
         if t["hecha"]:
             hecha_en = _hecha_en(t.get("texto"))
-        mias.append({"x": t["x"], "due": due, "hecha_en": hecha_en,
+        pri = t.get("pri", 2)
+        mias.append({"x": t["x"], "due": due, "hecha_en": hecha_en, "pri": pri,
                      "ar": _area_casilla(t.get("texto"), t["archivo"], proyectos)})
         if _visible(t["hecha"], hecha_en, hoy):
             col = _columna(due, hoy, domingo)
-            filas.append(((ORDEN_COL[col], t["due"], 0, n), {
+            filas.append(((ORDEN_COL[col], pri, t["due"], 0, n), {
                 "id": t["id"], "x": t["x"], "p": _origen(t["archivo"], proyectos), "d": _etiqueta(col, due), "col": col,
                 "ar": _area_casilla(t.get("texto"), t["archivo"], proyectos), "min": MINUTOS, "voz": bool(t["voz"]),
-                "due": t["due"], "hecha": bool(t["hecha"]), "archivo": t["archivo"], "linea": t["linea"], "texto": t["texto"]}))
+                "due": t["due"], "hecha": bool(t["hecha"]), "archivo": t["archivo"], "linea": t["linea"], "texto": t["texto"],
+                "pri": pri}))
         n += 1
     for t in d["tareas"]:
         due = fecha_de(t["due"]) if t["due"] else None
         hecha_en = fecha_de(t["hecha_en"]) if t["hecha"] and t["hecha_en"] else None
-        mias.append({"x": t["x"], "due": due, "hecha_en": hecha_en, "ar": t["ar"]})
+        mias.append({"x": t["x"], "due": due, "hecha_en": hecha_en, "ar": t["ar"], "pri": t["prioridad"]})
         if _visible(t["hecha"], hecha_en, hoy):
             col = _columna(due, hoy, domingo)
-            filas.append(((ORDEN_COL[col], t["due"] or "9999", 1, n), {
+            filas.append(((ORDEN_COL[col], t["prioridad"], t["due"] or "9999", 1, n), {
                 "id": t["id"], "x": t["x"], "p": t["p"], "d": _etiqueta(col, due), "col": col, "ar": t["ar"], "min": t["min"],
-                "voz": t["voz"], "due": t["due"], "hecha": t["hecha"], "propia": True}))
+                "voz": t["voz"], "due": t["due"], "hecha": t["hecha"], "propia": True, "pri": t["prioridad"]}))
         n += 1
     vistos = {}
     for t in e["tareas"]:
@@ -141,11 +143,11 @@ def _tareas(e, d, hoy, proyectos):
         vistos[base] = vistos.get(base, 0) + 1
         uid = base if vistos[base] == 1 else "%s~%d" % (base, vistos[base])
         item = {"id": uid, "x": t["x"], "p": t["p"], "col": "a", "ar": area_de_tipo(t.get("a")), "min": MINUTOS, "voz": False,
-                "due": "", "hecha": False, "ro": True, "est": ESTADO_FACTORIA[t["col"]], "archivo": t.get("archivo", "")}
+                "due": "", "hecha": False, "ro": True, "est": ESTADO_FACTORIA[t["col"]], "archivo": t.get("archivo", ""), "pri": 3}
         item["d"] = item["est"] if t["col"] != "p" else (t["id"] if RE_ID_FACTORIA.match(t["id"]) else "—")
         if t["col"] != "p" and t.get("motivo"):
             item["motivo"] = t["motivo"]
-        filas.append(((ORDEN_COL["a"], "9999", 2, n), item))
+        filas.append(((ORDEN_COL["a"], 9, "9999", 2, n), item))      # las de la factoría, al final de «Algún día»
         n += 1
     filas.sort(key=lambda f: f[0])
     tareas = [f[1] for f in filas]
@@ -154,15 +156,16 @@ def _tareas(e, d, hoy, proyectos):
 
 
 def _motivo(t):
+    critica = "Es de prioridad 1. " if t.get("pri") == 1 else ""
     if t["col"] == "v":
-        return "Está vencida desde el %s. Quitártela ahora libera el resto del día." % t["d"]
-    return "Es para hoy y es lo siguiente de tu plan."
+        return critica + "Está vencida desde el %s. Quitártela ahora libera el resto del día." % t["d"]
+    return critica + ("Es para hoy y es lo siguiente de tu plan." if not critica else "Es para hoy.")
 
 
 def _ahora(tareas):
-    """La siguiente acción: lo vencido, la más antigua primero, y después lo de hoy."""
+    """La siguiente acción: antes las de prioridad 1; dentro de cada prioridad, lo vencido (lo más antiguo primero) y luego lo de hoy."""
     pend = [t for t in tareas if not t["hecha"] and not t.get("ro") and t["col"] in ("v", "h")]
-    cola = [t for t in pend if t["col"] == "v"] + [t for t in pend if t["col"] == "h"]
+    cola = sorted([t for t in pend if t["col"] == "v"] + [t for t in pend if t["col"] == "h"], key=lambda t: t.get("pri", 2) != 1)
     if not cola:
         return {"tarea": None, "pendientes": 0,
                 "motivo": "Nada pendiente para hoy. Buen momento para avanzar en la factoría o revisar Decidir."}
@@ -194,16 +197,21 @@ def _foco_por_dia(d):
     return por_dia
 
 
-def _puntos(hechas, minutos, habitos, entreno):
+EXTRA_CRITICA = 2      # una tarea de prioridad 1 cerrada suma un poco más (decidido: «extra pequeño»)
+
+
+def _puntos(hechas, minutos, habitos, entreno, criticas=0):
     """Las cuatro partes de la puntuación del día: tareas (40), foco (30), hábitos (20) y entreno (10)."""
-    return (min(40, 8 * hechas), min(30, int(minutos / 3.0 + 0.5)), min(20, 4 * habitos), 10 if entreno else 0)
+    return (min(40, 8 * hechas + EXTRA_CRITICA * criticas), min(30, int(minutos / 3.0 + 0.5)), min(20, 4 * habitos),
+            10 if entreno else 0)
 
 
 def _dia(dia, mias, por_dia, d):
     iso = dia.isoformat()
     hechos = [h for h in d["habitos"] if iso in h["dias"]]
-    return _puntos(sum(1 for r in mias if r["hecha_en"] == dia), por_dia.get(iso, [0, 0])[0], len(hechos),
-                   any(h.get("entreno") for h in hechos))
+    cerradas = [r for r in mias if r["hecha_en"] == dia]
+    return _puntos(len(cerradas), por_dia.get(iso, [0, 0])[0], len(hechos), any(h.get("entreno") for h in hechos),
+                   sum(1 for r in cerradas if r.get("pri") == 1))
 
 
 def _previstas(mias, dia):
@@ -394,7 +402,9 @@ def modelo(ctx, forzar=False):
     por_dia = _foco_por_dia(d)
     hoy_iso = hoy.isoformat()
     min_hoy, sesiones_hoy = por_dia.get(hoy_iso, [0, 0])
-    partes = _puntos(len(hechas_hoy), min_hoy, sum(1 for h in habitos if h["hoy"]), any(h["hoy"] for h in habitos if h.get("entreno")))
+    criticas = sum(1 for t in tareas if t["hecha"] and not t.get("ro") and t.get("pri") == 1)
+    partes = _puntos(len(hechas_hoy), min_hoy, sum(1 for h in habitos if h["hoy"]), any(h["hoy"] for h in habitos if h.get("entreno")),
+                     criticas)
     activo = d["foco"]["activo"]
     if activo:
         activo = dict({k: v for k, v in activo.items() if k != "chat"}, restante=datos.restante(activo, ahora))

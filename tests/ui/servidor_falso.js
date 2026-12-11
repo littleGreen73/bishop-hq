@@ -175,7 +175,8 @@ function crearServidor(op = {}) {
       if (c.voz !== undefined && typeof c.voz !== 'boolean') throw new ErrorHTTP(400, 'voz debe ser verdadero o falso');
       const hoy = modelo.hoy, lunes = new Date(hoy + 'T12:00:00'), dom = fecha(lunes.getTime() + (6 - ((lunes.getDay() + 6) % 7)) * 86400000);
       const col = !due ? 'a' : due < hoy ? 'v' : due === hoy ? 'h' : due <= dom ? 's' : 'a';
-      const t = { id: `u-srv-${++contador}`, x, p: 'BISHOP', d: due ? etiquetaDia(due) : '—', col, ar, min, voz: !!c.voz, due, hecha: false, propia: true };
+      if (c.prioridad !== undefined && ![1, 2, 3].includes(c.prioridad)) throw new ErrorHTTP(400, 'La prioridad tiene que ser 1, 2 o 3.');
+      const t = { id: `u-srv-${++contador}`, x, p: 'BISHOP', d: due ? etiquetaDia(due) : '—', col, ar, min, voz: !!c.voz, due, hecha: false, propia: true, pri: c.prioridad || 2 };
       modelo.tareas.push(t);
       const clave = u => [ORDEN_COL[u.col], u.ro ? 1 : 0, u.due || '9999'];
       modelo.tareas = modelo.tareas.map((u, i) => [u, i]).sort(([a, i], [b, j]) => {
@@ -213,6 +214,13 @@ function crearServidor(op = {}) {
     '/api/decidir/resumen': c => {
       if (typeof c.id !== 'string' || typeof c.texto !== 'string' || typeof c.revision !== 'string') throw new ErrorHTTP(400, 'borrador no válido');
       return { ok: true, resumen: typeof srv.textoIA === 'function' ? srv.textoIA(c) : srv.textoIA };
+    },
+    '/api/tarea/prioridad': c => {
+      if (![1, 2, 3].includes(c.prioridad)) throw new ErrorHTTP(400, 'La prioridad tiene que ser 1 (crítica), 2 (importante) o 3 (si hay tiempo).');
+      const t = modelo.tareas.find(x => x.id === c.id && x.propia);
+      if (!t) throw new ErrorHTTP(400, 'Esa tarea no existe.');
+      t.pri = c.prioridad;
+      return salida({ tarea: { id: t.id, prioridad: t.pri } });
     },
     '/api/apunte': c => {
       const t = pedirTexto(c.texto, 500, 'la nota'), ar = pedirArea(c.area, 'personal'), ahora = srv.reloj();
