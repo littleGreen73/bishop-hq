@@ -787,8 +787,8 @@ let TAREAS_PREV = [[10,9],[9,9]];                            // modelo.semana.ta
 let TAREAS_SEMANA_ANT = 14;                                  // modelo.semana.tareas_ant: tareas cerradas la semana anterior
 let SEMANA_PREV = {focoMin:480, sesiones:16, entrenos:3, entrenosMeta:4, entrenosFalta:1};   // modelo.semana.acum: acumulado semanal hasta ayer
 let SEMANA_RESUMEN = {titular:'Buena semana, con dos frenos',   // modelo.semana.resumen (con servidor lo redacta bishop)
-  cerrado:['Diseño del panel BISHOP','Motor Python: fase build','Propuesta a 3RG enviada','Script de status de las bóvedas','3 entrenos en modo Volumen'],
-  atascado:['Conectar FatSecret a n8n','Propuesta 3RG · parada 9 días'],
+  cerrado:['Diseño del panel BISHOP','Motor Python: fase build','Propuesta a Cliente B enviada','Script de status de las bóvedas','3 entrenos en modo Volumen'],
+  atascado:['Conectar FatSecret a n8n','Propuesta Cliente B · parada 9 días'],
   aprendido:['Bases no ve tareas: Dataview para eso','Long polling evita exponer el Mac','Whisper turbo cabe con Qwen 7B en 16 GB']};
 let EQUI = {semana:'', actual:{trabajo:7,cliente:6,salud:8,estudio:5,personal:6}, anterior:{trabajo:6,cliente:6,salud:6,estudio:7,personal:5}, historico:[{semana:'2026-W48',media:5.8},{semana:'2026-W49',media:6},{semana:'2026-W50',media:6.4}], areas:['trabajo','cliente','salud','estudio','personal']};   // modelo.equilibrio; esto, solo de ejemplo
 let BLOQ = [{id:'b-ej1', fecha:HOY, ini:'09:00', fin:'10:30', texto:'Test de paridad PS vs Python', ar:'trabajo'},{id:'b-ej2', fecha:HOY, ini:'18:00', fin:'19:00', texto:'Entreno · pierna', ar:'salud'}];   // modelo.bloques.lista; esto, solo de ejemplo
@@ -890,9 +890,9 @@ function proximoEvento(){      // primer evento horario de HOY posterior a la ho
 const D = {
   tareas: [
     {id:'1',x:'Conectar FatSecret a n8n',p:'macros',d:'1 nov',col:'v',ar:'salud',min:40},
-    {id:'2',x:'Enviar cuestionario a 3RG',p:'Propuesta 3RG',d:'2 nov',col:'v',ar:'cliente',min:15},
+    {id:'2',x:'Enviar cuestionario a Cliente B',p:'Propuesta Cliente B',d:'2 nov',col:'v',ar:'cliente',min:15},
     {id:'3',x:'Revisar PR #14 de CribaPro',p:'CribaPro',d:'10:30',col:'h',ar:'cliente',min:30},
-    {id:'4',x:'Llamada con Orbitex',p:'Orbitex',d:'13:00',col:'h',ar:'cliente',min:45},
+    {id:'4',x:'Llamada con Cliente piloto',p:'Cliente piloto',d:'13:00',col:'h',ar:'cliente',min:45},
     {id:'5',x:'Crear bot con BotFather',p:'BISHOP',d:'tarde',col:'h',ar:'trabajo',voz:true,min:20},
     {id:'6',x:'Entreno · modo Volumen',p:'app de entreno',d:'17:30',col:'h',ar:'salud',min:60},
     {id:'7',x:'30 min de estudio',p:'Agentes con Claude Code',d:'22:00',col:'h',ar:'estudio',min:30},
@@ -905,24 +905,24 @@ const D = {
   ],
   decidir: [
     {id:'0',tipo:'Traspaso',t:'2 tareas de ayer siguen sin hacer',p:'pasarlas a Hoy (traspaso automático de las 23:59)',o:'BISHOP · anoche 23:59',accion:'rollover'},
-    {id:'1',tipo:'Requisito',t:'Orbitex: semanas en números romanos',p:'crear R-007 y lanzar la factoría',o:'Gmail · hoy 09:12'},
+    {id:'1',tipo:'Requisito',t:'Cliente piloto: semanas en números romanos',p:'crear R-007 y lanzar la factoría',o:'Gmail · hoy 09:12'},
     {id:'2',tipo:'PR',t:'CribaPro #14 · riesgo alto',p:'revisar el diff antes de fusionar',o:'GitHub · hoy 08:40'},
-    {id:'3',tipo:'Correo',t:'Respuesta a 3RG Industrial',p:'enviar el borrador que he preparado',o:'Gmail · ayer 18:05'},
+    {id:'3',tipo:'Correo',t:'Respuesta a Cliente B',p:'enviar el borrador que he preparado',o:'Gmail · ayer 18:05'},
     {id:'4',tipo:'Wiki',t:'12 notas útiles de raw/',p:'compilarlas en la bóveda conocimiento',o:'Ollama · hoy 03:00'},
     {id:'5',tipo:'Gasto',t:'Gasolina 45 €',p:'apuntarlo en Finanzas · transporte',o:'Telegram · voz · 07:52'},
     {id:'6',tipo:'Requisito',t:'App de entreno: modo Finde',p:'pasarlo a spec',o:'Telegram · ayer'},
     {id:'7',tipo:'Correo',t:'GitHub: review en #22',p:'asignármela para mañana',o:'Gmail · hoy 10:02'}
   ],
   bandeja: [
-    ['Gmail','#4DC0EE','Orbitex: cambios en carpetas'],
+    ['Gmail','#4DC0EE','Cliente piloto: cambios en carpetas'],
     ['Telegram · voz','#F0A36B','Apuntar gasolina 45 €'],
     ['GitHub','#E9B930','PR #14 CribaPro en revisión'],
     ['Resumen 7:30','#4E89F3','Nuevo modelo local de 7B'],
     ['Captura','#A46AE5','Vídeo: backend con Obsidian']
   ],
   correo: [
-    {id:'1',m:'r',de:'Orbitex · Marta',as:'Estructura del piloto',r:'Pide carpetas por semana en números romanos y una demo antes del 10.',h:'09:12',hist:'4 correos previos · cliente piloto',b:'Hola, Marta:\n\nPerfecto, lo dejamos con carpetas por semana en números romanos. Te enseño la demo el lunes 10 a las 11:00.\n\nUn saludo,\nLuis Miguel'},
-    {id:'2',m:'r',de:'3RG Industrial',as:'Dudas sobre la propuesta',r:'Preguntan plazos de la fase 1 y si incluye formación.',h:'ayer',hist:'2 correos previos · propuesta enviada',b:'Hola:\n\nLa fase 1 son 4 semanas e incluye dos sesiones de formación para el equipo. Os adjunto el cuestionario para afinar requisitos.\n\nUn saludo,\nLuis Miguel'},
+    {id:'1',m:'r',de:'Cliente piloto · Laura',as:'Estructura del piloto',r:'Pide carpetas por semana en números romanos y una demo antes del 10.',h:'09:12',hist:'4 correos previos · cliente piloto',b:'Hola, Laura:\n\nPerfecto, lo dejamos con carpetas por semana en números romanos. Te enseño la demo el lunes 10 a las 11:00.\n\nUn saludo,\nLuis Miguel'},
+    {id:'2',m:'r',de:'Cliente B',as:'Dudas sobre la propuesta',r:'Preguntan plazos de la fase 1 y si incluye formación.',h:'ayer',hist:'2 correos previos · propuesta enviada',b:'Hola:\n\nLa fase 1 son 4 semanas e incluye dos sesiones de formación para el equipo. Os adjunto el cuestionario para afinar requisitos.\n\nUn saludo,\nLuis Miguel'},
     {id:'3',m:'r',de:'Club de motos',as:'Ruta del sábado',r:'Confirmar asistencia y punto de salida.',h:'08:05',hist:'grupo · 18 personas',b:'¡Me apunto! Salgo desde Parla, nos vemos en el punto de siempre a las 10:00.'},
     {id:'4',m:'v',de:'GitHub',as:'Review solicitada en #22',r:'CribaPro · cambios en el motor de embeddings.',h:'10:02',hist:'notificación'},
     {id:'5',m:'v',de:'Supabase',as:'Uso del proyecto modos-gym',r:'Estás al 40 % del plan gratuito.',h:'07:40',hist:'aviso mensual'},
@@ -952,17 +952,17 @@ const D = {
     ['STA','status-bovedas','Status de bóvedas'],
     ['SEM','resumen-semanal','Resumen semanal']
   ],
-  ctx: ['Bóveda conocimiento','Orbitex','Tareas de hoy','Sin contexto'],
+  ctx: ['Bóveda conocimiento','Cliente piloto','Tareas de hoy','Sin contexto'],
   destinos: ['No guardar','raw/inbox','Nueva tarea','Borrador en Gmail'],
   /* Notas rápidas {id, t, ar, c (ISO local)}: las crea el usuario; estas son de ejemplo y el servidor las sustituye */
   notas: [
-    {id:'n1',t:'Orbitex pide carpetas por semana en números romanos: confirmar el formato antes de la demo',ar:'cliente',c:'2026-11-04T08:20'},
+    {id:'n1',t:'Cliente piloto pide carpetas por semana en números romanos: confirmar el formato antes de la demo',ar:'cliente',c:'2026-11-04T08:20'},
     {id:'n2',t:'Probar Whisper turbo junto a Qwen 7B para ver si caben en 16 GB',ar:'trabajo',c:'2026-11-04T07:45'},
     {id:'n3',t:'Capítulo sobre agentes con Claude Code: subagentes y worktrees',ar:'estudio',c:'2026-11-03T22:10'},
     {id:'n4',t:'Entreno de pierna: subir 2,5 kg en la prensa si la técnica sale limpia',ar:'salud',c:'2026-11-03T18:40'},
     {id:'n5',t:'Tablero de finanzas en Notion: ¿una sola vista por mes o por categoría?',ar:'finanzas',c:'2026-11-03T12:15'},
     {id:'n6',t:'Ruta del sábado: revisar neumáticos y repostar antes de salir',ar:'personal',c:'2026-11-02T19:30'},
-    {id:'n7',t:'3RG: la fase 1 incluye dos sesiones de formación con el equipo',ar:'cliente',c:'2026-11-02T11:45'},
+    {id:'n7',t:'Cliente B: la fase 1 incluye dos sesiones de formación con el equipo',ar:'cliente',c:'2026-11-02T11:45'},
     {id:'n8',t:'Vaciar la bandeja CG antes de la revisión semanal',ar:'trabajo',c:'2026-11-02T08:10'}
   ]
 };
@@ -980,7 +980,7 @@ let SES = [
 /* Seis áreas de vida: área → meta → hábitos / proyectos / tareas. Con servidor, modelo.areas */
 let AV = [
  {id:'trabajo',n:'Trabajo',tipo:'PROFESIONAL',meta:'Factoría en piloto y BISHOP fase 1',prog:55,plazo:'diciembre'},
- {id:'cliente',n:'Clientes',tipo:'PROFESIONAL',meta:'Cerrar el piloto de Orbitex y firmar con 3RG',prog:40,plazo:'fin de año'},
+ {id:'cliente',n:'Clientes',tipo:'PROFESIONAL',meta:'Cerrar el piloto del cliente y firmar con Cliente B',prog:40,plazo:'fin de año'},
  {id:'salud',n:'Salud',tipo:'PERSONAL',meta:'4 entrenos por semana y macros al día',prog:75,plazo:'continuo',largo:'Llegar a los 60 con fuerza y sin dolores',objetivos:[{texto:'Entrenos en el año',actual:142,meta:180,unidad:'días'},{texto:'Correr una media maratón',actual:0,meta:1,unidad:''}]},
  {id:'estudio',n:'Estudio',tipo:'PERSONAL',meta:'7 h a la semana de agentes con Claude Code',prog:62,plazo:'continuo'},
  {id:'personal',n:'Personal',tipo:'PERSONAL',meta:'Ruta con el club cada dos semanas',prog:50,plazo:'continuo'},
@@ -1058,9 +1058,9 @@ function cargarTrio(){
 let TRIO_ACENTO = cargarTrio();
 
 /* ====== Estado ====== */
-const S = { filtroT:'Todas', filtroD:'Todo', filtroK:'Por revisar', modelo:'Auto', ctx:'Orbitex', dest:'No guardar',
-  chat:[{me:1,t:'Resúmeme qué quedó pendiente con Orbitex esta semana'},
-        {who:'Ollama · Qwen 7B · local',t:'Con Orbitex tienes 3 cosas abiertas:\n1. Carpetas por semana en números romanos (R-007, esperando tu aprobación).\n2. Responder al correo de esta mañana sobre la estructura del piloto.\n3. Llamada hoy a las 13:00.'}],
+const S = { filtroT:'Todas', filtroD:'Todo', filtroK:'Por revisar', modelo:'Auto', ctx:'Cliente piloto', dest:'No guardar',
+  chat:[{me:1,t:'Resúmeme qué quedó pendiente con Cliente piloto esta semana'},
+        {who:'Ollama · Qwen 7B · local',t:'Con Cliente piloto tienes 3 cosas abiertas:\n1. Carpetas por semana en números romanos (R-007, esperando tu aprobación).\n2. Responder al correo de esta mañana sobre la estructura del piloto.\n3. Llamada hoy a las 13:00.'}],
   hecho:new Set(), area:0, dia:diaSemana(HOY), mail:null, ahora:0, ac:ACENTO_DEFECTO,
   configTab:'acentos',
   hub:'pomodoro',            // pestaña de la tarjeta Foco de Inicio: 'pomodoro' | 'notas' | 'mapa'
@@ -1365,7 +1365,7 @@ $('#ovnow').addEventListener('click',e=>{
 const DURACIONES = [15,25,50,90];          // minutos que se pueden elegir antes de empezar (el servidor admite de 1 a 240)
 const SONIDOS = ['Silencio','Ruido marrón','Lluvia','Café'];
 const F = { task:null, activa:null, corre:false, restante:25*60, total:25*60, minutos:25, fin:0, sonido:'Silencio', avisada:false, pedidoFin:0,
-  hist:[{t:'Revisar Decidir',ar:'trabajo',min:25,h:'08:30'},{t:'Llamada de prep. Orbitex',ar:'cliente',min:25,h:'09:05'}] };   // hist: sesiones de hoy (ejemplo; con servidor modelo.foco.hist_hoy)
+  hist:[{t:'Revisar Decidir',ar:'trabajo',min:25,h:'08:30'},{t:'Llamada de prep. Cliente piloto',ar:'cliente',min:25,h:'09:05'}] };   // hist: sesiones de hoy (ejemplo; con servidor modelo.foco.hist_hoy)
 const focoMinHoy = () => F.hist.reduce((s,h)=>s+h.min,0);
 const mmss = s => `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
 const minutosApuntables = () => F.activa ? Math.min(F.activa.min, Math.floor((F.total-F.restante)/60+.5)) : 0;   // lo mismo que apunta el servidor al terminar
@@ -2263,20 +2263,20 @@ let EV = {      // eventos por día {'aaaa-mm-dd': [[título, hora | 'tarea' | '
  '2026-10-31':[['Ruta del club de motos','10:00','personal']],
  '2026-11-02':[['Oficina','08:00','trabajo'],['Entreno · pecho','18:00','salud']],
  '2026-11-03':[['Oficina','08:00','trabajo'],['Curso de agentes','22:00','estudio']],
- '2026-11-04':[['Revisar PR #14','10:30','trabajo'],['Llamada Orbitex','13:00','cliente'],['Entreno · pierna','17:30','salud'],['30 min de estudio','22:00','estudio']],
- '2026-11-05':[['Oficina','08:00','trabajo'],['Enviar propuesta 3RG','12:00','cliente']],
+ '2026-11-04':[['Revisar PR #14','10:30','trabajo'],['Llamada Cliente piloto','13:00','cliente'],['Entreno · pierna','17:30','salud'],['30 min de estudio','22:00','estudio']],
+ '2026-11-05':[['Oficina','08:00','trabajo'],['Enviar propuesta Cliente B','12:00','cliente']],
  '2026-11-06':[['Entreno · espalda','18:00','salud'],['Test de paridad','19:00','trabajo']],
  '2026-11-07':[['Ruta del club de motos','10:00','personal'],['Instalar whisper.cpp','17:00','estudio']],
  '2026-11-08':[['Revisión semanal','19:00','personal']],
- '2026-11-10':[['Demo CribaPro a Orbitex','11:00','cliente'],['Entreno · pierna','18:00','salud']],
+ '2026-11-10':[['Demo CribaPro a Cliente piloto','11:00','cliente'],['Entreno · pierna','18:00','salud']],
  '2026-11-12':[['Curso de agentes · módulo 5','22:00','estudio']],
  '2026-11-13':[['Entrega R-007','todo el día','cliente']],
  '2026-11-15':[['Revisión semanal','19:00','personal']],
- '2026-11-18':[['Reunión con 3RG','10:00','cliente']],
+ '2026-11-18':[['Reunión con Cliente B','10:00','cliente']],
  '2026-11-20':[['Hito: BISHOP fase 1','todo el día','trabajo']],
  '2026-11-21':[['Ruta del club de motos','10:00','personal']],
  '2026-11-22':[['Revisión semanal','19:00','personal']],
- '2026-11-25':[['Factura a Orbitex','todo el día','cliente']],
+ '2026-11-25':[['Factura a Cliente piloto','todo el día','cliente']],
  '2026-11-27':[['Entreno · test de fuerza','18:00','salud']],
  '2026-11-29':[['Revisión semanal','19:00','personal']],
  '2026-12-02':[['Piloto de la factoría','todo el día','trabajo']]
@@ -2363,8 +2363,8 @@ let PROY = [      // ejemplo: con servidor, modelo.proyectos
  {id:'factory',ar:'trabajo',n:'Software Factory',a:'Proyectos',f:'Construcción',w:70,repo:'factory-piloto',b:'proyectos/software-factory',c:'Motor Python fase build',hace:'hace 2 h',dias:0,sig:'Test de paridad PS vs Python',
   hitos:[['Motor PowerShell','hecho'],['Motor Python','ahora'],['Test de paridad','próximo'],['Fase 1b · Puertas','luego'],['Piloto','luego']],
   tareas:['Test de paridad PS vs Python','Adaptar el dashboard al tutorial avanzado','Integrar huecos ASDD'],adr:['ADR-001 Orquestar solo con Claude Code','ADR-002 Cerebro en CLAUDE.md + ADR','ADR-003 Un revisor, máximo 3 vueltas']},
- {id:'cribapro',ar:'cliente',n:'CribaPro',a:'Orbitex',f:'Revisión',w:55,repo:'cribapro',b:'proyectos/cribapro',c:'PR #14 · carpetas por semana',hace:'hace 5 h',dias:0,sig:'Revisar el PR #14',
-  hitos:[['Prototipo','hecho'],['Plan técnico','hecho'],['Piloto Orbitex','ahora'],['Demo','próximo'],['Venta','luego']],
+ {id:'cribapro',ar:'cliente',n:'CribaPro',a:'Cliente piloto',f:'Revisión',w:55,repo:'cribapro',b:'proyectos/cribapro',c:'PR #14 · carpetas por semana',hace:'hace 5 h',dias:0,sig:'Revisar el PR #14',
+  hitos:[['Prototipo','hecho'],['Plan técnico','hecho'],['Piloto cliente','ahora'],['Demo','próximo'],['Venta','luego']],
   tareas:['Revisar PR #14','Semanas en números romanos (R-007)','Preparar la demo del 10 nov'],adr:['ADR-001 Embeddings en local','ADR-002 Edición única CribaLocal y CribaPro']},
  {id:'panel',ar:'trabajo',n:'BISHOP',a:'Proyectos',f:'Especificando',w:20,repo:'bishop',b:'proyectos/bishop',c:'Bento, correo triado y runs',hace:'hoy',dias:0,sig:'Crear bot con BotFather',
   hitos:[['Diseño','ahora'],['Lector','próximo'],['Entrada por voz','luego'],['Acción','luego'],['BISHOP completo','luego']],
@@ -2372,7 +2372,7 @@ let PROY = [      // ejemplo: con servidor, modelo.proyectos
  {id:'entreno',ar:'salud',n:'App de entreno',a:'Personal',f:'Construcción',w:40,repo:'modos-gym',b:'personal/app-entreno',c:'Modo Finde',hace:'ayer',dias:1,sig:'Conectar Supabase',
   hitos:[['Prototipo','hecho'],['PWA','ahora'],['Supabase','próximo'],['Copia a Notion','luego'],['Calorías','luego']],
   tareas:['Conectar Supabase','Pasar el modo Finde a spec'],adr:['ADR-001 PWA en lugar de app nativa']},
- {id:'3rg',ar:'cliente',n:'Propuesta 3RG',a:'3RG',f:'Bloqueado',w:80,repo:'—',b:'clientes/3rg',c:'Cuestionario de requisitos',hace:'hace 9 días',dias:9,sig:'Enviar el cuestionario',
+ {id:'clienteb',ar:'cliente',n:'Propuesta Cliente B',a:'Cliente B',f:'Bloqueado',w:80,repo:'—',b:'clientes/clienteb',c:'Cuestionario de requisitos',hace:'hace 9 días',dias:9,sig:'Enviar el cuestionario',
   hitos:[['Auditoría web','hecho'],['Propuesta','hecho'],['Cuestionario','ahora'],['Reunión','próximo'],['Firma','luego']],
   tareas:['Enviar el cuestionario','Responder a sus dudas'],adr:[]},
  {id:'autoria',ar:'personal',n:'AutorIA',a:'Proyectos',f:'Pausado',w:25,repo:'autoria',b:'proyectos/autoria',c:'Marca steampunk',hace:'hace 3 semanas',dias:21,sig:'',

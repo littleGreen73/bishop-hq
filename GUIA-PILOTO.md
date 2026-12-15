@@ -242,7 +242,7 @@ El servidor no tiene inicio de sesión: quien llegue a esa dirección puede apro
 
 ## Siguiente paso
 
-Añadir más bóvedas, como Orbitex, es tan simple como añadirlas en **Configuración → Aplicación → Bóvedas disponibles**. Las que tengan `00_STATUS_CLIENTE.md` aparecerán como proyectos. Esa lista **sustituye** a la de la otra capa, no se suma: conserva en ella todas las bóvedas que quieras ver.
+Añadir más bóvedas, como un cliente piloto, es tan simple como añadirlas en **Configuración → Aplicación → Bóvedas disponibles**. Las que tengan `00_STATUS_CLIENTE.md` aparecerán como proyectos. Esa lista **sustituye** a la de la otra capa, no se suma: conserva en ella todas las bóvedas que quieras ver.
 
 ## Modo demostración
 

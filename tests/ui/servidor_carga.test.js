@@ -374,7 +374,7 @@ test('si el servidor aparece más tarde, el refresco lo conecta y avisa', async 
   assert.equal(etiqueta(a), 'Datos de demostración');
   assert.equal(a.eval('D.tareas.length'), 23);
   assert.deepEqual(a.eval('[...S.hecho]'), ['u-demo-06']);
-  assert.equal(a.eval('D.ctx.includes("Orbitex")'), false, 'se descartan los contextos de ejemplo');
+  assert.equal(a.eval('D.ctx.includes("Cliente piloto")'), false, 'se descartan los contextos de ejemplo');
 });
 
 test('si el servidor se cae después de conectar, se siguen viendo los últimos datos y se avisa', async () => {

@@ -50,13 +50,13 @@ class TestPersonas(Base):
 
     def test_por_el_servidor(self):
         s = ServidorPrueba(self, self.ctx)
-        r = s.post("/api/persona/nueva", {"nombre": "Marta", "relacion": "empleo"})
+        r = s.post("/api/persona/nueva", {"nombre": "Laura", "relacion": "empleo"})
         self.assertEqual((r.codigo, r.json()["persona"]["cada"]), (200, 14))
         pid = r.json()["persona"]["id"]
         self.assertEqual(s.post("/api/persona/editar", {"id": pid, "notas": "Recruiter de knowmad"}).json()["persona"]["notas"],
                          "Recruiter de knowmad")
         self.assertEqual(s.post("/api/persona/contacto", {"id": pid}).json()["persona"]["ultimo"], "2026-12-11")
-        self.assertEqual(s.post("/api/persona/nueva", {"nombre": "marta"}).codigo, 400)
+        self.assertEqual(s.post("/api/persona/nueva", {"nombre": "laura"}).codigo, 400)
         self.assertEqual(s.post("/api/persona/borrar", {"id": pid}).json()["panel"]["personas"]["lista"], [])
 
 

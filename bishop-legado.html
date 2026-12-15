@@ -247,9 +247,9 @@ const CONFIG = {
 const D = {
   tareas: [
     {id:1,x:'Conectar FatSecret a n8n',p:'macros',d:'1 nov',col:'v',a:'Personal'},
-    {id:2,x:'Enviar cuestionario a 3RG',p:'3RG',d:'2 nov',col:'v',a:'Clientes'},
+    {id:2,x:'Enviar cuestionario a Cliente B',p:'Cliente B',d:'2 nov',col:'v',a:'Clientes'},
     {id:3,x:'Revisar PR #14 de CribaPro',p:'CribaPro',d:'10:30',col:'h',a:'Profesional'},
-    {id:4,x:'Llamada con Orbitex',p:'Orbitex',d:'13:00',col:'h',a:'Clientes'},
+    {id:4,x:'Llamada con Cliente piloto',p:'Cliente piloto',d:'13:00',col:'h',a:'Clientes'},
     {id:5,x:'Crear bot con BotFather',p:'BISHOP',d:'tarde',col:'h',a:'Profesional',voz:true},
     {id:6,x:'Entreno · modo Volumen',p:'app de entreno',d:'17:30',col:'h',a:'Personal'},
     {id:7,x:'30 min de estudio',p:'Agentes con Claude Code',d:'22:00',col:'h',a:'Personal'},
@@ -260,16 +260,16 @@ const D = {
     {id:12,x:'Dashboard de finanzas',p:'Notion',d:'—',col:'a',a:'Personal',voz:true}
   ],
   decidir: [
-    {id:1,tipo:'Requisito',c:'var(--ac)',t:'Orbitex: semanas en números romanos',p:'crear R-007 y lanzar la factoría',o:'Gmail · hoy 09:12'},
+    {id:1,tipo:'Requisito',c:'var(--ac)',t:'Cliente piloto: semanas en números romanos',p:'crear R-007 y lanzar la factoría',o:'Gmail · hoy 09:12'},
     {id:2,tipo:'PR',c:'var(--warn)',t:'CribaPro #14 · riesgo alto',p:'revisar el diff antes de fusionar',o:'GitHub · hoy 08:40'},
-    {id:3,tipo:'Correo',c:'#5EEAD4',t:'Respuesta a 3RG Industrial',p:'enviar el borrador que he preparado',o:'Gmail · ayer 18:05'},
+    {id:3,tipo:'Correo',c:'#5EEAD4',t:'Respuesta a Cliente B',p:'enviar el borrador que he preparado',o:'Gmail · ayer 18:05'},
     {id:4,tipo:'Wiki',c:'#A78BFA',t:'12 notas útiles de raw/',p:'compilarlas en la bóveda conocimiento',o:'Ollama · hoy 03:00'},
     {id:5,tipo:'Gasto',c:'var(--mu)',t:'Gasolina 45 €',p:'apuntarlo en Finanzas · transporte',o:'Telegram · voz · 07:52'},
     {id:6,tipo:'Requisito',c:'var(--ac)',t:'App de entreno: modo Finde',p:'pasarlo a spec',o:'Telegram · ayer'},
     {id:7,tipo:'Correo',c:'#5EEAD4',t:'GitHub: review en #22',p:'asignármela para mañana',o:'Gmail · hoy 10:02'}
   ],
   bandeja: [
-    ['Gmail','#E8735A','Orbitex: cambios en carpetas'],
+    ['Gmail','#E8735A','Cliente piloto: cambios en carpetas'],
     ['Telegram · voz','#6FB3E0','Apuntar gasolina 45 €'],
     ['GitHub','#B9BFC7','PR #14 CribaPro en revisión'],
     ['Resumen 7:30','#9DB4FF','Nuevo modelo local de 7B'],
@@ -286,13 +286,13 @@ const D = {
     ['PRO-01','Descomponer con el método MAP','Descompón {problema} en un árbol de subtareas hasta acciones atómicas y termina con un checklist.'],
     ['ESC-01','Borrador de correo profesional','Redacta una respuesta profesional y breve a este correo: {correo}. Tono cercano, en español de España.']
   ],
-  ctx: ['Bóveda conocimiento','Orbitex','Tareas de hoy','Sin contexto']
+  ctx: ['Bóveda conocimiento','Cliente piloto','Tareas de hoy','Sin contexto']
 };
 
 /* ====== Estado ====== */
-const S = { filtroT:'Todas', filtroD:'Todo', filtroK:'Por revisar', modelo:'Auto', ctx:'Orbitex', dest:'No guardar',
-  chat:[{me:1,t:'Resúmeme qué quedó pendiente con Orbitex esta semana'},
-        {who:'Ollama · Qwen 7B · local',t:'Con Orbitex tienes 3 cosas abiertas:\n1. Carpetas por semana en números romanos (R-007, esperando tu aprobación).\n2. Responder al correo de esta mañana sobre la estructura del piloto.\n3. Llamada hoy a las 13:00.'}],
+const S = { filtroT:'Todas', filtroD:'Todo', filtroK:'Por revisar', modelo:'Auto', ctx:'Cliente piloto', dest:'No guardar',
+  chat:[{me:1,t:'Resúmeme qué quedó pendiente con Cliente piloto esta semana'},
+        {who:'Ollama · Qwen 7B · local',t:'Con Cliente piloto tienes 3 cosas abiertas:\n1. Carpetas por semana en números romanos (R-007, esperando tu aprobación).\n2. Responder al correo de esta mañana sobre la estructura del piloto.\n3. Llamada hoy a las 13:00.'}],
   hecho:new Set(), area:1, dia:2 };
 try{ const a=localStorage.getItem('bishop-ac'); if(a) document.documentElement.style.setProperty('--ac',a) }catch(e){}
 
@@ -436,20 +436,20 @@ const EV = {
  '2026-10-31':[['Ruta del club de motos','10:00','personal']],
  '2026-11-02':[['Oficina','08:00','trabajo'],['Entreno · pecho','18:00','salud']],
  '2026-11-03':[['Oficina','08:00','trabajo'],['Curso de agentes','22:00','estudio']],
- '2026-11-04':[['Revisar PR #14','10:30','trabajo'],['Llamada Orbitex','13:00','cliente'],['Entreno · pierna','17:30','salud'],['30 min de estudio','22:00','estudio']],
- '2026-11-05':[['Oficina','08:00','trabajo'],['Enviar propuesta 3RG','12:00','cliente']],
+ '2026-11-04':[['Revisar PR #14','10:30','trabajo'],['Llamada Cliente piloto','13:00','cliente'],['Entreno · pierna','17:30','salud'],['30 min de estudio','22:00','estudio']],
+ '2026-11-05':[['Oficina','08:00','trabajo'],['Enviar propuesta Cliente B','12:00','cliente']],
  '2026-11-06':[['Entreno · espalda','18:00','salud'],['Test de paridad','19:00','trabajo']],
  '2026-11-07':[['Ruta del club de motos','10:00','personal'],['Instalar whisper.cpp','17:00','estudio']],
  '2026-11-08':[['Revisión semanal','19:00','personal']],
- '2026-11-10':[['Demo CribaPro a Orbitex','11:00','cliente'],['Entreno · pierna','18:00','salud']],
+ '2026-11-10':[['Demo CribaPro a Cliente piloto','11:00','cliente'],['Entreno · pierna','18:00','salud']],
  '2026-11-12':[['Curso de agentes · módulo 5','22:00','estudio']],
  '2026-11-13':[['Entrega R-007','todo el día','cliente']],
  '2026-11-15':[['Revisión semanal','19:00','personal']],
- '2026-11-18':[['Reunión con 3RG','10:00','cliente']],
+ '2026-11-18':[['Reunión con Cliente B','10:00','cliente']],
  '2026-11-20':[['Hito: BISHOP fase 1','todo el día','trabajo']],
  '2026-11-21':[['Ruta del club de motos','10:00','personal']],
  '2026-11-22':[['Revisión semanal','19:00','personal']],
- '2026-11-25':[['Factura a Orbitex','todo el día','cliente']],
+ '2026-11-25':[['Factura a Cliente piloto','todo el día','cliente']],
  '2026-11-27':[['Entreno · test de fuerza','18:00','salud']],
  '2026-11-29':[['Revisión semanal','19:00','personal']],
  '2026-12-02':[['Piloto de la factoría','todo el día','trabajo']]
@@ -494,8 +494,8 @@ const PROY = [
  {id:'factory',n:'Software Factory',a:'Proyectos',f:'Construcción',w:70,repo:'factory-piloto',b:'proyectos/software-factory',c:'Motor Python fase build',hace:'hace 2 h',
   hitos:[['Motor PowerShell','hecho'],['Motor Python','ahora'],['Test de paridad','próximo'],['Fase 1b · Puertas','luego'],['Piloto','luego']],
   tareas:['Test de paridad PS vs Python','Adaptar el dashboard al tutorial avanzado','Integrar huecos ASDD'],adr:['ADR-001 Orquestar solo con Claude Code','ADR-002 Cerebro en CLAUDE.md + ADR','ADR-003 Un revisor, máximo 3 vueltas']},
- {id:'cribapro',n:'CribaPro',a:'Orbitex',f:'Revisión',w:55,repo:'cribapro',b:'proyectos/cribapro',c:'PR #14 · carpetas por semana',hace:'hace 5 h',
-  hitos:[['Prototipo','hecho'],['Plan técnico','hecho'],['Piloto Orbitex','ahora'],['Demo','próximo'],['Venta','luego']],
+ {id:'cribapro',n:'CribaPro',a:'Cliente piloto',f:'Revisión',w:55,repo:'cribapro',b:'proyectos/cribapro',c:'PR #14 · carpetas por semana',hace:'hace 5 h',
+  hitos:[['Prototipo','hecho'],['Plan técnico','hecho'],['Piloto cliente','ahora'],['Demo','próximo'],['Venta','luego']],
   tareas:['Revisar PR #14','Semanas en números romanos (R-007)','Preparar la demo del 10 nov'],adr:['ADR-001 Embeddings en local','ADR-002 Edición única CribaLocal y CribaPro']},
  {id:'bishop',n:'BISHOP',a:'Proyectos',f:'Especificando',w:15,repo:'bishop',b:'proyectos/bishop',c:'Diseño del panel CG',hace:'hoy',
   hitos:[['Diseño','ahora'],['Lector','próximo'],['Entrada por voz','luego'],['Acción','luego'],['Jarvis completo','luego']],
@@ -503,7 +503,7 @@ const PROY = [
  {id:'entreno',n:'App de entreno',a:'Personal',f:'Construcción',w:40,repo:'modos-gym',b:'personal/app-entreno',c:'Modo Finde',hace:'ayer',
   hitos:[['Prototipo','hecho'],['PWA','ahora'],['Supabase','próximo'],['Copia a Notion','luego'],['Calorías','luego']],
   tareas:['Conectar Supabase','Pasar el modo Finde a spec'],adr:['ADR-001 PWA en lugar de app nativa']},
- {id:'3rg',n:'Propuesta 3RG',a:'3RG',f:'Bloqueado',w:80,repo:'—',b:'clientes/3rg',c:'Cuestionario de requisitos',hace:'hace 3 días',
+ {id:'clienteb',n:'Propuesta Cliente B',a:'Cliente B',f:'Bloqueado',w:80,repo:'—',b:'clientes/clienteb',c:'Cuestionario de requisitos',hace:'hace 3 días',
   hitos:[['Auditoría web','hecho'],['Propuesta','hecho'],['Cuestionario','ahora'],['Reunión','próximo'],['Firma','luego']],
   tareas:['Enviar el cuestionario','Responder a sus dudas'],adr:[]},
  {id:'autoria',n:'AutorIA',a:'Proyectos',f:'Pausado',w:25,repo:'autoria',b:'proyectos/autoria',c:'Marca steampunk',hace:'hace 3 semanas',
@@ -557,8 +557,8 @@ V.revision = () => {
   <div style="display:flex;flex-direction:column;gap:14px;min-height:0">
   <section class="card col" style="flex:none"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><h2>Constancia · últimas 16 semanas</h2><span class="muted" style="font-size:12px;display:inline-flex;gap:4px;align-items:center">menos ${['','l1','l2','l3','l4'].map(c=>`<i class="hq ${c}" style="width:12px;height:12px;border-radius:3px;display:inline-block;background:${c?'var(--ac)':'#1A1D22'};opacity:${({'':1,l1:.28,l2:.5,l3:.75,l4:1})[c]}"></i>`).join('')} más</span></div><div class="heat">${heat}</div><span class="muted" style="font-size:13px">${SW?'Cada cuadro es un día: notas tocadas en tus bóvedas.':'Cada cuadro es un día: estudio, entrenos y commits juntos.'}</span></section>
   <section class="grid4" style="grid-template-columns:repeat(3,minmax(0,1fr));flex:1 1 0;min-height:0">
-   ${lst('Cerrado','var(--ok)',SW?SW.cerrado.map(esc):['Diseño del panel de BISHOP','Motor Python: fase build','Propuesta a 3RG enviada','Script de status de las bóvedas','3 entrenos en modo Volumen'])}
-   ${lst('Atascado','var(--warn)',SW?SW.atascado.map(esc):['Conectar FatSecret a n8n','Cuestionario de 3RG sin respuesta'])}
+   ${lst('Cerrado','var(--ok)',SW?SW.cerrado.map(esc):['Diseño del panel de BISHOP','Motor Python: fase build','Propuesta a Cliente B enviada','Script de status de las bóvedas','3 entrenos en modo Volumen'])}
+   ${lst('Atascado','var(--warn)',SW?SW.atascado.map(esc):['Conectar FatSecret a n8n','Cuestionario de Cliente B sin respuesta'])}
    ${lst('Aprendido','#A78BFA',SW?SW.aprendido.map(esc):['Bases no ve tareas: Dataview para eso','Long polling evita exponer el Mac','Whisper turbo cabe con Qwen 7B en 16 GB'])}
   </section>
   </div>
